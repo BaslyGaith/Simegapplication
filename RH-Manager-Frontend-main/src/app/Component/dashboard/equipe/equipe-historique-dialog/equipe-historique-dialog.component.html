@@ -1,0 +1,48 @@
+<div class="container">
+  <div class="header">
+    <h2>Team History</h2>
+    <span class="close-icon" (click)="close()">&times;</span>
+  </div>
+
+  <div class="content">
+    <div *ngIf="teamCreation" class="creation-info">
+      <p><strong>Created on:</strong> {{ teamCreation.date | date:'medium' }}</p>
+      <p><strong>By:</strong> {{ teamCreation.acteur }}</p>
+    </div>
+
+    <div class="section">
+      <h3>General History</h3>
+      <ul class="history-list">
+        <li *ngFor="let item of teamHistory">
+          <span class="date">{{ item.date | date:'short' }}</span>
+          <span class="action">{{ item.action }}</span>
+          <span class="actor">by {{ item.acteur }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3>Task History</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Dossier</th>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Members</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of taskDetails">
+            <td>{{ task.taskName }}</td>
+            <td>{{ task.dossierName }}</td>
+            <td>{{ task.projectName }}</td>
+            <td>{{ task.status }}</td>
+            <td>{{ task.memberNames.join(', ') }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,405 @@
+<div class="performance-container">
+    <!-- Header -->
+    <div class="head-title">
+        <div class="left">
+            <h1>Performance Management</h1>
+            <ul class="breadcrumb">
+                <li><a routerLink="/Dashboard">Dashboard</a></li>
+                <li><i class='bx bx-chevron-right'></i></li>
+                <li><a class="active">Performance</a></li>
+            </ul>
+        </div>
+        <div class="actions" *ngIf="canManagePerformance()">
+            <button class="btn-primary" (click)="openEvaluationForm()">
+                <mat-icon>rate_review</mat-icon>
+                New Evaluation
+            </button>
+            <button class="btn-secondary" (click)="openObjectifForm()">
+                <mat-icon>flag</mat-icon>
+                New Objective
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card evaluations">
+            <div class="stat-icon"><mat-icon>assignment</mat-icon></div>
+            <div class="stat-content">
+                <h3>{{ totalEvaluations }}</h3>
+                <p>Total Evaluations</p>
+                <span class="stat-detail">{{ pendingEvaluations }} pending</span>
+            </div>
+        </div>
+        <div class="stat-card objectives">
+            <div class="stat-icon"><mat-icon>flag</mat-icon></div>
+            <div class="stat-content">
+                <h3>{{ totalObjectifs }}</h3>
+                <p>Objectives</p>
+                <span class="stat-detail">{{ inProgressObjectifs }} in progress</span>
+            </div>
+        </div>
+        <div class="stat-card completed">
+            <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+            <div class="stat-content">
+                <h3>{{ completedObjectifs }}</h3>
+                <p>Completed Goals</p>
+                <span class="stat-detail">{{ completedEvaluations }} evaluations done</span>
+            </div>
+        </div>
+        <div class="stat-card score">
+            <div class="stat-icon"><mat-icon>star</mat-icon></div>
+            <div class="stat-content">
+                <h3>{{ averageScore.toFixed(1) }}</h3>
+                <p>Average Score</p>
+                <span class="stat-detail">out of 5.0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+        <button [class.active]="activeTab === 'overview'" (click)="setActiveTab('overview')">
+            <mat-icon>dashboard</mat-icon> Overview
+        </button>
+        <button [class.active]="activeTab === 'evaluations'" (click)="setActiveTab('evaluations')">
+            <mat-icon>rate_review</mat-icon> Evaluations
+        </button>
+        <button [class.active]="activeTab === 'objectives'" (click)="setActiveTab('objectives')">
+            <mat-icon>flag</mat-icon> Objectives
+        </button>
+        <button [class.active]="activeTab === 'my-performance'" (click)="setActiveTab('my-performance')">
+            <mat-icon>person</mat-icon> My Performance
+        </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Overview Tab -->
+        <div *ngIf="activeTab === 'overview'" class="overview-tab">
+            <div class="section">
+                <h2><mat-icon>rate_review</mat-icon> Recent Evaluations</h2>
+                <div class="cards-grid">
+                    <div class="eval-card" *ngFor="let eval of evaluations.slice(0, 4)">
+                        <div class="eval-header">
+                            <h4>{{ eval.titre }}</h4>
+                            <span class="status-badge" [ngClass]="getStatusClass(eval.status)">{{ eval.status }}</span>
+                        </div>
+                        <div class="eval-body">
+                            <p><strong>Type:</strong> {{ eval.type }}</p>
+                            <p><strong>Score:</strong>
+                                <span class="score" [style.color]="getScoreColor(eval.scoreGlobal)">
+                                    {{ eval.scoreGlobal || '-' }}/5
+                                </span>
+                            </p>
+                            <p><strong>Date:</strong> {{ eval.dateEvaluation }}</p>
+                        </div>
+                        <div class="eval-actions" *ngIf="canManagePerformance()">
+                            <button mat-icon-button
+                                (click)="openEvaluationForm(eval)"><mat-icon>edit</mat-icon></button>
+                            <button mat-icon-button color="warn"
+                                (click)="deleteEvaluation(eval.id)"><mat-icon>delete</mat-icon></button>
+                        </div>
+                    </div>
+                    <div class="empty-state" *ngIf="evaluations.length === 0">
+                        <mat-icon>assignment_late</mat-icon>
+                        <p>No evaluations yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2><mat-icon>flag</mat-icon> Active Objectives</h2>
+                <div class="objectives-list">
+                    <div class="objectif-item" *ngFor="let obj of objectifs.slice(0, 5)">
+                        <div class="objectif-info">
+                            <h4>{{ obj.titre }}</h4>
+                            <span class="priority-badge" [ngClass]="getPriorityClass(obj.priorite)">{{ obj.priorite
+                                }}</span>
+                        </div>
+                        <div class="objectif-progress">
+                            <div class="progress-info">
+                                <span>{{ obj.progressPercentage }}%</span>
+                                <span class="due-date">Due: {{ obj.dateFin }}</span>
+                            </div>
+                            <mat-progress-bar mode="determinate" [value]="obj.progressPercentage"></mat-progress-bar>
+                        </div>
+                        <div class="objectif-status">
+                            <span class="status-badge" [ngClass]="getStatusClass(obj.status)">{{ obj.status.replace('_',
+                                ' ') }}</span>
+                        </div>
+                    </div>
+                    <div class="empty-state" *ngIf="objectifs.length === 0">
+                        <mat-icon>outlined_flag</mat-icon>
+                        <p>No objectives yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evaluations Tab -->
+        <div *ngIf="activeTab === 'evaluations'" class="evaluations-tab">
+            <div class="section-header">
+                <h2>All Evaluations</h2>
+                <button class="btn-primary" (click)="openEvaluationForm()" *ngIf="canManagePerformance()">
+                    <mat-icon>add</mat-icon> New Evaluation
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Employee</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let eval of evaluations">
+                            <td>{{ eval.titre }}</td>
+                            <td>{{ eval.type }}</td>
+                            <td>{{ eval.evalue?.prenom }} {{ eval.evalue?.nom }}</td>
+                            <td>
+                                <span class="score" [style.color]="getScoreColor(eval.scoreGlobal)">
+                                    {{ eval.scoreGlobal || '-' }}/5
+                                </span>
+                            </td>
+                            <td><span class="status-badge" [ngClass]="getStatusClass(eval.status)">{{ eval.status
+                                    }}</span></td>
+                            <td>{{ eval.dateEvaluation }}</td>
+                            <td class="actions-cell">
+                                <button mat-icon-button (click)="openEvaluationForm(eval)"
+                                    *ngIf="canManagePerformance()">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button (click)="submitEvaluation(eval.id)"
+                                    *ngIf="eval.status === 'DRAFT' && canManagePerformance()">
+                                    <mat-icon>send</mat-icon>
+                                </button>
+                                <button mat-icon-button (click)="completeEvaluation(eval.id)"
+                                    *ngIf="eval.status === 'PENDING' && canManagePerformance()">
+                                    <mat-icon>check_circle</mat-icon>
+                                </button>
+                                <button mat-icon-button color="warn" (click)="deleteEvaluation(eval.id)"
+                                    *ngIf="canManagePerformance()">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Objectives Tab -->
+        <div *ngIf="activeTab === 'objectives'" class="objectives-tab">
+            <div class="section-header">
+                <h2>All Objectives</h2>
+                <button class="btn-primary" (click)="openObjectifForm()">
+                    <mat-icon>add</mat-icon> New Objective
+                </button>
+            </div>
+            <div class="objectives-grid">
+                <div class="objectif-card" *ngFor="let obj of objectifs">
+                    <div class="card-header">
+                        <h4>{{ obj.titre }}</h4>
+                        <span class="priority-badge" [ngClass]="getPriorityClass(obj.priorite)">{{ obj.priorite
+                            }}</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="description">{{ obj.description }}</p>
+                        <div class="progress-section">
+                            <div class="progress-header">
+                                <span>Progress: {{ obj.progressPercentage }}%</span>
+                                <span class="status-badge" [ngClass]="getStatusClass(obj.status)">{{
+                                    obj.status.replace('_', ' ') }}</span>
+                            </div>
+                            <mat-progress-bar mode="determinate" [value]="obj.progressPercentage"></mat-progress-bar>
+                        </div>
+                        <div class="dates">
+                            <span><mat-icon>event</mat-icon> {{ obj.dateDebut }} - {{ obj.dateFin }}</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <input type="range" min="0" max="100" [value]="obj.progressPercentage"
+                            (change)="updateProgress(obj.id, $any($event.target).value)">
+                        <button mat-icon-button (click)="openObjectifForm(obj)"><mat-icon>edit</mat-icon></button>
+                        <button mat-icon-button color="warn" (click)="deleteObjectif(obj.id)"
+                            *ngIf="canManagePerformance()">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Performance Tab -->
+        <div *ngIf="activeTab === 'my-performance'" class="my-performance-tab">
+            <div class="section">
+                <h2><mat-icon>rate_review</mat-icon> My Evaluations</h2>
+                <div class="cards-grid">
+                    <div class="eval-card" *ngFor="let eval of myEvaluations">
+                        <div class="eval-header">
+                            <h4>{{ eval.titre }}</h4>
+                            <span class="status-badge" [ngClass]="getStatusClass(eval.status)">{{ eval.status }}</span>
+                        </div>
+                        <div class="eval-body">
+                            <p><strong>Type:</strong> {{ eval.type }}</p>
+                            <p><strong>Score:</strong>
+                                <span class="score" [style.color]="getScoreColor(eval.scoreGlobal)">
+                                    {{ eval.scoreGlobal || '-' }}/5
+                                </span>
+                            </p>
+                            <p><strong>Date:</strong> {{ eval.dateEvaluation }}</p>
+                            <p *ngIf="eval.commentaires"><strong>Comments:</strong> {{ eval.commentaires }}</p>
+                        </div>
+                    </div>
+                    <div class="empty-state" *ngIf="myEvaluations.length === 0">
+                        <mat-icon>assignment_late</mat-icon>
+                        <p>No evaluations for you yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2><mat-icon>flag</mat-icon> My Objectives</h2>
+                <div class="objectives-grid">
+                    <div class="objectif-card" *ngFor="let obj of myObjectifs">
+                        <div class="card-header">
+                            <h4>{{ obj.titre }}</h4>
+                            <span class="priority-badge" [ngClass]="getPriorityClass(obj.priorite)">{{ obj.priorite
+                                }}</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="description">{{ obj.description }}</p>
+                            <div class="progress-section">
+                                <span>{{ obj.progressPercentage }}%</span>
+                                <mat-progress-bar mode="determinate"
+                                    [value]="obj.progressPercentage"></mat-progress-bar>
+                            </div>
+                        </div>
+                        <div class="card-actions">
+                            <input type="range" min="0" max="100" [value]="obj.progressPercentage"
+                                (change)="updateProgress(obj.id, $any($event.target).value)">
+                        </div>
+                    </div>
+                    <div class="empty-state" *ngIf="myObjectifs.length === 0">
+                        <mat-icon>outlined_flag</mat-icon>
+                        <p>No objectives assigned to you</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evaluation Form Modal -->
+<div class="modal-overlay" *ngIf="showEvaluationForm" (click)="closeEvaluationForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3>{{ isEditMode ? 'Edit Evaluation' : 'New Evaluation' }}</h3>
+            <button mat-icon-button (click)="closeEvaluationForm()"><mat-icon>close</mat-icon></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" [(ngModel)]="newEvaluation.titre" placeholder="Evaluation title">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Type</label>
+                    <select [(ngModel)]="newEvaluation.type">
+                        <option value="ANNUELLE">Annual</option>
+                        <option value="SEMESTRIELLE">Semi-Annual</option>
+                        <option value="TRIMESTRIELLE">Quarterly</option>
+                        <option value="PROJET">Project-Based</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Score (1-5)</label>
+                    <input type="number" min="1" max="5" [(ngModel)]="newEvaluation.scoreGlobal">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Evaluation Date</label>
+                <input type="date" [(ngModel)]="newEvaluation.dateEvaluation">
+            </div>
+            <div class="form-group">
+                <label>Comments</label>
+                <textarea [(ngModel)]="newEvaluation.commentaires" rows="3" placeholder="General comments"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Achievements</label>
+                <textarea [(ngModel)]="newEvaluation.objectifsAtteints" rows="2"
+                    placeholder="Objectives achieved"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Areas for Improvement</label>
+                <textarea [(ngModel)]="newEvaluation.pointsAmeliorer" rows="2"
+                    placeholder="Areas to improve"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="closeEvaluationForm()">Cancel</button>
+            <button class="btn-primary" (click)="saveEvaluation()">{{ isEditMode ? 'Update' : 'Create' }}</button>
+        </div>
+    </div>
+</div>
+
+<!-- Objectif Form Modal -->
+<div class="modal-overlay" *ngIf="showObjectifForm" (click)="closeObjectifForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3>{{ isEditMode ? 'Edit Objective' : 'New Objective' }}</h3>
+            <button mat-icon-button (click)="closeObjectifForm()"><mat-icon>close</mat-icon></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" [(ngModel)]="newObjectif.titre" placeholder="Objective title">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea [(ngModel)]="newObjectif.description" rows="3"
+                    placeholder="Describe the objective"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select [(ngModel)]="newObjectif.priorite">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HIGH">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select [(ngModel)]="newObjectif.status">
+                        <option value="NOT_STARTED">Not Started</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="COMPLETED">Completed</option>
+                        <option value="CANCELLED">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" [(ngModel)]="newObjectif.dateDebut">
+                </div>
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="date" [(ngModel)]="newObjectif.dateFin">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" (click)="closeObjectifForm()">Cancel</button>
+            <button class="btn-primary" (click)="saveObjectif()">{{ isEditMode ? 'Update' : 'Create' }}</button>
+        </div>
+    </div>
+</div>

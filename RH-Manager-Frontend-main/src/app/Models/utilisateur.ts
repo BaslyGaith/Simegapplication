@@ -1,0 +1,35 @@
+export class Utilisateur {
+  id?: number;
+  idUtilisateur?: number;
+  nom?: string;
+  prenom?: string;
+  type?: string;
+  email?: string;
+  poste?: string;
+  login?: string;
+  password?: string;
+  status?: boolean;
+  profileImage?: string;
+  departement?: string;
+
+  // Org Chart hierarchy
+  supervisorId?: number;
+  subordinateCount?: number;
+}
+
+export interface OrgChartNode {
+  id: number;
+  nom: string;
+  prenom: string;
+  poste: string;
+  type: string;
+  profileImage?: string;
+  email?: string;
+  supervisorId?: number;
+  subordinateCount: number;
+  subordinates?: OrgChartNode[];
+  lastLogin?: string;
+  isOnline?: boolean;
+  departement?: string;
+  status?: boolean;
+}

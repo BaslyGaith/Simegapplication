@@ -1,0 +1,298 @@
+<div class="feedback360-container">
+    <!-- Header Section -->
+    <div class="header-section">
+        <div class="search-filter-row">
+            <div class="search-box">
+                <input type="text" placeholder="Search by Review Cycle or Employee Name" [(ngModel)]="searchQuery"
+                    (input)="applyFilters()">
+                <mat-icon class="search-icon">search</mat-icon>
+            </div>
+            <div class="filter-box">
+                <label>Filter by Status</label>
+                <select [(ngModel)]="statusFilter" (change)="applyFilters()">
+                    <option value="ALL">All Statuses</option>
+                    <option value="DRAFT">Draft</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="CLOSED">Closed</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+        <button class="tab-btn" [class.active]="activeTab === 'my-cycles'" (click)="activeTab = 'my-cycles'">
+            My Feedback Cycles
+        </button>
+        <button class="tab-btn" [class.active]="activeTab === 'pending'" (click)="activeTab = 'pending'">
+            Pending Requests
+            <span class="badge" *ngIf="pendingRequests.length > 0">{{pendingRequests.length}}</span>
+        </button>
+        <button class="tab-btn" [class.active]="activeTab === 'create'" (click)="activeTab = 'create'"
+            *ngIf="canCreateCycle()">
+            Create Cycle
+        </button>
+    </div>
+
+    <!-- My Feedback Cycles Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'my-cycles'">
+        <div class="cycles-grid" *ngIf="!loading.cycles; else loadingSpinner">
+            <div class="team-card" *ngFor="let cycle of filteredCycles">
+                <div class="card-header">
+                    <div class="team-icon">
+                        <mat-icon>assessment</mat-icon>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h3>{{cycle.reviewCycle}}</h3>
+                    <p class="target-user">For: {{cycle.targetUser.prenom}} {{cycle.targetUser.nom}}</p>
+                    <div class="card-details">
+                        <div class="detail-item">
+                            <mat-icon>calendar_today</mat-icon>
+                            <span>Due: {{cycle.dueDate | date:'dd/MM/yyyy'}}</span>
+                        </div>
+                        <div class="detail-item">
+                            <mat-icon>people</mat-icon>
+                            <span>{{cycle.responses?.length || 0}} responses</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="status-badge" [class]="'status-' + cycle.status.toLowerCase()">
+                                {{cycle.status}}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="competencies-list">
+                        <span class="competency-tag" *ngFor="let comp of cycle.competencies.split(',').slice(0, 3)">
+                            {{comp}}
+                        </span>
+                        <span class="more-tag" *ngIf="cycle.competencies.split(',').length > 3">
+                            +{{cycle.competencies.split(',').length - 3}} more
+                        </span>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn view-btn" (click)="loadAggregatedResults(cycle.id!)"
+                        [disabled]="!cycle.responses || cycle.responses.length === 0">
+                        <mat-icon>visibility</mat-icon>
+                        VIEW RESULTS
+                    </button>
+                    <button class="action-btn close-btn" *ngIf="cycle.status === 'ACTIVE' && canCreateCycle()"
+                        (click)="closeFeedbackCycle(cycle)">
+                        <mat-icon>lock</mat-icon>
+                        CLOSE
+                    </button>
+                </div>
+            </div>
+
+            <div class="empty-state" *ngIf="filteredCycles.length === 0">
+                <mat-icon>feedback</mat-icon>
+                <p>No feedback cycles found</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'pending'">
+        <div class="cycles-grid" *ngIf="!loading.pending; else loadingSpinner">
+            <div class="team-card" *ngFor="let request of pendingRequests">
+                <div class="card-header">
+                    <div class="team-icon pending">
+                        <mat-icon>rate_review</mat-icon>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h3>{{request.reviewCycle}}</h3>
+                    <p class="target-user">For: {{request.targetUser.prenom}} {{request.targetUser.nom}}</p>
+                    <div class="card-details">
+                        <div class="detail-item">
+                            <mat-icon>calendar_today</mat-icon>
+                            <span>Due: {{request.dueDate | date:'dd/MM/yyyy'}}</span>
+                        </div>
+                    </div>
+                    <div class="competencies-list">
+                        <span class="competency-tag" *ngFor="let comp of request.competencies.split(',')">
+                            {{comp}}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn feedback-btn" (click)="openFeedbackForm(request)">
+                        <mat-icon>edit</mat-icon>
+                        PROVIDE FEEDBACK
+                    </button>
+                </div>
+            </div>
+
+            <div class="empty-state" *ngIf="pendingRequests.length === 0">
+                <mat-icon>check_circle</mat-icon>
+                <p>No pending feedback requests</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Cycle Tab -->
+    <div class="tab-content" *ngIf="activeTab === 'create' && canCreateCycle()">
+        <div class="create-form-container">
+            <div class="form-card">
+                <h2>Create New 360° Feedback Cycle</h2>
+                <form class="feedback-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Target Employee *</label>
+                            <select [(ngModel)]="newCycle.targetUserId" name="targetUser" required>
+                                <option value="">Select an employee</option>
+                                <option *ngFor="let user of allUsers" [value]="user.id">
+                                    {{user.prenom}} {{user.nom}} - {{user.poste}}
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Review Cycle Name *</label>
+                            <input type="text" [(ngModel)]="newCycle.reviewCycle" name="reviewCycle"
+                                placeholder="e.g., Q1-2024, Annual Review" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Due Date *</label>
+                            <input type="date" [(ngModel)]="newCycle.dueDate" name="dueDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Competencies to Evaluate</label>
+                        <div class="competencies-edit">
+                            <span class="competency-tag editable"
+                                *ngFor="let comp of newCycle.competencies; let i = index">
+                                {{comp}}
+                                <mat-icon (click)="newCycle.competencies.splice(i, 1)">close</mat-icon>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="action-btn create-btn" (click)="createFeedbackCycle()"
+                            [disabled]="loading.creating">
+                            <mat-icon *ngIf="!loading.creating">add_circle</mat-icon>
+                            <mat-spinner *ngIf="loading.creating" diameter="20"></mat-spinner>
+                            CREATE CYCLE
+                        </button>
+                        <button type="button" class="action-btn reset-btn" (click)="resetCreateForm()">
+                            <mat-icon>refresh</mat-icon>
+                            RESET
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="modal-overlay" *ngIf="Object.keys(aggregatedResults).length > 0" (click)="aggregatedResults = {}">
+        <div class="modal-content results-modal" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Aggregated Feedback Results</h2>
+                <button class="close-btn" (click)="aggregatedResults = {}">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="results-grid">
+                    <div class="result-card" *ngFor="let typeEntry of aggregatedResults | keyvalue">
+                        <h3>{{typeEntry.key}}</h3>
+                        <div class="competency-rating" *ngFor="let rating of typeEntry.value | keyvalue">
+                            <div class="rating-header">
+                                <span class="competency-name">{{rating.key}}</span>
+                                <span class="rating-value">{{rating.value | number:'1.1-1'}}/5.0</span>
+                            </div>
+                            <div class="rating-bar">
+                                <div class="rating-fill" [style.width.%]="(rating.value / 5) * 100"></div>
+                            </div>
+                            <div class="star-rating">{{getRatingStars(Math.round(rating.value))}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Response Modal -->
+    <div class="modal-overlay" *ngIf="selectedFeedback" (click)="selectedFeedback = null">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Provide Feedback</h2>
+                <button class="close-btn" (click)="selectedFeedback = null">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p class="feedback-target">
+                    <strong>For:</strong> {{selectedFeedback.targetUser.prenom}} {{selectedFeedback.targetUser.nom}}
+                </p>
+                <p class="feedback-cycle"><strong>Cycle:</strong> {{selectedFeedback.reviewCycle}}</p>
+
+                <div class="form-group">
+                    <label>Your Relationship</label>
+                    <select [(ngModel)]="response.respondentType">
+                        <option [value]="RespondentType.SELF">Self Assessment</option>
+                        <option [value]="RespondentType.PEER">Peer/Colleague</option>
+                        <option [value]="RespondentType.MANAGER">Manager</option>
+                        <option [value]="RespondentType.SUBORDINATE">Subordinate</option>
+                    </select>
+                </div>
+
+                <div class="ratings-section">
+                    <h3>Rate Competencies (1-5)</h3>
+                    <div class="rating-item" *ngFor="let comp of selectedFeedback.competencies.split(',')">
+                        <label>{{comp}}</label>
+                        <div class="slider-container">
+                            <input type="range" min="1" max="5" [(ngModel)]="response.ratings[comp.trim()]"
+                                class="rating-slider">
+                            <span class="rating-display">{{response.ratings[comp.trim()]}}/5</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Strengths</label>
+                    <textarea [(ngModel)]="response.strengths" rows="3"
+                        placeholder="What are their key strengths?"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Areas for Improvement</label>
+                    <textarea [(ngModel)]="response.improvements" rows="3"
+                        placeholder="What areas could they improve?"></textarea>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="anonymous" [(ngModel)]="response.isAnonymous">
+                    <label for="anonymous">Submit anonymously</label>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="action-btn submit-btn" (click)="submitFeedbackResponse(selectedFeedback)"
+                    [disabled]="loading.submitting">
+                    <mat-icon *ngIf="!loading.submitting">send</mat-icon>
+                    <mat-spinner *ngIf="loading.submitting" diameter="20"></mat-spinner>
+                    SUBMIT FEEDBACK
+                </button>
+                <button class="action-btn cancel-btn" (click)="selectedFeedback = null">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading spinner template -->
+    <ng-template #loadingSpinner>
+        <div class="loading-container">
+            <mat-spinner></mat-spinner>
+            <p>Loading...</p>
+        </div>
+    </ng-template>
+</div>

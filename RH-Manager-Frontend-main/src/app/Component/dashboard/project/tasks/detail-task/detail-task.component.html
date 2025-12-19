@@ -1,0 +1,447 @@
+<div class="head-title">
+  <div class="left">
+    <h1 routerLink="/Dashboard" style="cursor: pointer;">Dashboard</h1>
+    <ul class="breadcrumb">
+      <li><a>Dashboard</a></li>
+      <li><i class='bx bx-chevron-right'></i></li>
+      <li><a routerLink="/Dashboard/Tasks">Tasks</a></li>
+      <li><i class='bx bx-chevron-right'></i></li>
+      <li><a class="active">{{todoData.nom || 'Task Details'}}</a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="isLoading">
+  <div class="loading-spinner">
+    <mat-icon class="spinning">autorenew</mat-icon>
+    <p>Loading task details...</p>
+  </div>
+</div>
+
+<div class="jira-container" *ngIf="!isLoading && id != null">
+  <!-- Main Content Area -->
+  <div class="jira-main">
+    <!-- Task Header -->
+    <div class="task-header">
+      <div class="task-type-and-id">
+        <mat-icon class="task-icon">assignment</mat-icon>
+        <span class="task-id">{{todoData.projet?.projectName || 'Project'}}-{{todoData.id || 'New'}}</span>
+      </div>
+      <div class="header-actions">
+        <!-- History -->
+        <button class="btn-circle" (click)="scrollToHistory()" title="View History">
+          <mat-icon>history</mat-icon>
+        </button>
+        <!-- Refresh -->
+        <button class="btn-circle" (click)="loadTaskData()" title="Refresh">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <!-- Main Edit Toggle -->
+        <button class="btn-circle" (click)="EditTask()" [title]="editTask ? 'Save Changes' : 'Edit Task'">
+          <mat-icon>{{editTask ? 'check' : 'edit'}}</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Task Title -->
+    <div class="task-title-section">
+      <input *ngIf="editTask" type="text" class="task-title-input" [(ngModel)]="todoData.nom"
+        placeholder="Task summary">
+      <h1 *ngIf="!editTask" class="task-title">{{todoData.nom}}</h1>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="content-grid">
+      <!-- Left Column - Details -->
+      <div class="left-column">
+        <!-- Description -->
+        <div class="detail-section">
+          <div class="section-header">
+            <mat-icon>description</mat-icon>
+            <h3>Description</h3>
+          </div>
+          <div class="section-content">
+            <textarea *ngIf="editTask" class="jira-textarea" [(ngModel)]="todoData.description"
+              placeholder="Add a description..." rows="6"></textarea>
+            <div *ngIf="!editTask" class="description-view">
+              <p *ngIf="todoData.description">{{todoData.description}}</p>
+              <p *ngIf="!todoData.description" class="empty-state">No description provided.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist / Subtasks -->
+        <div class="detail-section">
+          <div class="section-header">
+            <mat-icon>checklist</mat-icon>
+            <h3>Subtasks</h3>
+            <button class="btn-icon" (click)="switchCheck()" *ngIf="!check">
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+          <div class="section-content">
+            <!-- Add new subtask -->
+            <div class="add-subtask" *ngIf="check">
+              <input type="text" class="subtask-input" [(ngModel)]="newCheck" placeholder="What needs to be done?"
+                (keyup.enter)="addCheck()">
+              <button class="btn-jira btn-primary btn-sm" (click)="addCheck()">Add</button>
+              <button class="btn-jira btn-secondary btn-sm" (click)="switchCheck()">Cancel</button>
+            </div>
+
+            <!-- Subtask list -->
+            <div class="subtask-list" *ngIf="!check && todoData.sousTaches && todoData.sousTaches.length > 0">
+              <div class="subtask-item" *ngFor="let item of todoData.sousTaches; let i = index">
+                <input type="checkbox" [checked]="item.checked" (change)="changechecklist(i)">
+
+                <!-- View Mode -->
+                <div class="subtask-content" *ngIf="editingSubtaskIndex !== i">
+                  <span class="subtask-text" [class.completed]="item.checked"
+                    (click)="viewInfo(item)">{{item.text}}</span>
+                  <span class="subtask-meta" *ngIf="item.user">
+                    <small class="text-muted ml-2">by {{item.user.prenom}} {{item.user.nom}}</small>
+                  </span>
+                </div>
+
+                <!-- Edit Mode -->
+                <input *ngIf="editingSubtaskIndex === i" type="text"
+                  class="subtask-edit-input form-control form-control-sm" [(ngModel)]="item.text"
+                  (keyup.enter)="saveSubtask(i)" (keyup.escape)="cancelEditSubtask()">
+
+                <!-- Actions -->
+                <div class="subtask-actions">
+                  <button class="btn-icon-sm edit" *ngIf="editingSubtaskIndex !== i" (click)="startEditSubtask(i)"
+                    title="Edit">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button class="btn-icon-sm save" *ngIf="editingSubtaskIndex === i" (click)="saveSubtask(i)"
+                    title="Save">
+                    <mat-icon>check</mat-icon>
+                  </button>
+                  <button class="btn-icon-sm cancel" *ngIf="editingSubtaskIndex === i" (click)="cancelEditSubtask()"
+                    title="Cancel">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                  <button class="btn-icon-sm delete" *ngIf="editingSubtaskIndex !== i" (click)="deleteCheck(i)"
+                    title="Delete">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p *ngIf="!check && (!todoData.sousTaches || todoData.sousTaches.length === 0)" class="empty-state">
+              No subtasks yet. Click the + button to add one.
+            </p>
+          </div>
+        </div>
+
+        <!-- Activity Section with Tabs -->
+        <div class="detail-section">
+          <div class="section-header tabs-header">
+            <div class="tab-item" [class.active]="activeTab === 'all'" (click)="setActiveTab('all')">All</div>
+            <div class="tab-item" [class.active]="activeTab === 'comments'" (click)="setActiveTab('comments')">Comments
+            </div>
+            <div class="tab-item" [class.active]="activeTab === 'history'" (click)="setActiveTab('history')">History
+            </div>
+          </div>
+
+          <div class="section-content">
+            <!-- Comment Input (Always visible or only in Comments/All?) -->
+            <!-- Usually input is for comments. Keep it at top if activeTab is comments or all -->
+            <div class="comment-input-area" *ngIf="activeTab === 'comments' || activeTab === 'all'">
+              <div class="avatar-icon">{{ currentUser.prenom?.charAt(0) }}{{ currentUser.nom?.charAt(0) }}</div>
+              <div class="input-wrapper">
+                <input type="text" class="comment-input" [(ngModel)]="newCommentText" placeholder="Write a comment..."
+                  (keyup.enter)="addComment()">
+                <button class="post-btn" [disabled]="!newCommentText.trim()" (click)="addComment()">
+                  <mat-icon>send</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <!-- Content Container -->
+            <div class="activity-feed">
+
+              <!-- COMMENTS LIST -->
+              <div *ngIf="activeTab === 'comments' || activeTab === 'all'">
+                <div class="jira-comment-list" *ngIf="todoData.commentaires && todoData.commentaires.length > 0">
+                  <div class="jira-comment-item" *ngFor="let comment of todoData.commentaires">
+                    <!-- Avatar -->
+                    <div class="comment-left">
+                      <div class="assignee-avatar" title="{{comment.author?.prenom}} {{comment.author?.nom}}">
+                        {{ comment.author?.prenom?.charAt(0) }}{{ comment.author?.nom?.charAt(0) }}
+                      </div>
+                    </div>
+
+                    <!-- Content -->
+                    <div class="comment-body">
+                      <div class="comment-header-row">
+                        <span class="comment-author-name">{{ comment.author?.prenom }} {{ comment.author?.nom }}</span>
+                        <span class="comment-timestamp">{{ comment.createdAt | date:'MMM d, y, h:mm a' }}</span>
+                      </div>
+
+                      <div class="comment-content-text">
+                        {{ comment.text }}
+                      </div>
+
+                      <!-- Optional: Actions (Edit/Delete) - placeholder for now -->
+                      <div class="comment-actions" *ngIf="comment.author?.id === currentUser?.id">
+                        <span class="action-link">Edit</span>
+                        <span class="separator">·</span>
+                        <span class="action-link delete">Delete</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <p *ngIf="(!todoData.commentaires || todoData.commentaires.length === 0) && activeTab === 'comments'"
+                  class="empty-state">
+                  No comments yet.
+                </p>
+              </div>
+
+              <!-- HISTORY LIST -->
+              <div *ngIf="activeTab === 'history' || activeTab === 'all'">
+                <div class="history-list" *ngIf="todoData.historique && todoData.historique.length > 0">
+                  <div class="history-item" *ngFor="let hist of todoData.historique">
+                    <div class="history-left">
+                      <div class="history-avatar sm">
+                        {{ hist.modifiedBy?.prenom?.charAt(0) }}{{ hist.modifiedBy?.nom?.charAt(0) }}
+                      </div>
+                    </div>
+                    <div class="history-body">
+                      <span class="history-author">{{ hist.modifiedBy?.prenom }} {{ hist.modifiedBy?.nom }}</span>
+                      <span class="history-action">{{ hist.description }}</span>
+                      <span class="history-time">{{ hist.modifiedAt | date:'MMM d, y, h:mm a' }}</span>
+                    </div>
+                  </div>
+                </div>
+                <p *ngIf="(!todoData.historique || todoData.historique.length === 0) && activeTab === 'history'"
+                  class="empty-state">
+                  No history available.
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column - Metadata -->
+      <div class="right-column">
+        <!-- Status -->
+        <div class="metadata-item">
+          <label>Status</label>
+          <select [ngModel]="todoData.status" (change)="onStatusChange($event.target)" class="status-select"
+            [ngClass]="'status-' + (todoData.status ? todoData.status.toLowerCase().replace(' ', '-') : 'open')">
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Done</option>
+          </select>
+        </div>
+
+        <!-- Priority -->
+        <div class="metadata-item">
+          <label>Priority</label>
+          <div class="priority-badge"
+            [ngClass]="'priority-' + (todoData.priority ? todoData.priority.toLowerCase() : 'medium')">
+            <mat-icon>{{getPriorityIcon()}}</mat-icon>
+            {{todoData.priority || 'None'}}
+          </div>
+        </div>
+
+        <!-- Assignee (Refactored for Single Select Search) -->
+        <div class="metadata-item">
+          <div class="metadata-header">
+            <label>Assignee</label>
+            <button class="btn-icon-xs" (click)="toggleAssigneeEdit()" *ngIf="!editingAssignees && !editTask"
+              title="Edit Assignee">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <div class="edit-actions" *ngIf="editingAssignees">
+              <button class="btn-icon-xs save" (click)="saveAssignees()"
+                [disabled]="selectedUsers.length === 0"><mat-icon>check</mat-icon></button>
+              <button class="btn-icon-xs cancel" (click)="cancelAssigneeEdit()"><mat-icon>close</mat-icon></button>
+            </div>
+          </div>
+
+          <!-- Editing Mode (Single Search) -->
+          <div *ngIf="editingAssignees || editTask">
+            <!-- Show current selection as a removable chip if selected -->
+            <div *ngIf="selectedUsers.length > 0" class="current-assignee-chip mb-2">
+              <div class="assignee-avatar sm">
+                {{getUserById(selectedUsers[0])?.prenom?.charAt(0)}}{{getUserById(selectedUsers[0])?.nom?.charAt(0)}}
+              </div>
+              <span>{{getUserById(selectedUsers[0])?.prenom}} {{getUserById(selectedUsers[0])?.nom}}</span>
+              <button class="btn-remove-assignee" (click)="selectedUsers = []">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width density-sm">
+              <mat-label>Search assignee...</mat-label>
+              <input type="text" matInput [formControl]="assigneeCtrl" [matAutocomplete]="autoAssignee">
+              <mat-autocomplete #autoAssignee="matAutocomplete" (optionSelected)="selectAssignee($event)">
+                <mat-option *ngFor="let member of filteredAssignees | async" [value]="member">
+                  <div class="assignee-option">
+                    <div class="assignee-avatar sm">
+                      {{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}
+                    </div>
+                    <span>{{member.prenom}} {{member.nom}}</span>
+                  </div>
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+
+          <!-- View Mode -->
+          <div *ngIf="!editingAssignees && !editTask" class="assignee-list-vertical">
+            <div class="assignee-row" *ngFor="let member of taskMembers">
+              <div class="assignee-avatar sm">{{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}</div>
+              <span class="assignee-name">{{member.prenom}} {{member.nom}}</span>
+            </div>
+            <div *ngIf="taskMembers.length === 0" class="empty-state-clickable" (click)="toggleAssigneeEdit()">
+              <mat-icon class="add-icon">add_circle_outline</mat-icon> <span>Assign Member</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supervisor -->
+        <div class="metadata-item" *ngIf="todoData.superviser">
+          <label>Supervisor</label>
+          <div class="reporter-info">
+            <div class="assignee-avatar sm" style="background-color: #6366f1;">
+              {{ todoData.superviser.prenom?.charAt(0) }}{{ todoData.superviser.nom?.charAt(0) }}
+            </div>
+            <span>{{ todoData.superviser.prenom }} {{ todoData.superviser.nom }}</span>
+          </div>
+        </div>
+
+        <!-- Created By -->
+        <div class="metadata-item">
+          <label>Created By</label>
+          <div class="reporter-info" *ngIf="todoData.createdBy">
+            <div class="assignee-avatar sm">
+              {{ todoData.createdBy.prenom?.charAt(0) }}{{ todoData.createdBy.nom?.charAt(0) }}
+            </div>
+            <span>{{ todoData.createdBy.prenom }} {{ todoData.createdBy.nom }}</span>
+          </div>
+          <span *ngIf="!todoData.createdBy" class="empty-state-inline">System</span>
+        </div>
+
+        <!-- Due Date -->
+        <div class="metadata-item">
+          <label>Due Date</label>
+          <input *ngIf="editTask" type="date" class="date-input" [(ngModel)]="formattedDueDate">
+          <div *ngIf="!editTask" class="date-display">
+            <mat-icon>calendar_today</mat-icon>
+            <span *ngIf="todoData.dateFin">{{todoData.dateFin | date:'MMM d, y'}}</span>
+            <span *ngIf="!todoData.dateFin" class="empty-state-inline">No due date</span>
+          </div>
+        </div>
+
+        <!-- Project -->
+        <div class="metadata-item">
+          <label>Project</label>
+          <div class="project-link"
+            [routerLink]="todoData.projet?.id ? ['/Dashboard/Project/', todoData.projet!.id] : ['/Dashboard/Project']">
+            <mat-icon>folder</mat-icon>
+            {{todoData.projet?.projectName || 'N/A'}}
+          </div>
+        </div>
+
+        <!-- Request Participants (Refactored) -->
+        <div class="metadata-item">
+          <div class="metadata-header">
+            <label>Requested Participants</label>
+            <button class="btn-icon-xs" (click)="toggleParticipantEdit()" *ngIf="!editingParticipants && !editTask"
+              title="Edit Participants">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <div class="edit-actions" *ngIf="editingParticipants">
+              <button class="btn-icon-xs save" (click)="saveParticipants()"><mat-icon>check</mat-icon></button>
+              <button class="btn-icon-xs cancel" (click)="cancelParticipantEdit()"><mat-icon>close</mat-icon></button>
+            </div>
+          </div>
+
+          <!-- Editing Mode (Standalone or Global) -->
+          <div *ngIf="editingParticipants || editTask">
+            <mat-form-field appearance="outline" class="full-width density-sm">
+              <mat-label>Add participants or teams</mat-label>
+              <mat-chip-grid #chipGrid aria-label="Participant selection">
+                <mat-chip-row *ngFor="let userId of selectedParticipants" (removed)="removeParticipant(userId)">
+                  {{getUserById(userId).prenom}} {{getUserById(userId).nom}}
+                  <button matChipRemove [attr.aria-label]="'remove ' + getUserById(userId).prenom">
+                    <mat-icon>cancel</mat-icon>
+                  </button>
+                </mat-chip-row>
+              </mat-chip-grid>
+              <input placeholder="Search user or team..." #participantInput [formControl]="participantCtrl"
+                [matChipInputFor]="chipGrid" [matAutocomplete]="auto">
+              <mat-autocomplete #auto="matAutocomplete" (optionSelected)="addParticipant($event)">
+                <mat-option *ngFor="let option of filteredParticipants | async" [value]="option">
+                  <span *ngIf="option.type === 'TEAM'" class="team-option">
+                    <mat-icon>groups</mat-icon> <strong>{{option.displayText}}</strong>
+                  </span>
+                  <span *ngIf="option.type === 'USER'" class="user-option">
+                    <mat-icon>person</mat-icon> {{option.displayText}}
+                  </span>
+                </mat-option>
+              </mat-autocomplete>
+            </mat-form-field>
+          </div>
+
+          <!-- View Mode -->
+          <div *ngIf="!editingParticipants && !editTask" class="assignee-list-vertical">
+            <div class="assignee-row" *ngFor="let member of todoData.participants">
+              <div class="assignee-avatar sm">{{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}</div>
+              <span class="assignee-name">{{member.prenom}} {{member.nom}}</span>
+            </div>
+            <div *ngIf="!todoData.participants || todoData.participants.length === 0" class="empty-state-clickable"
+              (click)="toggleParticipantEdit()">
+              <mat-icon class="add-icon">add_circle_outline</mat-icon> <span>Add Participant</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Created/Updated -->
+        <!-- Created/Updated -->
+        <div class="metadata-item">
+          <label>Updated</label>
+          <div class="timestamp">
+            <mat-icon>update</mat-icon>
+            <span>{{ todoData.updatedAt ? (todoData.updatedAt | date:'MMM d, y, h:mm a') : 'N/A' }}</span>
+          </div>
+        </div>
+
+        <div class="metadata-item">
+          <label>Created</label>
+          <div class="timestamp">
+            <mat-icon>access_time</mat-icon>
+            <span>{{(todoData.createdAt || todoData.dateDebut) | date:'MMM d, y'}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Status Change Dialog Overlay -->
+<div class="dialog-overlay" *ngIf="showStatusCommentDialog">
+  <div class="dialog-modal">
+    <div class="dialog-header">
+      <h3>Status Change Comment</h3>
+    </div>
+    <div class="dialog-body">
+      <p>A comment is required to change the task status to <strong>{{pendingStatus}}</strong>.</p>
+      <textarea class="dialog-textarea" [(ngModel)]="statusComment" placeholder="Enter reason for status change..."
+        rows="4"></textarea>
+    </div>
+    <div class="dialog-footer">
+      <button class="btn-jira btn-secondary" (click)="cancelStatusChange()">Cancel</button>
+      <button class="btn-jira btn-primary" (click)="confirmStatusChange()" [disabled]="!statusComment.trim()">
+        Update Status
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,185 @@
+<div class="head-title">
+    <div class="left">
+        <h1>My Tasks Board</h1>
+        <ul class="breadcrumb">
+            <li><a>Dashboard</a></li>
+            <li><mat-icon
+                    style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;">chevron_right</mat-icon>
+            </li>
+            <li><a class="active">Tasks Board</a></li>
+        </ul>
+    </div>
+</div>
+
+<div class="filters-section">
+    <div class="filter-card">
+        <h5 class="filter-title">
+            <mat-icon>dashboard_customize</mat-icon>
+            Board Overview
+        </h5>
+
+        <div class="filter-actions">
+            <!-- Refresh Button -->
+            <button class="refresh-btn" (click)="getTodosByUser()" title="Refresh Tasks">
+                <mat-icon>refresh</mat-icon>
+            </button>
+
+            <!-- Status Filter -->
+            <mat-form-field appearance="outline" class="status-filter-field">
+                <mat-label>Status Filter</mat-label>
+                <mat-select [(ngModel)]="statusChosen" (selectionChange)="getTodosByStatus($event.value)">
+                    <mat-option value="all">All Statuses</mat-option>
+                    <mat-option value="Open">To Do</mat-option>
+                    <mat-option value="In Progress">In Progress</mat-option>
+                    <mat-option value="Resolved">Done</mat-option>
+                </mat-select>
+                <mat-icon matPrefix style="margin-right: 8px;">filter_list</mat-icon>
+            </mat-form-field>
+
+            <!-- Project Search with Autocomplete -->
+            <mat-form-field appearance="outline" class="project-search-field">
+                <mat-label>Search Project</mat-label>
+                <input type="text" placeholder="Select Project" matInput [formControl]="projectControl"
+                    [matAutocomplete]="auto">
+                <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn"
+                    (optionSelected)="getTodosByProjectId($event.option.value?.id, $event.option.value?.projectName)">
+                    <mat-option [value]="null" (click)="getTodosByUser()">
+                        All Projects
+                    </mat-option>
+                    <mat-option *ngFor="let project of filteredProjects | async" [value]="project">
+                        {{project.projectName}}
+                    </mat-option>
+                </mat-autocomplete>
+                <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="groupedTasks.length > 0; else noTasks">
+    <div class="project-group-section" *ngFor="let group of groupedTasks">
+        <h3 class="project-group-title">
+            <mat-icon>folder_open</mat-icon>
+            {{group.projectName}}
+        </h3>
+
+        <div class="board-container">
+            <!-- To Do Column -->
+            <div class="board-column">
+                <div class="column-header">
+                    <h5><mat-icon style="color: #64748b;">hourglass_empty</mat-icon> To Do</h5>
+                    <span class="badge-count">{{group.todo.length}}</span>
+                </div>
+                <div class="column-body">
+                    <div class="task-card-modern" *ngFor="let item of group.todo"
+                        [routerLink]="['/Dashboard/Tasks', item.id]">
+                        <div class="task-card-header">
+                            <h3 class="task-name">{{item.nom}}</h3>
+                            <span class="priority-badge" *ngIf="item.priority"
+                                [ngClass]="'priority-' + item.priority.toLowerCase()">
+                                {{item.priority}}
+                            </span>
+                        </div>
+
+                        <p class="task-desc" *ngIf="item.description">
+                            {{item.description}}
+                        </p>
+
+                        <div class="task-meta-item" *ngIf="item.superviser">
+                            <mat-icon class="meta-icon">account_circle</mat-icon>
+                            <span class="meta-label">Supervisor:</span>
+                            <span class="meta-value">{{item.superviser.prenom}} {{item.superviser.nom}}</span>
+                        </div>
+
+                        <div class="task-footer">
+                            <div class="task-assignees">
+                                <span class="meta-label" style="font-size: 10px;">{{item.membres.length}} Team
+                                    Members</span>
+                            </div>
+                            <div class="assignee-avatar" *ngIf="item.membres.length > 0">
+                                {{item.membres[0].prenom?.charAt(0)}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In Progress Column -->
+            <div class="board-column" style="background: rgba(59, 130, 246, 0.05);">
+                <div class="column-header">
+                    <h5><mat-icon style="color: #3b82f6;">sync</mat-icon> In Progress</h5>
+                    <span class="badge-count">{{group.inProgress.length}}</span>
+                </div>
+                <div class="column-body">
+                    <div class="task-card-modern" *ngFor="let item of group.inProgress"
+                        [routerLink]="['/Dashboard/Tasks', item.id]">
+                        <div class="task-card-header">
+                            <h3 class="task-name">{{item.nom}}</h3>
+                            <span class="priority-badge" *ngIf="item.priority"
+                                [ngClass]="'priority-' + item.priority.toLowerCase()">
+                                {{item.priority}}
+                            </span>
+                        </div>
+
+                        <p class="task-desc" *ngIf="item.description">
+                            {{item.description}}
+                        </p>
+
+                        <div class="task-meta-item" *ngIf="item.superviser">
+                            <mat-icon class="meta-icon">account_circle</mat-icon>
+                            <span class="meta-label">Supervisor:</span>
+                            <span class="meta-value">{{item.superviser.prenom}} {{item.superviser.nom}}</span>
+                        </div>
+
+                        <div class="task-footer">
+                            <div class="task-assignees">
+                                <span class="meta-label" style="font-size: 10px;">Subtasks:
+                                    {{countCheckList(item)}}</span>
+                            </div>
+                            <div class="assignee-avatar" *ngIf="item.membres.length > 0" style="background: #3b82f6;">
+                                {{item.membres[0].prenom?.charAt(0)}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Done Column -->
+            <div class="board-column" style="background: rgba(16, 185, 129, 0.05);">
+                <div class="column-header">
+                    <h5><mat-icon style="color: #10b981;">check_circle_outline</mat-icon> Done</h5>
+                    <span class="badge-count">{{group.done.length}}</span>
+                </div>
+                <div class="column-body">
+                    <div class="task-card-modern" *ngFor="let item of group.done"
+                        [routerLink]="['/Dashboard/Tasks', item.id]" style="opacity: 0.8;">
+                        <div class="task-card-header">
+                            <h3 class="task-name" style="text-decoration: line-through;">{{item.nom}}</h3>
+                            <mat-icon style="color: #10b981; font-size: 20px;">task_alt</mat-icon>
+                        </div>
+
+                        <p class="task-desc" *ngIf="item.description">
+                            {{item.description}}
+                        </p>
+
+                        <div class="task-footer">
+                            <span class="meta-label" style="color: #10b981; font-weight: 700;">COMPLETED</span>
+                            <div class="assignee-avatar" style="background: #10b981;">
+                                <mat-icon
+                                    style="font-size: 14px; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center;">done</mat-icon>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #noTasks>
+    <div class="empty-state-container">
+        <mat-icon class="empty-icon">verified_user</mat-icon>
+        <h3>All caught up!</h3>
+        <p>No tasks match your current filters. Clear filters or check back later.</p>
+    </div>
+</ng-template>

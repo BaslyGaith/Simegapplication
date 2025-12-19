@@ -1,0 +1,534 @@
+/* Global Dark Theme for Dialog */
+.dialog-container {
+    background: #201f1f;
+    /* MS Teams Dark */
+    color: #ffffff;
+    min-height: 500px;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    /* Material Dialog default override if possible, but container does it */
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Header */
+.modal-header {
+    padding: 24px 24px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.header-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.header-avatar {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #6a5acd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.header-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.header-avatar span {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.header-avatar.clickable-avatar {
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.header-avatar.clickable-avatar:hover {
+    transform: scale(1.05);
+    border: 2px solid #6a5acd;
+}
+
+.status-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #60B515;
+    /* Teams Available Green */
+    border: 2px solid #201f1f;
+}
+
+.header-details h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.header-details p {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: #a0a0a0;
+}
+
+.close-icon {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+}
+
+.close-icon:hover {
+    background: #333;
+    color: #fff;
+}
+
+/* Tabs Override */
+::ng-deep .custom-tabs .mat-mdc-tab-label {
+    /* New MDC based class */
+    color: #a0a0a0;
+    opacity: 1;
+}
+
+::ng-deep .custom-tabs .mat-mdc-tab-label-active {
+    color: #6a5acd;
+}
+
+::ng-deep .custom-tabs .mat-mdc-tab-indicator {
+    background-color: #6a5acd;
+}
+
+::ng-deep .custom-tabs .mat-mdc-tab-header {
+    border-bottom: 1px solid #333;
+    margin-bottom: 16px;
+}
+
+/* Content Area */
+.tab-content {
+    padding: 0 24px 24px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* Overview Tab */
+.overview-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.info-group label {
+    display: block;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 4px;
+}
+
+.info-value {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.info-value mat-icon {
+    color: #a0a0a0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.info-value a {
+    color: #8979e8;
+    text-decoration: none;
+}
+
+.info-value.clickable {
+    cursor: pointer;
+    color: #8979e8;
+}
+
+.info-value.clickable:hover {
+    text-decoration: underline;
+}
+
+.status-text {
+    color: #60B515;
+}
+
+/* Organization Tab */
+.org-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.edit-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.dept-input {
+    background: transparent;
+    border: 1px solid #444;
+    color: white;
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    flex: 1;
+}
+
+.dept-input:focus {
+    outline: none;
+    border-color: #6a5acd;
+}
+
+.save-btn-icon {
+    background: #6a5acd;
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.save-btn-icon:hover {
+    background: #5a4abd;
+}
+
+.save-btn-icon mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: white !important;
+}
+
+.cancel-btn-icon {
+    background: #444;
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.cancel-btn-icon:hover {
+    background: #555;
+}
+
+.edit-icon-btn {
+    background: transparent;
+    border: none;
+    color: #a0a0a0;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+}
+
+.edit-icon-btn:hover {
+    background: #333;
+    color: #fff;
+}
+
+/* Hierarchy Chain */
+.hierarchy-chain {
+    margin-bottom: 24px;
+}
+
+.chain-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.chain-card {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1px solid transparent;
+}
+
+.chain-card:hover {
+    background: #2d2d2d;
+}
+
+.chain-card.current-user {
+    background: #2d2d2d;
+    border: 1px solid #444;
+}
+
+.chain-avatar {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    font-size: 12px;
+}
+
+.chain-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+
+.chain-info {
+    flex: 1;
+}
+
+.chain-info h4 {
+    margin: 0;
+    font-size: 14px;
+    color: #fff;
+}
+
+.chain-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #aaa;
+}
+
+.chain-connector {
+    width: 2px;
+    height: 16px;
+    background: #333;
+    margin-left: 31px;
+    /* (12px padding + 36px avatar / 2 - 1px line width) */
+}
+
+/* Subordinates Section */
+.subordinates-header {
+    border-top: 1px solid #333;
+    padding-top: 16px;
+    margin-bottom: 12px;
+}
+
+.subordinates-header h3 {
+    font-size: 13px;
+    font-weight: normal;
+    color: #aaa;
+    margin: 0;
+}
+
+.subordinates-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sub-card {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.sub-card:hover {
+    background: #2d2d2d;
+}
+
+.sub-avatar {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    font-size: 11px;
+}
+
+.sub-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+
+.status-dot-small {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ccc;
+    border: 2px solid #201f1f;
+}
+
+.sub-info {
+    flex: 1;
+}
+
+.sub-info h4 {
+    margin: 0;
+    font-size: 14px;
+    color: #fff;
+}
+
+.sub-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #aaa;
+}
+
+.drill-btn {
+    background: transparent;
+    border: none;
+    color: #666;
+    opacity: 0;
+}
+
+.sub-card:hover .drill-btn {
+    opacity: 1;
+}
+
+.add-sub-btn {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px dashed #666;
+    color: #6a5acd;
+    width: 100%;
+    padding: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.add-sub-btn:hover {
+    background: rgba(106, 90, 205, 0.1);
+    border-style: solid;
+}
+
+/* Loading */
+.loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px;
+    color: #888;
+}
+
+@keyframes rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Status Indicators */
+.status-dot.online {
+    background: #60B515;
+    /* Green */
+}
+
+.status-dot.away {
+    background: #FFBC2B;
+    /* Orange */
+}
+
+.status-dot.offline {
+    background: #AAAAAA;
+    /* Gray/X placeholder color if just a dot, or use an icon */
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Text Colors */
+.available {
+    color: #4CAF50 !important;
+    /* Green */
+    font-weight: 500;
+}
+
+.away {
+    color: #FFBC2B !important;
+    /* Orange */
+    font-weight: 500;
+}
+
+.offline {
+    color: #F44336 !important;
+    /* Red */
+    font-weight: 500;
+}
+
+/* For offline 'X' mark if desired, otherwise just grey dot is standard for offline */
+.status-dot.offline::after {
+    content: '×';
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+/* Message Button */
+.message-btn {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: #6a5acd;
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.message-btn:hover {
+    background: #5a4abd;
+}
+
+.message-btn mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}

@@ -1,0 +1,152 @@
+<div class="settings-container">
+    <div class="head-title">
+        <div class="left">
+            <h1>Settings</h1>
+            <ul class="breadcrumb">
+                <li><a>Dashboard</a></li>
+                <li><i class='bx bx-chevron-right'></i></li>
+                <li><a class="active">Settings</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="settings-content">
+        <mat-card class="settings-card">
+            <div class="card-header">
+                <mat-icon>notifications</mat-icon>
+                <h2>Notification Preferences</h2>
+            </div>
+
+            <div class="settings-section">
+                <div class="section-header">
+                    <h3>General Notifications</h3>
+                    <div class="quick-actions">
+                        <button class="btn-text" (click)="toggleAll(true)">Enable All</button>
+                        <span class="separator">|</span>
+                        <button class="btn-text" (click)="toggleAll(false)">Disable All</button>
+                    </div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>email</mat-icon>
+                        <div>
+                            <h4>Email Notifications</h4>
+                            <p>Receive notifications via email</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.emailNotifications" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>notifications_active</mat-icon>
+                        <div>
+                            <h4>Push Notifications</h4>
+                            <p>Receive in-app push notifications</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.pushNotifications" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="section-header">
+                    <h3>Task Notifications</h3>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>assignment</mat-icon>
+                        <div>
+                            <h4>Task Assignments</h4>
+                            <p>Notify when you're assigned to a task</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.taskAssignments" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>update</mat-icon>
+                        <div>
+                            <h4>Task Updates</h4>
+                            <p>Notify when tasks are updated</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.taskUpdates" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>comment</mat-icon>
+                        <div>
+                            <h4>Comments</h4>
+                            <p>Notify when someone comments on your tasks</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.comments" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>sync_alt</mat-icon>
+                        <div>
+                            <h4>Status Changes</h4>
+                            <p>Notify when task status changes</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.statusChanges" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>alarm</mat-icon>
+                        <div>
+                            <h4>Deadline Reminders</h4>
+                            <p>Notify about upcoming deadlines</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.deadlineReminders" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="section-header">
+                    <h3>Team & Leave Notifications</h3>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>event_available</mat-icon>
+                        <div>
+                            <h4>Leave Requests</h4>
+                            <p>Notify about leave request updates</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.leaveRequests" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+
+                <div class="settings-item">
+                    <div class="setting-info">
+                        <mat-icon>groups</mat-icon>
+                        <div>
+                            <h4>Team Updates</h4>
+                            <p>Notify about team changes and updates</p>
+                        </div>
+                    </div>
+                    <mat-slide-toggle [(ngModel)]="notificationSettings.teamUpdates" (change)="saveSettings()">
+                    </mat-slide-toggle>
+                </div>
+            </div>
+        </mat-card>
+    </div>
+</div>

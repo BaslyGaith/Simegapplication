@@ -1,0 +1,71 @@
+<div class="container mt-4">
+    <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin-bottom: 0;">Expense Reports (Notes de Frais)</h2>
+        <button class="refresh-btn" (click)="loadDepenses()" title="Refresh">
+            <mat-icon>refresh</mat-icon>
+        </button>
+    </div>
+
+    <!-- Add Expense Form (Visible to Employees) -->
+    <div *ngIf="!isFinancialOrAdmin" class="card mb-4">
+        <div class="card-header">Submit New Expense</div>
+        <div class="card-body">
+            <form (ngSubmit)="addDepense()">
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" class="form-control" [(ngModel)]="newDepense.description" name="description"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label>Amount</label>
+                    <input type="number" class="form-control" [(ngModel)]="newDepense.amount" name="amount" required>
+                </div>
+                <button type="submit" class="btn btn-primary mt-2">Submit</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Expense List -->
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Employee</th>
+                <th>Description</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Comment</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let depense of depenses">
+                <td>{{ depense.date | date }}</td>
+                <td>{{ depense.employee?.nom }} {{ depense.employee?.prenom }}</td>
+                <td>{{ depense.description }}</td>
+                <td>{{ depense.amount | currency }}</td>
+                <td>
+                    <span [ngClass]="{
+                        'badge bg-warning': depense.status === 'PENDING',
+                        'badge bg-success': depense.status === 'APPROVED',
+                        'badge bg-danger': depense.status === 'REJECTED'
+                    }">{{ depense.status }}</span>
+                </td>
+                <td>{{ depense.comment }}</td>
+                <td>
+                    <!-- Actions for Financial/Admin -->
+                    <div *ngIf="isFinancialOrAdmin && depense.status === 'PENDING'">
+                        <button class="btn btn-sm btn-success me-1"
+                            (click)="updateStatus(depense.id, 'APPROVED')">Approve</button>
+                        <button class="btn btn-sm btn-danger"
+                            (click)="updateStatus(depense.id, 'REJECTED')">Reject</button>
+                    </div>
+                    <!-- Actions for Employee (Delete if pending) -->
+                    <div *ngIf="!isFinancialOrAdmin && depense.status === 'PENDING'">
+                        <button class="btn btn-sm btn-danger" (click)="deleteDepense(depense.id)">Delete</button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

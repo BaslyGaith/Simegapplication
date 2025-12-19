@@ -1,0 +1,215 @@
+.settings-container {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.head-title {
+    margin-bottom: 30px;
+}
+
+.head-title h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 10px;
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 10px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+    color: var(--dark-grey);
+}
+
+.breadcrumb li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.breadcrumb a {
+    text-decoration: none;
+    color: var(--dark-grey);
+    transition: color 0.3s;
+}
+
+.breadcrumb a.active {
+    color: var(--blue);
+    font-weight: 500;
+}
+
+.settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.settings-card {
+    background: var(--light);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--grey);
+}
+
+.card-header mat-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+    color: var(--blue);
+}
+
+.card-header h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--dark);
+    margin: 0;
+}
+
+.settings-section {
+    margin-bottom: 32px;
+}
+
+.settings-section:last-child {
+    margin-bottom: 0;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.section-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dark);
+    margin: 0;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-text {
+    background: none;
+    border: none;
+    color: var(--blue);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: opacity 0.2s;
+}
+
+.btn-text:hover {
+    opacity: 0.7;
+}
+
+.separator {
+    color: var(--dark-grey);
+}
+
+.settings-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+    margin-bottom: 8px;
+}
+
+.settings-item:hover {
+    background-color: var(--grey);
+}
+
+.setting-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+}
+
+.setting-info mat-icon {
+    color: var(--dark-grey);
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+}
+
+.setting-info h4 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--dark);
+    margin: 0 0 4px 0;
+}
+
+.setting-info p {
+    font-size: 13px;
+    color: var(--dark-grey);
+    margin: 0;
+}
+
+/* Dark mode support */
+body.dark .settings-card {
+    background: var(--dark);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+body.dark .card-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark .card-header h2,
+body.dark .head-title h1,
+body.dark .section-header h3,
+body.dark .setting-info h4 {
+    color: var(--light);
+}
+
+body.dark .setting-info p,
+body.dark .breadcrumb a {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+body.dark .settings-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Responsive */
+@media screen and (max-width: 768px) {
+    .settings-container {
+        padding: 16px;
+    }
+
+    .settings-card {
+        padding: 16px;
+    }
+
+    .settings-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}

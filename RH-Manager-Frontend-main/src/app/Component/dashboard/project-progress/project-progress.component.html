@@ -1,0 +1,123 @@
+<div class="head-title">
+    <div class="left">
+        <h1 routerLink="/Dashboard" style="cursor: pointer;">Dashboard</h1>
+        <ul class="breadcrumb">
+            <li>
+                <a>Dashboard</a>
+            </li>
+            <li><i class='bx bx-chevron-right'></i></li>
+            <li>
+                <a class="active">Project Progress</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="wrapper">
+    <div class="content-page">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between breadcrumb-content">
+                                <h5>Project Progress Overview</h5>
+                                <div class="d-flex flex-wrap align-items-center" style="gap: 15px;">
+                                    <button class="refresh-btn" (click)="loadProjectProgress()" title="Refresh">
+                                        <mat-icon>refresh</mat-icon>
+                                    </button>
+                                    <span class="text-muted">Total Projects: {{projects.length}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Table -->
+            <div class="row" *ngIf="projects.length > 0">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Project Name</th>
+                                            <th>Team</th>
+                                            <th style="width: 30%;">Progress</th>
+                                            <th>Tasks</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let project of projects" class="clickable-row"
+                                            (click)="viewProjectDetails(project.projectId)">
+                                            <td>
+                                                <h6 class="mb-0">{{project.projectName}}</h6>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-secondary">{{project.teamName}}</span>
+                                            </td>
+                                            <td>
+                                                <div class="progress-container">
+                                                    <mat-progress-bar mode="determinate"
+                                                        [value]="project.progressPercentage"
+                                                        [ngClass]="{'progress-success': project.progressPercentage >= 75, 'progress-warning': project.progressPercentage >= 40 && project.progressPercentage < 75, 'progress-danger': project.progressPercentage < 40}">
+                                                    </mat-progress-bar>
+                                                    <span class="progress-text">{{project.progressPercentage}}%</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="task-stats">
+                                                    <span
+                                                        class="stat-item"><strong>{{project.completedTasks}}/{{project.totalTasks}}</strong>
+                                                        Done</span>
+                                                    <span class="stat-item text-info"
+                                                        *ngIf="project.inProgressTasks > 0">{{project.inProgressTasks}}
+                                                        In Progress</span>
+                                                    <span class="stat-item text-danger"
+                                                        *ngIf="project.overdueTasks > 0">{{project.overdueTasks}}
+                                                        Overdue</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="status-badge" [ngClass]="getStatusClass(project.status)">
+                                                    <mat-icon>{{getStatusIcon(project.status)}}</mat-icon>
+                                                    {{getStatusLabel(project.status)}}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-primary"
+                                                    (click)="viewProjectDetails(project.projectId); $event.stopPropagation()">
+                                                    <mat-icon>visibility</mat-icon>
+                                                    View
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Projects Message -->
+            <div class="row" *ngIf="projects.length === 0">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body text-center py-5">
+                            <mat-icon
+                                style="font-size: 64px; height: 64px; width: 64px; color: #ccc;">folder_open</mat-icon>
+                            <h5 class="mt-3 text-muted">No projects found</h5>
+                            <p class="text-muted">There are no projects available to track at this time.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

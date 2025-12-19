@@ -1,0 +1,88 @@
+<div class="container">
+    <div class="header">
+        <h2>Project History</h2>
+        <span class="close-icon" (click)="close()">&times;</span>
+    </div>
+
+    <div class="content">
+        <div *ngIf="projectCreation" class="creation-info">
+            <p><strong>Created on:</strong> {{ projectCreation.date | date:'medium' }}</p>
+            <p><strong>By:</strong> {{ projectCreation.acteur }}</p>
+        </div>
+
+        <!-- Status Changes Section -->
+        <div class="section" *ngIf="statusHistory.length > 0">
+            <h3><span class="section-icon">🔄</span> Status Changes</h3>
+            <ul class="history-list">
+                <li *ngFor="let item of statusHistory" class="history-item status-change">
+                    <span class="date">{{ item.date | date:'short' }}</span>
+                    <span class="action">{{ item.action }}</span>
+                    <span class="actor">by {{ item.acteur }}</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Task History Section -->
+        <div class="section" *ngIf="taskHistory.length > 0">
+            <h3><span class="section-icon">📋</span> Task Activity</h3>
+            <ul class="history-list">
+                <li *ngFor="let item of taskHistory" class="history-item" [ngClass]="{
+                    'task-created': item.type === 'TASK_CREATED',
+                    'task-assigned': item.type === 'TASK_ASSIGNED',
+                    'task-status': item.type === 'TASK_STATUS_CHANGE',
+                    'task-deleted': item.type === 'TASK_DELETED',
+                    'comment-added': item.type === 'COMMENT_ADDED',
+                    'participant-added': item.type === 'PARTICIPANT_ADDED',
+                    'subtask-added': item.type === 'SUBTASK_ADDED',
+                    'task-modified': item.type === 'MODIFICATION'
+                }">
+                    <span class="type-icon">
+                        <ng-container [ngSwitch]="item.type">
+                            <span *ngSwitchCase="'TASK_CREATED'">➕</span>
+                            <span *ngSwitchCase="'TASK_ASSIGNED'">👤</span>
+                            <span *ngSwitchCase="'TASK_STATUS_CHANGE'">🔀</span>
+                            <span *ngSwitchCase="'TASK_DELETED'">🗑️</span>
+                            <span *ngSwitchCase="'COMMENT_ADDED'">💬</span>
+                            <span *ngSwitchCase="'PARTICIPANT_ADDED'">👋</span>
+                            <span *ngSwitchCase="'SUBTASK_ADDED'">✅</span>
+                            <span *ngSwitchCase="'MODIFICATION'">✏️</span>
+                            <span *ngSwitchDefault>📝</span>
+                        </ng-container>
+                    </span>
+                    <span class="date">{{ item.date | date:'short' }}</span>
+                    <span class="action">{{ item.action }}</span>
+                    <span class="actor">by {{ item.acteur }}</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Team Changes Section -->
+        <div class="section" *ngIf="teamHistory.length > 0">
+            <h3><span class="section-icon">👥</span> Team Changes</h3>
+            <ul class="history-list">
+                <li *ngFor="let item of teamHistory" class="history-item team-change">
+                    <span class="date">{{ item.date | date:'short' }}</span>
+                    <span class="action">{{ item.action }}</span>
+                    <span class="actor">by {{ item.acteur }}</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Other Changes Section -->
+        <div class="section" *ngIf="otherHistory.length > 0">
+            <h3><span class="section-icon">📝</span> Other Changes</h3>
+            <ul class="history-list">
+                <li *ngFor="let item of otherHistory" class="history-item">
+                    <span class="date">{{ item.date | date:'short' }}</span>
+                    <span class="action">{{ item.action }}</span>
+                    <span class="actor">by {{ item.acteur }}</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="projectHistory.length === 0 && !projectCreation" class="empty-state">
+            <p>No history available for this project yet.</p>
+        </div>
+    </div>
+</div>

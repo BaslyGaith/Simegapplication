@@ -1,0 +1,6 @@
+package com.mission.simeg.Entites.Enum;
+
+public enum TypeHistoriqueEquipe {
+    CREATION, MODIFICATION, ADDUSER, DELETEUSER, ADDRPROJECT, DELETEPROJECT, SUPPRESSION, ADD_TASK, UPDATE_TASK,
+    DELETE_TASK
+}

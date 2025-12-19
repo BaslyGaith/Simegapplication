@@ -1,0 +1,476 @@
+/* CSS Variables for Theming */
+:host {
+    /* Light Mode Defaults */
+    --proj-bg: #f8fafc;
+    --proj-card-bg: #ffffff;
+    --proj-text: #1a1f36;
+    --proj-text-sec: #64748b;
+    --proj-border: #e2e8f0;
+    --proj-primary: #3b82f6;
+    --proj-hover: #f1f5f9;
+    --proj-shadow: rgba(0, 0, 0, 0.05);
+    --proj-input-bg: #ffffff;
+    --proj-input-border: #ced4da;
+}
+
+:host-context(body.dark) {
+    /* Dark Mode Overrides */
+    --proj-bg: #1f1f1f;
+    --proj-card-bg: #2d2d2d;
+    --proj-text: #ffffff;
+    --proj-text-sec: #aaaaaa;
+    --proj-border: #404040;
+    --proj-primary: #3b82f6;
+    --proj-hover: #353535;
+    --proj-shadow: rgba(0, 0, 0, 0.3);
+    --proj-input-bg: #2d2d2d;
+    --proj-input-border: #404040;
+}
+
+/* Global Container Override */
+.content-page,
+.container-fluid {
+    background-color: transparent !important;
+    color: var(--proj-text);
+}
+
+/* Filter Section */
+.filter-section {
+    margin-bottom: 24px;
+}
+
+.filter-container {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.search-field,
+.filter-field {
+    flex: 1;
+    min-width: 250px;
+    max-width: 400px;
+}
+
+/* Material Form Override for Modern Look (Pill Shape) */
+::ng-deep .mat-mdc-form-field {
+    width: 100%;
+}
+
+/* Rounded Pill Shape Wrapper */
+::ng-deep .mat-mdc-text-field-wrapper {
+    background-color: var(--proj-card-bg) !important;
+    border-radius: 30px !important;
+    padding: 0 16px !important;
+    box-shadow: 0 4px 10px var(--proj-shadow);
+    transition: all 0.3s ease;
+}
+
+/* Remove default outline borders */
+::ng-deep .mdc-notched-outline__leading,
+::ng-deep .mdc-notched-outline__notch,
+::ng-deep .mdc-notched-outline__trailing {
+    border-color: transparent !important;
+}
+
+/* Hover/Focus Effects */
+::ng-deep .mat-mdc-form-field:hover .mat-mdc-text-field-wrapper {
+    box-shadow: 0 6px 15px rgba(59, 130, 246, 0.2);
+}
+
+::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+    box-shadow: 0 0 0 2px var(--proj-primary) !important;
+}
+
+/* Text Colors */
+::ng-deep .mat-mdc-form-field-input-control {
+    color: var(--proj-text) !important;
+    font-weight: 500;
+}
+
+::ng-deep .mat-mdc-select-value {
+    color: var(--proj-text) !important;
+    font-weight: 500;
+}
+
+/* Floating Label Adjustment */
+::ng-deep .mat-mdc-floating-label {
+    color: var(--proj-text-sec) !important;
+    top: 50% !important;
+    margin-top: -2px;
+}
+
+/* When focused or populated, move label up */
+::ng-deep .mat-mdc-form-field.mat-focused .mat-mdc-floating-label,
+::ng-deep .mat-mdc-form-field.mat-form-field-should-float .mat-mdc-floating-label {
+    color: var(--proj-primary) !important;
+    transform: translateY(-130%) scale(0.85) !important;
+}
+
+/* Icons */
+::ng-deep .mat-mdc-form-field-icon-suffix {
+    color: var(--proj-primary) !important;
+}
+
+::ng-deep .mat-mdc-select-arrow {
+    color: var(--proj-primary) !important;
+}
+
+/* Card Styling */
+/* Card Styling */
+.card {
+    background-color: var(--proj-card-bg);
+    border: 1px solid var(--proj-border);
+    box-shadow: 0 4px 6px var(--proj-shadow);
+    border-radius: 16px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px var(--proj-shadow);
+    border-color: var(--proj-primary);
+}
+
+.card-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Hero Image */
+.card-hero {
+    position: relative;
+    height: 120px;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.card-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.8;
+    mix-blend-mode: overlay;
+}
+
+/* Status Badge */
+.status-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: white;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.status-badge.open {
+    background: rgba(59, 130, 246, 0.9);
+    /* Blue */
+}
+
+.status-badge.active {
+    background: rgba(16, 185, 129, 0.9);
+    /* Green */
+}
+
+.status-badge.closed {
+    background: rgba(100, 116, 139, 0.9);
+    /* Grey */
+}
+
+.status-badge.on-hold {
+    background: rgba(245, 158, 11, 0.9);
+    /* Amber/Orange */
+}
+
+/* Typography */
+.project-header {
+    margin-bottom: 4px;
+}
+
+.project-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--proj-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.project-subtitle {
+    font-size: 12px;
+    color: var(--proj-primary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.project-desc {
+    font-size: 13px;
+    color: var(--proj-text-sec);
+    line-height: 1.5;
+    margin: 0;
+    height: 40px;
+    /* Limit height */
+    overflow: hidden;
+}
+
+/* Metrics */
+.project-metrics {
+    display: flex;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--proj-border);
+    border-bottom: 1px solid var(--proj-border);
+}
+
+.metric {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--proj-text-sec);
+}
+
+.metric mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--proj-primary);
+}
+
+/* Footer Actions */
+.project-footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.btn-block {
+    flex: 1;
+    display: block;
+    width: 100%;
+}
+
+.btn-outline-primary {
+    color: var(--proj-primary);
+    border: 1px solid var(--proj-primary);
+    background: transparent;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-outline-primary:hover {
+    background: var(--proj-primary);
+    color: white;
+}
+
+.btn-icon-danger {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: none;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: 0;
+}
+
+.btn-icon-danger:hover {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-icon-danger mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.btn-icon-secondary {
+    background: rgba(108, 117, 125, 0.1);
+    color: #6c757d;
+    border: none;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: 0;
+}
+
+.btn-icon-secondary:hover {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-icon-secondary mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+    color: var(--proj-text);
+}
+
+p,
+span,
+.text-muted {
+    color: var(--proj-text-sec) !important;
+}
+
+/* Head Title */
+.head-title .breadcrumb li a {
+    color: var(--proj-text-sec);
+}
+
+.head-title .breadcrumb li a.active {
+    color: var(--proj-primary);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--proj-primary);
+    border-color: var(--proj-primary);
+}
+
+.bg-body {
+    background-color: var(--proj-hover) !important;
+    color: var(--proj-text) !important;
+    border: 1px solid var(--proj-border);
+}
+
+/* Dropdowns */
+.dropdown-menu {
+    background-color: var(--proj-card-bg);
+    border: 1px solid var(--proj-border);
+    box-shadow: 0 4px 12px var(--proj-shadow);
+}
+
+.dropdown-item {
+    color: var(--proj-text);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--proj-hover);
+    color: var(--proj-text);
+}
+
+/* Modals */
+.modal-content {
+    background-color: var(--proj-card-bg);
+    border: 1px solid var(--proj-border);
+    color: var(--proj-text);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--proj-border);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--proj-border);
+}
+
+.close {
+    color: var(--proj-text);
+    text-shadow: none;
+    opacity: 0.8;
+}
+
+.close:hover {
+    color: var(--proj-text);
+    opacity: 1;
+}
+
+/* Form Controls */
+.form-control {
+    background-color: var(--proj-input-bg);
+    border-color: var(--proj-input-border);
+    color: var(--proj-text);
+}
+
+.form-control:focus {
+    background-color: var(--proj-input-bg);
+    border-color: var(--proj-primary);
+    color: var(--proj-text);
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+}
+
+label {
+    color: var(--proj-text);
+}
+
+/* Icons */
+mat-icon.pointer {
+    cursor: pointer;
+}
+
+/* Responsive Grid/Flex adjustments if needed */
+/* Button override for "Create Project" to match specific design */
+.btn-create {
+    background: linear-gradient(135deg, #818CF8 0%, #6366F1 100%) !important;
+    /* Indigo/Purple Gradient */
+    border: none !important;
+    border-radius: 12px !important;
+    /* Smooth rounded corners */
+    padding: 10px 28px !important;
+    color: white !important;
+    font-weight: 600 !important;
+    font-size: 15px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.btn-create:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.6) !important;
+    filter: brightness(1.05);
+}
+
+.btn-create mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+}

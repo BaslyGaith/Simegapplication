@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "RH-Manager-Backend-main"
+		},
+		{
+			"path": "RH-Manager-Frontend-main"
+		}
+	],
+	"settings": {
+		"java.compile.nullAnalysis.mode": "automatic"
+	}
+}

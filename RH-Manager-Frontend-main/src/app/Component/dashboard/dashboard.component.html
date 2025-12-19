@@ -1,0 +1,192 @@
+<body [class]="darkMode ? 'dark' : ''">
+  <!-- SIDEBAR -->
+  <section id="sidebar" [ngClass]="status ? 'hide' : ''">
+    <a class="brand" routerLink="/Dashboard/Profile">
+      <span class="logo-text" *ngIf="!status"><span class="logo-slash">/</span>simeg</span>
+      <span class="logo-text logo-collapsed" *ngIf="status"><span class="logo-slash">/</span>s</span>
+    </a>
+
+    <!-- Main Navigation -->
+    <div class="nav-section">
+      <span class="nav-section-title" *ngIf="!status">MAIN MENU</span>
+      <ul class="side-menu top">
+        <li routerLink="/Dashboard/home" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">home</mat-icon>
+            <span class="nav-text">Home</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/OrgChart" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">account_tree</mat-icon>
+            <span class="nav-text">Organization</span>
+          </a>
+        </li>
+        <li
+          *ngIf="userData.type == 'ADMINISTRATEUR' || userData.type == 'DIRECTOR' || userData.type == 'MANAGER' || userData.type == 'RH'"
+          routerLink="/Dashboard/ManagerDashboard" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">dashboard_customize</mat-icon>
+            <span class="nav-text">Manager Dashboard</span>
+          </a>
+        </li>
+        <li *ngIf="userData.type == 'ADMINISTRATEUR' || userData.type == 'DIRECTOR' || userData.type == 'MANAGER'"
+          routerLink="/Dashboard/Progress" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">trending_up</mat-icon>
+            <span class="nav-text">Project Progress</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Project" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">work</mat-icon>
+            <span class="nav-text">Project</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/equipe" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">groups</mat-icon>
+            <span class="nav-text">Teams</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Tasks" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">task_alt</mat-icon>
+            <span class="nav-text">Task</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/ParticipantTasks" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">assignment_ind</mat-icon>
+            <span class="nav-text">Task Requests</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Leave" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">event_available</mat-icon>
+            <span class="nav-text">Leave Management</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Performance" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">speed</mat-icon>
+            <span class="nav-text">Performance</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Statistics" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">analytics</mat-icon>
+            <span class="nav-text">Statistics</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Reclamation" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">support_agent</mat-icon>
+            <span class="nav-text">Global Support</span>
+          </a>
+        </li>
+        <li *ngIf="userData.type == 'ADMINISTRATEUR' || userData.type == 'RH'" routerLink="/Dashboard/Users"
+          routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">manage_accounts</mat-icon>
+            <span class="nav-text">Users</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="nav-section bottom-section">
+      <span class="nav-section-title" *ngIf="!status">ACCOUNT</span>
+      <ul class="side-menu">
+        <li routerLink="/Dashboard/feedback360" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">reviews</mat-icon>
+            <span class="nav-text">Feedback 360°</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Settings" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">settings</mat-icon>
+            <span class="nav-text">Settings</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Profile" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">person</mat-icon>
+            <span class="nav-text">Profile</span>
+          </a>
+        </li>
+
+        <li>
+          <a routerLink="/login" title="logout" (click)="signOut()" class="logout">
+            <mat-icon class="nav-icon">logout</mat-icon>
+            <span class="nav-text">Logout</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+  <!-- SIDEBAR -->
+
+  <!-- CONTENT -->
+  <section id="content">
+    <!-- NAVBAR -->
+    <nav>
+      <i (click)="addToggle()"><mat-icon>reorder</mat-icon></i>
+      <form></form>
+      <div class="notification-container">
+        <div class="notification-icon" (click)="toggleNotifications()">
+          <mat-icon>notifications</mat-icon>
+          <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+        </div>
+
+        <div class="notification-dropdown" *ngIf="showNotifications">
+          <div class="dropdown-header">
+            <h3>Notifications</h3>
+            <span class="mark-read-btn" (click)="markAllRead()">Mark all read</span>
+          </div>
+          <div class="dropdown-body">
+            <div *ngIf="notifications.length === 0" class="empty-state">
+              <p>No notifications</p>
+            </div>
+            <div class="notification-item" *ngFor="let notif of notifications" [class.unread]="!notif.read"
+              (click)="markAsRead(notif.id, $event)">
+              <div class="item-icon">
+                <mat-icon>{{ getNotificationIcon(notif.type) }}</mat-icon>
+              </div>
+              <div class="item-content">
+                <p class="message">{{ notif.message }}</p>
+                <span class="date">{{ notif.createdAt | date:'MMM d, h:mm a' }}</span>
+              </div>
+              <div class="unread-dot" *ngIf="!notif.read"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a aria-disabled="true" class="profile" routerLink="/Dashboard/Profile">
+        <img *ngIf="imageProfile" [src]="imageProfile" alt="user Image Profile" />
+        <div *ngIf="!imageProfile" class="profile-initials">
+          {{ getInitials(userData.prenom, userData.nom) }}
+        </div>
+        <span class="user-name">{{ userData.prenom }} {{ userData.nom }}</span>
+      </a>
+      <label class="switch">
+        <input type="checkbox" [checked]="darkMode" (change)="modeChanges()" />
+        <span class="slider"></span>
+      </label>
+    </nav>
+    <!-- NAVBAR -->
+
+    <!-- MAIN -->
+    <main>
+      <router-outlet></router-outlet>
+    </main>
+    <!-- MAIN -->
+  </section>
+  <!-- CONTENT -->
+</body>
+<div>
+  <!-- Your existing content -->
+  <app-chat></app-chat>
+</div>

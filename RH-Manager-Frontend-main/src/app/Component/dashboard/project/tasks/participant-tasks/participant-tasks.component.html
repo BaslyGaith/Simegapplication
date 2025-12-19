@@ -1,0 +1,63 @@
+<div class="tasks-container">
+    <div class="page-header">
+        <div class="header-content">
+            <h2>Participation Requests</h2>
+            <p>Tasks where you are requested as a participant</p>
+        </div>
+        <button class="refresh-btn" (click)="loadTasks()" title="Refresh">
+            <mat-icon>refresh</mat-icon>
+        </button>
+    </div>
+
+    <div *ngIf="isLoading" class="d-flex justify-content-center my-5">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && tasks.length === 0" class="empty-state">
+        <div class="empty-icon-wrap">
+            <mat-icon>assignment_late</mat-icon>
+        </div>
+        <h3>No requests yet</h3>
+        <p>You haven't been added as a participant to any tasks yet.</p>
+    </div>
+
+    <!-- Tasks Grid -->
+    <div class="tasks-grid" *ngIf="!isLoading && tasks.length > 0">
+        <div class="task-card" *ngFor="let task of tasks; let i = index" [style.animation-delay]="i * 0.05 + 's'"
+            [routerLink]="['/Dashboard/Tasks', task.id]">
+
+            <div class="card-top">
+                <div class="task-icon-container">
+                    <mat-icon>assignment</mat-icon>
+                </div>
+                <div class="card-title-group">
+                    <h3>{{task.nom}}</h3>
+                    <p>{{task.projet?.projectName || 'General Task'}}</p>
+                </div>
+            </div>
+
+            <div class="task-desc">
+                {{task.description || 'No description provided for this task.'}}
+            </div>
+
+            <div class="card-footer">
+                <div class="badges">
+                    <span class="premium-badge" [ngClass]="'badge-priority-' + (task.priority?.toLowerCase() || 'low')">
+                        {{task.priority}}
+                    </span>
+                    <span class="premium-badge badge-status">
+                        {{task.status}}
+                    </span>
+                </div>
+
+                <div class="requester-info" *ngIf="task.createdBy">
+                    <div class="requester-avatar">
+                        {{task.createdBy.prenom?.[0]}}{{task.createdBy.nom?.[0]}}
+                    </div>
+                    <span class="requester-name">{{task.createdBy.prenom}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

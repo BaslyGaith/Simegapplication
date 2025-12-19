@@ -1,0 +1,51 @@
+<div class="group-details-container" *ngIf="group">
+    <div class="header">
+        <div class="breadcrumb">
+            <span class="link" [routerLink]="['/Dashboard/equipe']">Teams</span>
+            <mat-icon>chevron_right</mat-icon>
+            <span class="link" [routerLink]="['/Dashboard/Team', group.equipe?.id, 'Groups']">{{ group.equipe?.nom }}
+                Groups</span>
+            <mat-icon>chevron_right</mat-icon>
+            <span class="current">{{ group.nom }}</span>
+        </div>
+        <button mat-raised-button color="primary" (click)="openAddProjectDialog()">
+            <mat-icon>add</mat-icon> Create Project
+        </button>
+    </div>
+
+    <div class="group-info">
+        <h1>{{ group.nom }}</h1>
+        <p class="description">{{ group.description }}</p>
+        <div class="meta">
+            <span>Created: {{ group.dateCreation | date }}</span>
+        </div>
+    </div>
+
+    <h2 class="section-title">Projects</h2>
+
+    <div class="projects-grid">
+        <div class="project-card" *ngFor="let project of group.projets"
+            (click)="project.id && openProjectDetails(project.id)">
+            <div class="card-header">
+                <h3>{{ project.projectName }}</h3>
+                <span class="status-badge" [ngClass]="project.status.toLowerCase()">{{ project.status }}</span>
+            </div>
+            <div class="card-body">
+                <p class="description">{{ project.projectDesc || 'No description' }}</p>
+                <div class="progress-bar">
+                    <div class="progress" [style.width.%]="project.progress || 0"></div>
+                </div>
+                <div class="meta">
+                    <span>Progress: {{ project.progress || 0 }}%</span>
+                    <span>Due: {{ project.endDate | date }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" *ngIf="!group.projets || group.projets.length === 0">
+            <mat-icon>folder_open</mat-icon>
+            <p>No projects in this group.</p>
+            <button mat-button color="primary" (click)="openAddProjectDialog()">Create First Project</button>
+        </div>
+    </div>
+</div>

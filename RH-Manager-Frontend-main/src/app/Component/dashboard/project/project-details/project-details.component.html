@@ -1,0 +1,355 @@
+<div class="head-title">
+  <div class="left">
+    <h1 routerLink="/Dashboard" style="cursor: pointer;">Dashboard</h1>
+    <ul class="breadcrumb">
+      <li><a>Dashboard</a></li>
+      <li><i class='bx bx-chevron-right'></i></li>
+      <li><a routerLink="/Dashboard/Project">Projects</a></li>
+      <li><i class='bx bx-chevron-right'></i></li>
+      <li><a class="active">{{projectData.projectName}}</a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Modern Project Header -->
+<div class="project-header" *ngIf="!inputProject">
+  <div class="project-header-content">
+    <div class="project-main-info">
+      <div class="project-icon">
+        <mat-icon>folder_open</mat-icon>
+      </div>
+      <div class="project-title-section">
+        <h1 class="project-name">{{projectData.projectName}}</h1>
+        <p class="project-description">{{projectData.projectDesc}}</p>
+      </div>
+    </div>
+    <div class="project-actions">
+      <button class="btn-action btn-secondary" (click)="editProject()">
+        <mat-icon>edit</mat-icon>
+        Edit Project
+      </button>
+    </div>
+  </div>
+
+  <!-- Project Metadata Cards -->
+  <div class="project-metadata">
+    <div class="metadata-card">
+      <mat-icon>event</mat-icon>
+      <div class="metadata-content">
+        <span class="metadata-label">Start Date</span>
+        <span class="metadata-value">{{projectData.startDate | date:'MMM d, yyyy'}}</span>
+      </div>
+    </div>
+    <div class="metadata-card">
+      <mat-icon>event_available</mat-icon>
+      <div class="metadata-content">
+        <span class="metadata-label">Due Date</span>
+        <span class="metadata-value">{{projectData.endDate | date:'MMM d, yyyy'}}</span>
+      </div>
+    </div>
+    <div class="metadata-card" *ngIf="projectData.team">
+      <mat-icon>groups</mat-icon>
+      <div class="metadata-content">
+        <span class="metadata-label">Team</span>
+        <span class="metadata-value">{{projectData.team.nom}}</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit Project Form -->
+<div class="project-header edit-mode" *ngIf="inputProject">
+  <div class="edit-form">
+    <h2>Edit Project</h2>
+    <div class="form-group">
+      <label>Project Name</label>
+      <input type="text" class="form-control" [(ngModel)]="projectData.projectName">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea class="form-control" [(ngModel)]="projectData.projectDesc" rows="3"></textarea>
+    </div>
+    <div class="form-group col-md-4">
+      <label>Start Date</label>
+      <input type="date" class="form-control" [ngModel]="projectData.startDate | date:'yyyy-MM-dd'"
+        (ngModelChange)="projectData.startDate=$event">
+    </div>
+    <div class="form-group col-md-4">
+      <label>Due Date</label>
+      <input type="date" class="form-control" [ngModel]="projectData.endDate | date:'yyyy-MM-dd'"
+        (ngModelChange)="projectData.endDate=$event">
+    </div>
+    <div class="form-group col-md-4">
+      <label>Team</label>
+      <select class="form-control" *ngIf="projectData.team" [(ngModel)]="projectData.team.id">
+        <option *ngFor="let team of availableTeams" [value]="team.id">{{team.nom}}</option>
+      </select>
+      <!-- Handle case where project has no team initially (though unlikely per data model) -->
+      <select class="form-control" *ngIf="!projectData.team" [(ngModel)]="projectData.team">
+        <option *ngFor="let team of availableTeams" [ngValue]="team">{{team.nom}}</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn btn-secondary" (click)="inputProject = false">Cancel</button>
+    <button class="btn btn-primary" (click)="updateProject()">Save Changes</button>
+  </div>
+</div>
+
+<!-- Tasks Section -->
+<div class="tasks-container">
+  <div class="tasks-header">
+    <div class="tasks-title">
+      <mat-icon>task_alt</mat-icon>
+      <h2>Project Tasks</h2>
+      <span class="task-count">{{openTasks.length + inProgressTasks.length + completedTasks.length}} total</span>
+    </div>
+
+    <div class="view-switcher" style="padding: 0 1rem; display: flex; gap: 8px;">
+      <button class="btn btn-sm" [class.btn-primary]="viewMode === 'board'" [class.btn-light]="viewMode !== 'board'"
+        (click)="setViewMode('board')">
+        <mat-icon style="font-size: 18px; height: 18px; width: 18px; vertical-align: middle;">view_column</mat-icon>
+        Board
+      </button>
+      <button class="btn btn-sm" [class.btn-primary]="viewMode === 'gantt'" [class.btn-light]="viewMode !== 'gantt'"
+        (click)="setViewMode('gantt')">
+        <mat-icon
+          style="font-size: 18px; height: 18px; width: 18px; vertical-align: middle;">calendar_view_week</mat-icon>
+        Gantt
+      </button>
+    </div>
+    <button class="btn-create-universal" (click)="openCreateTaskModal()">
+      <mat-icon>add</mat-icon>
+      Create New Task
+    </button>
+  </div>
+
+  <!-- Task Board -->
+  <div class="task-board" *ngIf="viewMode === 'board'">
+    <!-- To Do Column -->
+    <div class="task-column">
+      <div class="column-header to-do">
+        <div class="column-title">
+          <mat-icon>hourglass_empty</mat-icon>
+          <span>To Do</span>
+        </div>
+        <span class="task-badge">{{openTasks.length}}</span>
+      </div>
+      <div class="column-body">
+        <div class="task-card-modern" *ngFor="let task of openTasks" [routerLink]="['/Dashboard/Tasks', task.id]">
+          <div class="task-card-header">
+            <h3 class="task-name">{{task.nom}}</h3>
+            <span class="priority-badge" *ngIf="task.priority" [ngClass]="'priority-' + task.priority.toLowerCase()">
+              {{task.priority}}
+            </span>
+          </div>
+          <p class="task-desc" *ngIf="task.description">{{task.description | slice:0:100}}{{task.description.length >
+            100 ? '...' : ''}}</p>
+
+          <!-- Created By -->
+          <div class="task-meta-item" *ngIf="task.superviser">
+            <mat-icon class="meta-icon">person_add</mat-icon>
+            <span class="meta-label">Created by:</span>
+            <span class="meta-value">{{task.superviser.prenom}} {{task.superviser.nom}}</span>
+          </div>
+
+          <div class="task-footer">
+            <div class="task-assignees" *ngIf="task.membres && task.membres.length > 0">
+              <div class="assignee-item" *ngFor="let member of task.membres | slice:0:3"
+                [title]="member.prenom + ' ' + member.nom">
+                <div class="assignee-avatar">
+                  {{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}
+                </div>
+                <span class="assignee-name">{{member.prenom}} {{member.nom}}</span>
+              </div>
+              <span *ngIf="task.membres.length > 3" class="more-assignees">+{{task.membres.length - 3}}</span>
+            </div>
+            <button class="btn-delete" (click)="deleteTask(task.id); $event.stopPropagation()">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="openTasks.length === 0" class="empty-state">
+          <mat-icon>check_circle_outline</mat-icon>
+          <p>No tasks to do</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- In Progress Column -->
+    <div class="task-column">
+      <div class="column-header in-progress">
+        <div class="column-title">
+          <mat-icon>sync</mat-icon>
+          <span>In Progress</span>
+        </div>
+        <span class="task-badge">{{inProgressTasks.length}}</span>
+      </div>
+      <div class="column-body">
+        <div class="task-card-modern" *ngFor="let task of inProgressTasks" [routerLink]="['/Dashboard/Tasks', task.id]">
+          <div class="task-card-header">
+            <h3 class="task-name">{{task.nom}}</h3>
+            <span class="priority-badge" *ngIf="task.priority" [ngClass]="'priority-' + task.priority.toLowerCase()">
+              {{task.priority}}
+            </span>
+          </div>
+          <p class="task-desc" *ngIf="task.description">{{task.description | slice:0:100}}{{task.description.length >
+            100 ? '...' : ''}}</p>
+
+          <!-- Created By -->
+          <div class="task-meta-item" *ngIf="task.superviser">
+            <mat-icon class="meta-icon">person_add</mat-icon>
+            <span class="meta-label">Created by:</span>
+            <span class="meta-value">{{task.superviser.prenom}} {{task.superviser.nom}}</span>
+          </div>
+
+          <div class="task-footer">
+            <div class="task-assignees" *ngIf="task.membres && task.membres.length > 0">
+              <div class="assignee-item" *ngFor="let member of task.membres | slice:0:3"
+                [title]="member.prenom + ' ' + member.nom">
+                <div class="assignee-avatar">
+                  {{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}
+                </div>
+                <span class="assignee-name">{{member.prenom}} {{member.nom}}</span>
+              </div>
+              <span *ngIf="task.membres.length > 3" class="more-assignees">+{{task.membres.length - 3}}</span>
+            </div>
+            <button class="btn-delete" (click)="deleteTask(task.id); $event.stopPropagation()">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="inProgressTasks.length === 0" class="empty-state">
+          <mat-icon>hourglass_empty</mat-icon>
+          <p>No tasks in progress</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed Column -->
+    <div class="task-column">
+      <div class="column-header completed">
+        <div class="column-title">
+          <mat-icon>check_circle</mat-icon>
+          <span>Done</span>
+        </div>
+        <span class="task-badge">{{completedTasks.length}}</span>
+      </div>
+      <div class="column-body">
+        <div class="task-card-modern" *ngFor="let task of completedTasks" [routerLink]="['/Dashboard/Tasks', task.id]">
+          <div class="task-card-header">
+            <h3 class="task-name">{{task.nom}}</h3>
+            <span class="priority-badge" *ngIf="task.priority" [ngClass]="'priority-' + task.priority.toLowerCase()">
+              {{task.priority}}
+            </span>
+          </div>
+          <p class="task-desc" *ngIf="task.description">{{task.description | slice:0:100}}{{task.description.length >
+            100 ? '...' : ''}}</p>
+
+          <!-- Created By -->
+          <div class="task-meta-item" *ngIf="task.superviser">
+            <mat-icon class="meta-icon">person_add</mat-icon>
+            <span class="meta-label">Created by:</span>
+            <span class="meta-value">{{task.superviser.prenom}} {{task.superviser.nom}}</span>
+          </div>
+
+          <div class="task-footer">
+            <div class="task-assignees" *ngIf="task.membres && task.membres.length > 0">
+              <div class="assignee-item" *ngFor="let member of task.membres | slice:0:3"
+                [title]="member.prenom + ' ' + member.nom">
+                <div class="assignee-avatar">
+                  {{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}
+                </div>
+                <span class="assignee-name">{{member.prenom}} {{member.nom}}</span>
+              </div>
+              <span *ngIf="task.membres.length > 3" class="more-assignees">+{{task.membres.length - 3}}</span>
+            </div>
+            <button class="btn-delete" (click)="deleteTask(task.id); $event.stopPropagation()">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+        <div *ngIf="completedTasks.length === 0" class="empty-state">
+          <mat-icon>pending</mat-icon>
+          <p>No completed tasks</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gantt Chart View -->
+  <div class="gantt-view" *ngIf="viewMode === 'gantt'" style="margin-top: 20px;">
+    <ejs-gantt id="ganttDefault" height="500px" [dataSource]="ganttData" [taskFields]="taskSettings"
+      [editSettings]="editSettings" [toolbar]="toolbar">
+      <e-columns>
+        <e-column field='TaskID' headerText='ID' width='60'></e-column>
+        <e-column field='TaskName' headerText='Task Name' width='250'></e-column>
+        <e-column field='StartDate' headerText='Start Date' format='yMd'></e-column>
+        <e-column field='EndDate' headerText='End Date' format='yMd'></e-column>
+        <e-column field='Duration' headerText='Duration'></e-column>
+        <e-column field='Progress' headerText='Progress'></e-column>
+        <e-column field='Predecessor' headerText='Predecessors'></e-column>
+      </e-columns>
+    </ejs-gantt>
+  </div>
+</div>
+
+<!-- New Task Modal (keeping the same modal) -->
+<div class="modal fade" id="newTaskModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Create New Task</h5>
+        <button type="button" class="close" (click)="closeTaskModal()" aria-label="Close">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Task Name</label>
+          <input type="text" class="form-control" [(ngModel)]="newTask.nom" placeholder="Enter task name">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea class="form-control" [(ngModel)]="newTask.description" placeholder="Enter description"></textarea>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Priority</label>
+              <select class="form-control" [(ngModel)]="newTask.priority" required>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Start Date</label>
+              <input type="date" class="form-control" [(ngModel)]="newTask.dateDebut">
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" class="form-control" [(ngModel)]="newTask.dateFin" required>
+        </div>
+        <div class="form-group">
+          <label>Assign to Team Member</label>
+          <select class="form-control" [(ngModel)]="selectedAssignee">
+            <option value="">Select a team member...</option>
+            <option *ngFor="let member of projectMembers" [ngValue]="member.id">
+              {{member.prenom}} {{member.nom}}
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeTaskModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" (click)="saveTask()">Create Task</button>
+      </div>
+    </div>
+  </div>
+</div>

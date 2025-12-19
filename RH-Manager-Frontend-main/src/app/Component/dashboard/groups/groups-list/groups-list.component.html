@@ -1,0 +1,47 @@
+<div class="groups-container">
+    <div class="header">
+        <div class="breadcrumb">
+            <span class="link" [routerLink]="['/Dashboard/equipe']">Teams</span>
+            <mat-icon>chevron_right</mat-icon>
+            <span class="current">{{ teamName }} Groups</span>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="refresh-btn" (click)="loadGroups()" title="Refresh"
+                style="width: 42px; height: 42px; border-radius: 50%; border: 1px solid #e2e8f0; background: white; color: #64748b; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;">
+                <mat-icon>refresh</mat-icon>
+            </button>
+            <button mat-raised-button color="primary" (click)="openAddGroupDialog()">
+                <mat-icon>add</mat-icon> Create Group
+            </button>
+        </div>
+    </div>
+
+    <div class="groups-grid">
+        <div class="group-card" *ngFor="let group of groups" (click)="openGroupDetails(group.id)">
+            <div class="card-header">
+                <h3>{{ group.nom }}</h3>
+                <div class="actions">
+                    <button mat-icon-button (click)="editGroup($event, group)">
+                        <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button color="warn" (click)="deleteGroup($event, group.id)">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="description">{{ group.description || 'No description' }}</p>
+                <div class="meta">
+                    <span class="date">Created: {{ group.dateCreation | date }}</span>
+                    <span class="project-count">{{ group.projets?.length || 0 }} Projects</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="empty-state" *ngIf="groups.length === 0">
+            <mat-icon>groups</mat-icon>
+            <p>No groups found for this team.</p>
+            <button mat-button color="primary" (click)="openAddGroupDialog()">Create First Group</button>
+        </div>
+    </div>
+</div>

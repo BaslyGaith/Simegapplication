@@ -1,0 +1,476 @@
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - Scanning for projects...
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger -                                                                         
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - ------------------------------------------------------------------------
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - Building RH Manager 0.0.1-SNAPSHOT
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - ------------------------------------------------------------------------
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - 
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - --- maven-clean-plugin:3.3.2:clean (default-clean) @ RHManager ---
+[main] INFO org.apache.maven.plugins.clean.CleanMojo - Deleting C:\Users\mgbasly\Desktop\PFE1\RH-Manager-Backend-main\target
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - 
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - --- maven-resources-plugin:3.3.1:resources (default-resources) @ RHManager ---
+[main] INFO org.apache.maven.shared.filtering.DefaultMavenResourcesFiltering - Copying 1 resource from src\main\resources to target\classes
+[main] INFO org.apache.maven.shared.filtering.DefaultMavenResourcesFiltering - Copying 0 resource from src\main\resources to target\classes
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - 
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - --- maven-compiler-plugin:3.11.0:compile (default-compile) @ RHManager ---
+[main] INFO org.apache.maven.plugin.compiler.CompilerMojo - Changes detected - recompiling the module! :source
+[main] INFO org.codehaus.plexus.compiler.javac.JavacCompiler - Compiling 142 source files with javac [debug release 17] to target\classes
+[main] INFO org.apache.maven.plugin.compiler.CompilerMojo - -------------------------------------------------------------
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - COMPILATION ERROR : 
+[main] INFO org.apache.maven.plugin.compiler.CompilerMojo - -------------------------------------------------------------
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[3,41] cannot access com.mission.RHManager.Entites.DTO.OrgChartNodeDTO
+  bad source file: C:\Users\mgbasly\Desktop\PFE1\RH-Manager-Backend-main\src\main\java\com\mission\RHManager\Entites\DTO\OrgChartNodeDTO.java
+    file does not contain class com.mission.RHManager.Entites.DTO.OrgChartNodeDTO
+    Please remove or make sure it appears in the correct subdirectory of the sourcepath.
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/Utilisateur.java:[146,20] method isEnabled() is already defined in class com.mission.RHManager.Entites.Utilisateur
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[2,8] duplicate class: OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[25,27] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[38,27] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[51,27] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[64,32] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[77,27] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[92,27] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[105,32] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[18,5] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[23,5] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[38,10] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[43,10] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[48,5] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[74,12] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[80,12] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[126,17] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[138,17] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[152,12] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[8,13] cannot find symbol
+  symbol:   class TypeUser
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[16,13] cannot find symbol
+  symbol:   class List
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[19,78] cannot find symbol
+  symbol:   class TypeUser
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[21,13] cannot find symbol
+  symbol:   class List
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[68,12] cannot find symbol
+  symbol:   class TypeUser
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[72,25] cannot find symbol
+  symbol:   class TypeUser
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[124,12] cannot find symbol
+  symbol:   class List
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[128,33] cannot find symbol
+  symbol:   class List
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[141,17] cannot find symbol
+  symbol:   class TypeUser
+  location: class OrgChartNodeDTO.OrgChartNodeDTOBuilder
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[148,17] cannot find symbol
+  symbol:   class List
+  location: class OrgChartNodeDTO.OrgChartNodeDTOBuilder
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[173,44] cannot find symbol
+  symbol:   class TypeUser
+  location: class OrgChartNodeDTO.OrgChartNodeDTOBuilder
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[208,52] cannot find symbol
+  symbol:   class List
+  location: class OrgChartNodeDTO.OrgChartNodeDTOBuilder
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[58,31] cannot find symbol
+  symbol:   variable tacheService
+  location: class com.mission.RHManager.Controller.Project.TacheController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[151,60] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[236,68] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[251,68] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[268,80] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[279,80] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[336,64] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[61,52] cannot find symbol
+  symbol:   class ProjectDetailsDTOBuilder
+  location: class com.mission.RHManager.DTO.ProjectDetailsDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[62,17] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.DTO.ProjectDetailsDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[74,21] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.DTO.ProjectDetailsDTO.TeamDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[95,67] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.DTO.ProjectDetailsDTO.UserDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[106,67] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.DTO.ProjectDetailsDTO.TaskDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[235,64] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.DTO.ProjectProgressDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[248,18] incompatible types: java.util.List<java.lang.Object> cannot be converted to java.util.List<com.mission.RHManager.DTO.ProjectProgressDTO>
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[37,38] cannot find symbol
+  symbol:   method getEmail()
+  location: variable registerRequest of type com.mission.RHManager.Entites.Auth.RegisterRequest
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[38,36] cannot find symbol
+  symbol:   method getNom()
+  location: variable registerRequest of type com.mission.RHManager.Entites.Auth.RegisterRequest
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[39,39] cannot find symbol
+  symbol:   method getPrenom()
+  location: variable registerRequest of type com.mission.RHManager.Entites.Auth.RegisterRequest
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[41,64] cannot find symbol
+  symbol:   method getPassword()
+  location: variable registerRequest of type com.mission.RHManager.Entites.Auth.RegisterRequest
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[46,38] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.Entites.Auth.AuthenticationResponse
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[52,46] cannot find symbol
+  symbol:   method getEmail()
+  location: variable authenticationRequest of type com.mission.RHManager.Entites.Auth.AuthenticationRequest
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[53,46] cannot find symbol
+  symbol:   method getPassword()
+  location: variable authenticationRequest of type com.mission.RHManager.Entites.Auth.AuthenticationRequest
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[54,75] cannot find symbol
+  symbol:   method getEmail()
+  location: variable authenticationRequest of type com.mission.RHManager.Entites.Auth.AuthenticationRequest
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[70,38] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.Entites.Auth.AuthenticationResponse
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[27,13] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[53,13] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[66,18] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[107,18] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/LeaveRequestServiceImpl.java:[55,30] cannot find symbol
+  symbol:   method getEquipes()
+  location: variable requester of type com.mission.RHManager.Entites.Utilisateur
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/LeaveRequestServiceImpl.java:[55,65] cannot find symbol
+  symbol:   method getEquipes()
+  location: variable requester of type com.mission.RHManager.Entites.Utilisateur
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/LeaveRequestServiceImpl.java:[57,37] cannot find symbol
+  symbol:   method getEquipes()
+  location: variable requester of type com.mission.RHManager.Entites.Utilisateur
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/UtilisateurController.java:[59,16] constructor UtilisateurResponse in class com.mission.RHManager.Entites.Auth.UtilisateurResponse cannot be applied to given types;
+  required: no arguments
+  found:    java.lang.Long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,com.mission.RHManager.Entites.Enum.TypeUser
+  reason: actual and formal argument lists differ in length
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/UtilisateurController.java:[97,16] constructor UploadFileResponse in class com.mission.RHManager.Entites.Response.UploadFileResponse cannot be applied to given types;
+  required: no arguments
+  found:    java.lang.String,java.lang.String,java.lang.String,long
+  reason: actual and formal argument lists differ in length
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/EquipeServiceImpl.java:[264,47] cannot find symbol
+  symbol:   method builder()
+  location: class com.mission.RHManager.DTO.TaskDetailsDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[41,13] cannot find symbol
+  symbol:   variable log
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[66,17] cannot find symbol
+  symbol:   variable log
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[101,9] cannot find symbol
+  symbol:   variable log
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[120,9] cannot find symbol
+  symbol:   variable log
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[139,14] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[158,24] package OrgChartNodeDTO does not exist
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[158,58] cannot find symbol
+  symbol:   variable OrgChartNodeDTO
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[186,9] cannot find symbol
+  symbol:   class OrgChartNodeDTO
+  location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[16,54] cannot find symbol
+  symbol:   class ArrayList
+  location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.plugin.compiler.CompilerMojo - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[33,71] cannot find symbol
+  symbol:   class ArrayList
+  location: class OrgChartNodeDTO
+[main] INFO org.apache.maven.plugin.compiler.CompilerMojo - 75 errors 
+[main] INFO org.apache.maven.plugin.compiler.CompilerMojo - -------------------------------------------------------------
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - ------------------------------------------------------------------------
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - BUILD FAILURE
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - ------------------------------------------------------------------------
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - Total time: 11.740 s
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - Finished at: 2025-12-07T23:53:26+01:00
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - Final Memory: 30M/108M
+[main] INFO org.apache.maven.cli.event.ExecutionEventLogger - ------------------------------------------------------------------------
+[main] ERROR org.apache.maven.cli.MavenCli - Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project RHManager: Compilation failure: Compilation failure:
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[3,41] cannot access com.mission.RHManager.Entites.DTO.OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - bad source file: C:\Users\mgbasly\Desktop\PFE1\RH-Manager-Backend-main\src\main\java\com\mission\RHManager\Entites\DTO\OrgChartNodeDTO.java
+[main] ERROR org.apache.maven.cli.MavenCli - file does not contain class com.mission.RHManager.Entites.DTO.OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - Please remove or make sure it appears in the correct subdirectory of the sourcepath.
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/Utilisateur.java:[146,20] method isEnabled() is already defined in class com.mission.RHManager.Entites.Utilisateur
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[2,8] duplicate class: OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[25,27] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[38,27] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[51,27] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[64,32] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[77,27] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[92,27] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[105,32] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[18,5] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[23,5] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[38,10] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[43,10] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/OrgChartService.java:[48,5] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: interface com.mission.RHManager.Services.OrgChartService
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[74,12] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[80,12] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[126,17] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[138,17] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[152,12] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[8,13] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class TypeUser
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[16,13] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class List
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[19,78] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class TypeUser
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[21,13] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class List
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[68,12] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class TypeUser
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[72,25] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class TypeUser
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[124,12] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class List
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[128,33] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class List
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[141,17] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class TypeUser
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO.OrgChartNodeDTOBuilder
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[148,17] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class List
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO.OrgChartNodeDTOBuilder
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[173,44] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class TypeUser
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO.OrgChartNodeDTOBuilder
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[208,52] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class List
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO.OrgChartNodeDTOBuilder
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[58,31] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   variable tacheService
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.Project.TacheController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[151,60] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[236,68] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[251,68] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[268,80] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[279,80] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/Project/TacheController.java:[336,64] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Entites.EquipeHistorique
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[61,52] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class ProjectDetailsDTOBuilder
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.DTO.ProjectDetailsDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[62,17] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.DTO.ProjectDetailsDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[74,21] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.DTO.ProjectDetailsDTO.TeamDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[95,67] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.DTO.ProjectDetailsDTO.UserDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[106,67] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.DTO.ProjectDetailsDTO.TaskDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[235,64] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.DTO.ProjectProgressDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/ProjetServiceImpl.java:[248,18] incompatible types: java.util.List<java.lang.Object> cannot be converted to java.util.List<com.mission.RHManager.DTO.ProjectProgressDTO>
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[37,38] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getEmail()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable registerRequest of type com.mission.RHManager.Entites.Auth.RegisterRequest
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[38,36] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getNom()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable registerRequest of type com.mission.RHManager.Entites.Auth.RegisterRequest
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[39,39] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getPrenom()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable registerRequest of type com.mission.RHManager.Entites.Auth.RegisterRequest
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[41,64] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getPassword()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable registerRequest of type com.mission.RHManager.Entites.Auth.RegisterRequest
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[46,38] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Entites.Auth.AuthenticationResponse
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[52,46] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getEmail()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable authenticationRequest of type com.mission.RHManager.Entites.Auth.AuthenticationRequest
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[53,46] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getPassword()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable authenticationRequest of type com.mission.RHManager.Entites.Auth.AuthenticationRequest
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[54,75] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getEmail()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable authenticationRequest of type com.mission.RHManager.Entites.Auth.AuthenticationRequest
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/AuthenticationService.java:[70,38] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Entites.Auth.AuthenticationResponse
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[27,13] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[53,13] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[66,18] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/OrgChartController.java:[107,18] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Controller.OrgChartController
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/LeaveRequestServiceImpl.java:[55,30] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getEquipes()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable requester of type com.mission.RHManager.Entites.Utilisateur
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/LeaveRequestServiceImpl.java:[55,65] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getEquipes()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable requester of type com.mission.RHManager.Entites.Utilisateur
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/LeaveRequestServiceImpl.java:[57,37] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method getEquipes()
+[main] ERROR org.apache.maven.cli.MavenCli - location: variable requester of type com.mission.RHManager.Entites.Utilisateur
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/UtilisateurController.java:[59,16] constructor UtilisateurResponse in class com.mission.RHManager.Entites.Auth.UtilisateurResponse cannot be applied to given types;
+[main] ERROR org.apache.maven.cli.MavenCli - required: no arguments
+[main] ERROR org.apache.maven.cli.MavenCli - found:    java.lang.Long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,com.mission.RHManager.Entites.Enum.TypeUser
+[main] ERROR org.apache.maven.cli.MavenCli - reason: actual and formal argument lists differ in length
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Controller/UtilisateurController.java:[97,16] constructor UploadFileResponse in class com.mission.RHManager.Entites.Response.UploadFileResponse cannot be applied to given types;
+[main] ERROR org.apache.maven.cli.MavenCli - required: no arguments
+[main] ERROR org.apache.maven.cli.MavenCli - found:    java.lang.String,java.lang.String,java.lang.String,long
+[main] ERROR org.apache.maven.cli.MavenCli - reason: actual and formal argument lists differ in length
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/Project/EquipeServiceImpl.java:[264,47] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   method builder()
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.DTO.TaskDetailsDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[41,13] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   variable log
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[66,17] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   variable log
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[101,9] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   variable log
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[120,9] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   variable log
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[139,14] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[158,24] package OrgChartNodeDTO does not exist
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[158,58] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   variable OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Services/Impl/OrgChartServiceImpl.java:[186,9] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - location: class com.mission.RHManager.Services.Impl.OrgChartServiceImpl
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[16,54] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class ArrayList
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - /C:/Users/mgbasly/Desktop/PFE1/RH-Manager-Backend-main/src/main/java/com/mission/RHManager/Entites/DTO/OrgChartNodeDTO.java:[33,71] cannot find symbol
+[main] ERROR org.apache.maven.cli.MavenCli - symbol:   class ArrayList
+[main] ERROR org.apache.maven.cli.MavenCli - location: class OrgChartNodeDTO
+[main] ERROR org.apache.maven.cli.MavenCli - -> [Help 1]
+[main] ERROR org.apache.maven.cli.MavenCli - 
+[main] ERROR org.apache.maven.cli.MavenCli - To see the full stack trace of the errors, re-run Maven with the -e switch.
+[main] ERROR org.apache.maven.cli.MavenCli - Re-run Maven using the -X switch to enable full debug logging.
+[main] ERROR org.apache.maven.cli.MavenCli - 
+[main] ERROR org.apache.maven.cli.MavenCli - For more information about the errors and possible solutions, please read the following articles:
+[main] ERROR org.apache.maven.cli.MavenCli - [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

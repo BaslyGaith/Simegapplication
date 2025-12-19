@@ -1,0 +1,129 @@
+/* Progress Container */
+.progress-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.progress-text {
+    min-width: 45px;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* Progress Bar Colors */
+::ng-deep .progress-success .mdc-linear-progress__bar-inner {
+    border-color: #28a745 !important;
+}
+
+::ng-deep .progress-warning .mdc-linear-progress__bar-inner {
+    border-color: #ffc107 !important;
+}
+
+::ng-deep .progress-danger .mdc-linear-progress__bar-inner {
+    border-color: #dc3545 !important;
+}
+
+/* Table Styles */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    border-bottom: 2px solid #dee2e6;
+    padding: 1rem;
+}
+
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.clickable-row {
+    cursor: pointer;
+}
+
+.table tbody td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+/* Task Statistics */
+.task-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-item {
+    font-size: 13px;
+    display: block;
+}
+
+/* Status Badge */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-badge mat-icon {
+    font-size: 18px;
+    height: 18px;
+    width: 18px;
+}
+
+.status-on-track {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-at-risk {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.status-behind {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .table {
+        font-size: 12px;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding: 0.5rem;
+    }
+
+    .progress-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* Card Styling */
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.btn-sm mat-icon {
+    font-size: 16px;
+    height: 16px;
+    width: 16px;
+    margin-right: 4px;
+}

@@ -1,0 +1,115 @@
+<div class="team-dialog-container">
+  <div class="dialog-header">
+    <mat-icon class="header-icon">groups</mat-icon>
+    <h2 class="dialog-title">Team Details</h2>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="team-form">
+    <!-- Team Name -->
+    <div class="form-field">
+      <div class="field-label">
+        <mat-icon>badge</mat-icon>
+        <label for="teamName">Team Name</label>
+      </div>
+      <input type="text" class="form-input" id="teamName" name="teamName" placeholder="Enter team name"
+        [(ngModel)]="teamName" [ngModelOptions]="{standalone: true}" required>
+    </div>
+
+    <!-- Work Domain -->
+    <div class="form-field">
+      <div class="field-label">
+        <mat-icon>work</mat-icon>
+        <label for="domain">Work Domain</label>
+      </div>
+      <input type="text" class="form-input" id="domain" name="domain" placeholder="Enter work domain"
+        [(ngModel)]="domain" [ngModelOptions]="{standalone: true}" required>
+    </div>
+
+    <!-- Project Manager - Custom Dropdown -->
+    <div class="form-field">
+      <div class="field-label">
+        <mat-icon>manage_accounts</mat-icon>
+        <label>Choose Project Manager</label>
+      </div>
+      <div class="custom-select-wrapper" [class.open]="managerDropdownOpen">
+        <div class="custom-select-trigger" (click)="toggleManagerDropdown()">
+          <span *ngIf="!selectedUserId" class="placeholder">Select a manager...</span>
+          <span *ngIf="selectedUserId" class="selected-value">
+            {{getSelectedUserName(selectedUserId, UsersList)}}
+          </span>
+          <mat-icon class="dropdown-icon">{{managerDropdownOpen ? 'expand_less' : 'expand_more'}}</mat-icon>
+        </div>
+        <div class="custom-select-options" *ngIf="managerDropdownOpen">
+          <div class="custom-option" *ngFor="let user of UsersList" (click)="user.id && selectManager(user.id)"
+            [class.selected]="selectedUserId === user.id">
+            <div class="option-content">
+              <div class="user-avatar">
+                {{user.prenom?.charAt(0)}}{{user.nom?.charAt(0)}}
+              </div>
+              <div class="user-info">
+                <span class="user-name">{{user.prenom}} {{user.nom}}</span>
+                <span class="user-role">{{user.type}}</span>
+              </div>
+            </div>
+            <mat-icon *ngIf="selectedUserId === user.id" class="check-icon">check</mat-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Director - Custom Dropdown -->
+    <div class="form-field">
+      <div class="field-label">
+        <mat-icon>admin_panel_settings</mat-icon>
+        <label>Choose Director</label>
+      </div>
+      <div class="custom-select-wrapper" [class.open]="directorDropdownOpen">
+        <div class="custom-select-trigger" (click)="toggleDirectorDropdown()">
+          <span *ngIf="!selectedDirectorId" class="placeholder">None (Global Director)</span>
+          <span *ngIf="selectedDirectorId" class="selected-value">
+            {{getSelectedUserName(selectedDirectorId, DirectorsList)}}
+          </span>
+          <mat-icon class="dropdown-icon">{{directorDropdownOpen ? 'expand_less' : 'expand_more'}}</mat-icon>
+        </div>
+        <div class="custom-select-options" *ngIf="directorDropdownOpen">
+          <div class="custom-option" (click)="selectDirector(null)" [class.selected]="selectedDirectorId === null">
+            <div class="option-content">
+              <div class="user-avatar none">
+                <mat-icon>person_off</mat-icon>
+              </div>
+              <div class="user-info">
+                <span class="user-name">None (Global Director)</span>
+              </div>
+            </div>
+            <mat-icon *ngIf="selectedDirectorId === null" class="check-icon">check</mat-icon>
+          </div>
+          <div class="custom-option" *ngFor="let user of DirectorsList" (click)="user.id && selectDirector(user.id)"
+            [class.selected]="selectedDirectorId === user.id">
+            <div class="option-content">
+              <div class="user-avatar">
+                {{user.prenom?.charAt(0)}}{{user.nom?.charAt(0)}}
+              </div>
+              <div class="user-info">
+                <span class="user-name">{{user.prenom}} {{user.nom}}</span>
+                <span class="user-role">{{user.type}}</span>
+              </div>
+            </div>
+            <mat-icon *ngIf="selectedDirectorId === user.id" class="check-icon">check</mat-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="dialogRef.close()">
+        <mat-icon>close</mat-icon>
+        Cancel
+      </button>
+      <button type="submit" class="btn-submit">
+        <mat-icon>check_circle</mat-icon>
+        Create Team
+      </button>
+    </div>
+  </form>
+</div>
