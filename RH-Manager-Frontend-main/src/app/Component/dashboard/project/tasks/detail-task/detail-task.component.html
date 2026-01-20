@@ -37,8 +37,9 @@
         <button class="btn-circle" (click)="loadTaskData()" title="Refresh">
           <mat-icon>refresh</mat-icon>
         </button>
-        <!-- Main Edit Toggle -->
-        <button class="btn-circle" (click)="EditTask()" [title]="editTask ? 'Save Changes' : 'Edit Task'">
+        <!-- Main Edit Toggle - Only show if user has permission -->
+        <button class="btn-circle" (click)="EditTask()" [title]="editTask ? 'Save Changes' : 'Edit Task'"
+          *ngIf="canEditTask">
           <mat-icon>{{editTask ? 'check' : 'edit'}}</mat-icon>
         </button>
       </div>
@@ -181,15 +182,25 @@
                         <span class="comment-timestamp">{{ comment.createdAt | date:'MMM d, y, h:mm a' }}</span>
                       </div>
 
-                      <div class="comment-content-text">
+                      <div class="comment-content-text" *ngIf="editingCommentId !== comment.id">
                         {{ comment.text }}
                       </div>
 
-                      <!-- Optional: Actions (Edit/Delete) - placeholder for now -->
-                      <div class="comment-actions" *ngIf="comment.author?.id === currentUser?.id">
-                        <span class="action-link">Edit</span>
+                      <!-- Edit Mode -->
+                      <div class="comment-edit-area" *ngIf="editingCommentId === comment.id">
+                        <textarea class="jira-textarea-sm" [(ngModel)]="editCommentText" rows="2"></textarea>
+                        <div class="edit-actions-row">
+                          <button class="btn-jira btn-primary btn-xs" (click)="saveComment(comment)">Save</button>
+                          <button class="btn-jira btn-secondary btn-xs" (click)="cancelEditComment()">Cancel</button>
+                        </div>
+                      </div>
+
+                      <!-- Actions (Edit/Delete) -->
+                      <div class="comment-actions"
+                        *ngIf="comment.author?.id === currentUser?.id && editingCommentId !== comment.id">
+                        <span class="action-link" (click)="startEditComment(comment)">Edit</span>
                         <span class="separator">·</span>
-                        <span class="action-link delete">Delete</span>
+                        <span class="action-link delete" (click)="deleteComment(comment.id)">Delete</span>
                       </div>
                     </div>
                   </div>
@@ -233,11 +244,15 @@
         <div class="metadata-item">
           <label>Status</label>
           <select [ngModel]="todoData.status" (change)="onStatusChange($event.target)" class="status-select"
-            [ngClass]="'status-' + (todoData.status ? todoData.status.toLowerCase().replace(' ', '-') : 'open')">
+            [ngClass]="'status-' + (todoData.status ? todoData.status.toLowerCase().replace(' ', '-') : 'open')"
+            [disabled]="!canChangeStatus"
+            [title]="canChangeStatus ? 'Change task status' : 'Only assignees or the creator can change the status'">
             <option value="Open">Open</option>
             <option value="In Progress">In Progress</option>
             <option value="Resolved">Done</option>
           </select>
+          <small *ngIf="!canChangeStatus" class="permission-hint">Only the assignee or creator can change the
+            status</small>
         </div>
 
         <!-- Priority -->
@@ -254,8 +269,8 @@
         <div class="metadata-item">
           <div class="metadata-header">
             <label>Assignee</label>
-            <button class="btn-icon-xs" (click)="toggleAssigneeEdit()" *ngIf="!editingAssignees && !editTask"
-              title="Edit Assignee">
+            <button class="btn-icon-xs" (click)="toggleAssigneeEdit()"
+              *ngIf="!editingAssignees && !editTask && canEditTask" title="Edit Assignee">
               <mat-icon>edit</mat-icon>
             </button>
             <div class="edit-actions" *ngIf="editingAssignees">
@@ -265,8 +280,8 @@
             </div>
           </div>
 
-          <!-- Editing Mode (Single Search) -->
-          <div *ngIf="editingAssignees || editTask">
+          <!-- Editing Mode (Single Search) - Only show if user has permission -->
+          <div *ngIf="(editingAssignees || editTask) && canEditTask">
             <!-- Show current selection as a removable chip if selected -->
             <div *ngIf="selectedUsers.length > 0" class="current-assignee-chip mb-2">
               <div class="assignee-avatar sm">
@@ -281,7 +296,8 @@
             <mat-form-field appearance="outline" class="full-width density-sm">
               <mat-label>Search assignee...</mat-label>
               <input type="text" matInput [formControl]="assigneeCtrl" [matAutocomplete]="autoAssignee">
-              <mat-autocomplete #autoAssignee="matAutocomplete" (optionSelected)="selectAssignee($event)">
+              <mat-autocomplete #autoAssignee="matAutocomplete" [displayWith]="displayUser"
+                (optionSelected)="selectAssignee($event)">
                 <mat-option *ngFor="let member of filteredAssignees | async" [value]="member">
                   <div class="assignee-option">
                     <div class="assignee-avatar sm">
@@ -295,13 +311,17 @@
           </div>
 
           <!-- View Mode -->
-          <div *ngIf="!editingAssignees && !editTask" class="assignee-list-vertical">
+          <div *ngIf="(!editingAssignees && !editTask) || !canEditTask" class="assignee-list-vertical">
             <div class="assignee-row" *ngFor="let member of taskMembers">
               <div class="assignee-avatar sm">{{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}</div>
               <span class="assignee-name">{{member.prenom}} {{member.nom}}</span>
             </div>
-            <div *ngIf="taskMembers.length === 0" class="empty-state-clickable" (click)="toggleAssigneeEdit()">
+            <div *ngIf="taskMembers.length === 0 && canEditTask" class="empty-state-clickable"
+              (click)="toggleAssigneeEdit()">
               <mat-icon class="add-icon">add_circle_outline</mat-icon> <span>Assign Member</span>
+            </div>
+            <div *ngIf="taskMembers.length === 0 && !canEditTask" class="empty-state-inline">
+              <span>Unassigned</span>
             </div>
           </div>
         </div>
@@ -354,8 +374,8 @@
         <div class="metadata-item">
           <div class="metadata-header">
             <label>Requested Participants</label>
-            <button class="btn-icon-xs" (click)="toggleParticipantEdit()" *ngIf="!editingParticipants && !editTask"
-              title="Edit Participants">
+            <button class="btn-icon-xs" (click)="toggleParticipantEdit()"
+              *ngIf="!editingParticipants && !editTask && canEditTask" title="Edit Participants">
               <mat-icon>edit</mat-icon>
             </button>
             <div class="edit-actions" *ngIf="editingParticipants">
@@ -364,8 +384,8 @@
             </div>
           </div>
 
-          <!-- Editing Mode (Standalone or Global) -->
-          <div *ngIf="editingParticipants || editTask">
+          <!-- Editing Mode (Standalone or Global) - Only show if user has permission -->
+          <div *ngIf="(editingParticipants || editTask) && canEditTask">
             <mat-form-field appearance="outline" class="full-width density-sm">
               <mat-label>Add participants or teams</mat-label>
               <mat-chip-grid #chipGrid aria-label="Participant selection">
@@ -392,14 +412,18 @@
           </div>
 
           <!-- View Mode -->
-          <div *ngIf="!editingParticipants && !editTask" class="assignee-list-vertical">
+          <div *ngIf="(!editingParticipants && !editTask) || !canEditTask" class="assignee-list-vertical">
             <div class="assignee-row" *ngFor="let member of todoData.participants">
               <div class="assignee-avatar sm">{{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}</div>
               <span class="assignee-name">{{member.prenom}} {{member.nom}}</span>
             </div>
-            <div *ngIf="!todoData.participants || todoData.participants.length === 0" class="empty-state-clickable"
-              (click)="toggleParticipantEdit()">
+            <div *ngIf="(!todoData.participants || todoData.participants.length === 0) && canEditTask"
+              class="empty-state-clickable" (click)="toggleParticipantEdit()">
               <mat-icon class="add-icon">add_circle_outline</mat-icon> <span>Add Participant</span>
+            </div>
+            <div *ngIf="(!todoData.participants || todoData.participants.length === 0) && !canEditTask"
+              class="empty-state-inline">
+              <span>No participants</span>
             </div>
           </div>
         </div>

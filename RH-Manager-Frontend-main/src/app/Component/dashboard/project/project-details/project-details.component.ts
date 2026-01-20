@@ -9,10 +9,9 @@ import { UserService } from "../../../../Services/user.service";
 import { Utilisateur } from "../../../../Models/utilisateur";
 import { Projet } from "../../../../Models/projet";
 import { FormsModule } from "@angular/forms";
-import { DatePipe, NgClass, NgForOf, NgIf, SlicePipe } from "@angular/common";
+import { CommonModule, DatePipe, NgClass, NgForOf, NgIf, NgStyle, SlicePipe } from "@angular/common";
 import { MatIcon } from "@angular/material/icon";
 import { Tache } from "../../../../Models/tache";
-import { GanttAllModule, EditService, SelectionService, ToolbarService } from '@syncfusion/ej2-angular-gantt';
 import { TeamService } from "../../../../Services/team.service";
 // Removed ej2-gantt import to avoid TS7016
 // Removed Lot, Iteration, Phase imports
@@ -21,7 +20,6 @@ import { TeamService } from "../../../../Services/team.service";
   selector: 'app-project-details',
   standalone: true,
   imports: [
-    GanttAllModule,
     FormsModule,
     NgIf,
     MatIcon,
@@ -29,30 +27,26 @@ import { TeamService } from "../../../../Services/team.service";
     RouterLink,
     NgForOf,
     NgClass,
+    NgStyle,
     SlicePipe
   ],
   templateUrl: './project-details.component.html',
-  styleUrl: './project-details.component.css',
-  providers: [EditService, SelectionService, ToolbarService]
+  styleUrl: './project-details.component.css'
 })
 export class ProjectDetailsComponent {
   id!: any;
   projectData: Projet = new Projet();
 
   public viewMode: 'board' | 'gantt' = 'board';
-  public ganttData: object[] = [];
-  public editSettings: any = { allowEditing: true, allowAdding: true, allowDeleting: true, allowTaskbarEditing: true };
-  public toolbar: any[] = ['Add', 'Edit', 'Update', 'Delete', 'Cancel', 'ExpandAll', 'CollapseAll'];
-  public taskSettings = {
-    id: 'TaskID',
-    name: 'TaskName',
-    startDate: 'StartDate',
-    endDate: 'EndDate',
-    duration: 'Duration',
-    progress: 'Progress',
-    dependency: 'Predecessor',
-    child: 'subtasks'
-  };
+
+  // Custom Gantt Logic
+  public ganttTimeline: Date[] = [];
+  public ganttMonths: { name: string, days: number }[] = [];
+  public dayWidth = 40; // px
+  public totalGanttWidth = 0;
+
+  public filteredTasks: Tache[] = [];
+  public selectedMonth: number = -1; // -1 for all
 
   // Task properties
   tasks: Tache[] = [];
@@ -68,6 +62,10 @@ export class ProjectDetailsComponent {
   selectedAssignee: number | null = null;
 
   newTask: Tache = {
+    dailyRate: 0,
+    cost: 0,
+    pricingModel: 'TIME_AND_MATERIAL',
+    billable: false,
     comments: "",
     dateDebut: new Date(),
     dateFin: new Date(),
@@ -171,22 +169,123 @@ export class ProjectDetailsComponent {
   // Split tasks by status
   splitTasksByStatus(tasks: Tache[]) {
     this.tasks = tasks;
-    this.openTasks = tasks.filter(task => task.status === 'OPEN');
-    this.inProgressTasks = tasks.filter(task => task.status === 'IN_PROGRESS');
-    this.completedTasks = tasks.filter(task => task.status === 'RESOLVED');
-    this.prepareGanttData();
+    this.openTasks = tasks.filter(task => task.status === 'OPEN' || task.status === 'Open');
+    this.inProgressTasks = tasks.filter(task => task.status === 'IN_PROGRESS' || task.status === 'In Progress');
+    this.completedTasks = tasks.filter(task => task.status === 'RESOLVED' || task.status === 'Resolved');
+    this.filteredTasks = [...this.tasks];
+    this.generateTimeline();
   }
 
-  prepareGanttData() {
-    this.ganttData = this.tasks.map(task => ({
-      TaskID: task.id,
-      TaskName: task.nom,
-      StartDate: new Date(task.dateDebut),
-      EndDate: new Date(task.dateFin),
-      Progress: task.progress || (task.status === 'RESOLVED' ? 100 : 0),
-      Predecessor: task.predecessors,
-      // subtasks can be mapped if Tache has them
-    }));
+  generateTimeline() {
+    if (!this.projectData.startDate) return;
+
+    const start = new Date(this.projectData.startDate);
+    const end = this.projectData.endDate ? new Date(this.projectData.endDate) : new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+    // Expand by 2 days on each side for padding
+    const timelineStart = new Date(start);
+    timelineStart.setDate(timelineStart.getDate() - 2);
+
+    const timelineEnd = new Date(end);
+    timelineEnd.setDate(timelineEnd.getDate() + 10); // Show a bit more future
+
+    this.ganttTimeline = [];
+    this.ganttMonths = [];
+    let current = new Date(timelineStart);
+
+    while (current <= timelineEnd) {
+      this.ganttTimeline.push(new Date(current));
+
+      // Month grouping
+      const monthName = current.toLocaleString('default', { month: 'long', year: 'numeric' });
+      if (this.ganttMonths.length === 0 || this.ganttMonths[this.ganttMonths.length - 1].name !== monthName) {
+        this.ganttMonths.push({ name: monthName, days: 1 });
+      } else {
+        this.ganttMonths[this.ganttMonths.length - 1].days++;
+      }
+
+      current.setDate(current.getDate() + 1);
+    }
+
+    this.totalGanttWidth = this.ganttTimeline.length * this.dayWidth;
+  }
+
+  filterByMonth(monthIndex: any) {
+    this.selectedMonth = Number(monthIndex);
+    if (this.selectedMonth === -1) {
+      this.filteredTasks = [...this.tasks];
+    } else {
+      this.filteredTasks = this.tasks.filter(task => {
+        const startMonth = new Date(task.dateDebut).getMonth();
+        const endMonth = new Date(task.dateFin).getMonth();
+        return startMonth === this.selectedMonth || endMonth === this.selectedMonth;
+      });
+    }
+  }
+
+  exportToExcel() {
+    const role = this.tokenStorage.getRole();
+    const canExport = ['ADMINISTRATEUR', 'DIRECTOR', 'MANAGER', 'FINANCIAL', 'RH'].includes(role);
+
+    if (!canExport) {
+      this.matSnackBar.open('You do not have permission to export', '❌', { duration: 3000 });
+      return;
+    }
+
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Task ID,Task Name,Status,Progress,Start Date,End Date,Assignees\n";
+
+    this.tasks.forEach(task => {
+      const assignees = task.membres?.map(m => `${m.prenom} ${m.nom}`).join('; ') || 'N/A';
+      const row = [
+        task.id,
+        `"${task.nom}"`,
+        task.status,
+        `${task.progress}%`,
+        task.dateDebut,
+        task.dateFin,
+        `"${assignees}"`
+      ].join(",");
+      csvContent += row + "\n";
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `Project_${this.projectData.projectName}_Gantt.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    this.matSnackBar.open('Gantt data exported to CSV', '✅', { duration: 3000 });
+  }
+
+  getTaskStyle(task: Tache) {
+    if (!task.dateDebut || !task.dateFin || this.ganttTimeline.length === 0) return {};
+
+    const start = new Date(task.dateDebut);
+    const end = new Date(task.dateFin);
+    const timelineStart = this.ganttTimeline[0];
+
+    const diffStart = (start.getTime() - timelineStart.getTime()) / (24 * 60 * 60 * 1000);
+    const diffDuration = (end.getTime() - start.getTime()) / (24 * 60 * 60 * 1000) + 1;
+
+    return {
+      'left': (diffStart * this.dayWidth) + 'px',
+      'width': (diffDuration * this.dayWidth) + 'px'
+    };
+  }
+
+  isToday(date: Date): boolean {
+    const today = new Date();
+    return date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear();
+  }
+
+  isWeekend(date: Date): boolean {
+    const day = date.getDay();
+    return day === 0 || day === 6;
   }
 
   setViewMode(mode: 'board' | 'gantt') {
@@ -442,7 +541,11 @@ export class ProjectDetailsComponent {
       sousTaches: [],
       commentaires: [],
       status: "OPEN",
-      superviser: new Utilisateur()
+      superviser: new Utilisateur(),
+      dailyRate: 0,
+      cost: 0,
+      pricingModel: 'TIME_AND_MATERIAL',
+      billable: false
     };
     this.selectedAssignee = null;
   }

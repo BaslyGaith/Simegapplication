@@ -32,6 +32,14 @@ export class TaskService extends DataService {
     return this.https.post(APIUrlTasks + "/" + taskId + "/comments", { text, userId: userId.toString() });
   }
 
+  updateComment(taskId: number, commentId: number, text: string): Observable<any> {
+    return this.https.put(APIUrlTasks + "/" + taskId + "/comments/" + commentId, { text });
+  }
+
+  deleteComment(taskId: number, commentId: number): Observable<any> {
+    return this.https.delete(APIUrlTasks + "/" + taskId + "/comments/" + commentId);
+  }
+
   getTasksByParticipantId(userId: number): Observable<any> {
     return this.https.get(APIUrlTasks + "/participant/" + userId);
   }

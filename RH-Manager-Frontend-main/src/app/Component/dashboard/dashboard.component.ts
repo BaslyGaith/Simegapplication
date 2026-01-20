@@ -10,11 +10,14 @@ import { Utilisateur } from '../../Models/utilisateur';
 import { UserService } from "../../Services/user.service";
 import { ChatComponent } from "../chat/chat.component";
 import { NotificationService, Notification } from '../../Services/notification.service';
+import { ChatToastComponent } from "../chat/chat-toast/chat-toast.component";
+import { ChatsService } from "../../Services/chats.service";
+import { AiChatComponent } from "../ai-chat/ai-chat.component";
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, CommonModule, RouterLinkActive, MatIcon, ChatComponent],
+  imports: [RouterOutlet, RouterLink, CommonModule, RouterLinkActive, MatIcon, ChatComponent, ChatToastComponent, AiChatComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
 })
@@ -22,7 +25,7 @@ export class DashboardComponent implements OnInit {
   isChatVisible: boolean = true;
 
 
-  LogoImgPath = '../../../assets/logo-simeg-light-vector.svg';
+  LogoImgPath = 'assets/logo-slash.svg';
   isLoggedIn: boolean = false;
 
   // Dark Mode or Light Mode
@@ -52,7 +55,8 @@ export class DashboardComponent implements OnInit {
     private sanitizer: DomSanitizer,
     private MatSnackBar: MatSnackBar,
     private userService: UserService,
-    private notificationService: NotificationService
+    private notificationService: NotificationService,
+    private chatsService: ChatsService
   ) { }
 
   ngOnInit(): void {
@@ -63,9 +67,11 @@ export class DashboardComponent implements OnInit {
     if (storedTheme === 'dark') {
       this.darkMode = true;
       document.body.classList.add('dark');
+      document.documentElement.classList.add('dark');
     } else {
       this.darkMode = false;
       document.body.classList.remove('dark');
+      document.documentElement.classList.remove('dark');
     }
 
     // Set initial logo
@@ -87,6 +93,8 @@ export class DashboardComponent implements OnInit {
         this.loadNotifications();
       }
     }, 30000);
+
+
   }
 
   // Helper method to get initials
@@ -161,26 +169,18 @@ export class DashboardComponent implements OnInit {
     this.darkMode = !this.darkMode;
     if (this.darkMode) {
       document.body.classList.add('dark');
+      document.documentElement.classList.add('dark');
       localStorage.setItem('theme', 'dark');
     } else {
       document.body.classList.remove('dark');
+      document.documentElement.classList.remove('dark');
       localStorage.setItem('theme', 'light');
     }
     this.updateLogo();
   }
 
   updateLogo() {
-    if (this.status) {
-      // Collapsed: Show Icon Only
-      this.LogoImgPath = this.darkMode
-        ? '../../../assets/logo-simeg-icon-dark-vector.svg'
-        : '../../../assets/logo-simeg-icon-light-vector.svg';
-    } else {
-      // Expanded: Show Full Logo
-      this.LogoImgPath = this.darkMode
-        ? '../../../assets/logo-simeg-dark-vector.svg'
-        : '../../../assets/logo-simeg-light-vector.svg';
-    }
+    this.LogoImgPath = 'assets/logo-slash.svg';
   }
 
   // Notification Methods
@@ -224,6 +224,8 @@ export class DashboardComponent implements OnInit {
       case 'PROFILE': return 'person_outline';
       case 'ORG_CHART': return 'account_tree';
       case 'LEAVE': return 'event_busy';
+      case 'FINANCIAL': return 'monetization_on';
+      case 'RH': return 'admin_panel_settings';
       default: return 'notifications';
     }
   }

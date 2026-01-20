@@ -11,6 +11,12 @@ export class Utilisateur {
   status?: boolean;
   profileImage?: string;
   departement?: string;
+  address?: string;
+  dateNaissance?: string;
+  dateEmbauche?: string;
+  salaire?: number;
+  annualLeaveBalance?: number;
+  sickLeaveBalance?: number;
 
   // Org Chart hierarchy
   supervisorId?: number;

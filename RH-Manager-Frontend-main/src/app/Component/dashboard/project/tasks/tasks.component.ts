@@ -12,6 +12,7 @@ import { FormControl, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { MatAutocompleteModule } from "@angular/material/autocomplete";
 import { MatInputModule } from "@angular/material/input";
 import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { Observable } from 'rxjs';
 import { map, startWith } from 'rxjs/operators';
 import { Projet } from '../../../../Models/projet';
@@ -42,7 +43,8 @@ interface ProjectTaskGroup {
     MatInputModule,
     MatFormFieldModule,
     MatSelectModule,
-    MatOptionModule
+    MatOptionModule,
+    MatProgressBarModule
   ],
   templateUrl: './tasks.component.html',
   styleUrl: './tasks.component.css'
@@ -102,6 +104,10 @@ export class TasksComponent implements OnInit {
 
   displayFn(project: Projet): string {
     return project && project.projectName ? project.projectName : '';
+  }
+
+  displayUser(user: any): string {
+    return user && user.prenom ? `${user.prenom} ${user.nom}` : '';
   }
 
   private _filter(name: string): Projet[] {
@@ -228,18 +234,18 @@ export class TasksComponent implements OnInit {
     this.applyFilters();
   }
 
-  // Count the remaining CheckLists
-  countCheckList(item: any) {
+  // Count the remaining Subtasks
+  countCheckList(item: Tache) {
     let count = 0;
-    if (item.checkList) {
-      item.checkList.forEach((check: any) => {
-        if (check.check == true) {
+    if (item.sousTaches && item.sousTaches.length > 0) {
+      item.sousTaches.forEach((sub: any) => {
+        if (sub.isChecked || sub.checked) {
           count++;
         }
       });
-      return count + '/' + item.checkList.length;
+      return count + '/' + item.sousTaches.length;
     } else {
-      return '0 /0';
+      return '0 / 0';
     }
   }
 }

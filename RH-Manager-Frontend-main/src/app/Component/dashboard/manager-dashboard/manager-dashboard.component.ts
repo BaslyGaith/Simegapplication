@@ -10,10 +10,11 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { TokenStorageService } from '../../../Services/token.service';
 import { TeamService } from '../../../Services/team.service';
-import { CongeService } from '../../../Services/conge.service';
 import { TaskService } from '../../../Services/task.service';
 import { UserService } from '../../../Services/user.service';
 import { LeaveRequestService } from '../../../Services/leave-request.service';
+
+import { RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-manager-dashboard',
@@ -27,7 +28,8 @@ import { LeaveRequestService } from '../../../Services/leave-request.service';
         MatTabsModule,
         MatChipsModule,
         MatMenuModule,
-        DatePipe
+        DatePipe,
+        RouterLink
     ],
     templateUrl: './manager-dashboard.component.html',
     styleUrls: ['./manager-dashboard.component.css']
@@ -49,11 +51,17 @@ export class ManagerDashboardComponent implements OnInit {
     urgentTasks: any[] = [];
     lowPerformanceMembers: any[] = []; // Placeholder logic
     memberWorkload: any[] = [];
+    velocityData: any[] = [
+        { day: 'Mon', count: 0, height: '0%' },
+        { day: 'Tue', count: 0, height: '0%' },
+        { day: 'Wed', count: 0, height: '0%' },
+        { day: 'Thu', count: 0, height: '0%' },
+        { day: 'Fri', count: 0, height: '0%' }
+    ];
 
     constructor(
-        private tokenStorage: TokenStorageService,
+        public tokenStorage: TokenStorageService,
         private teamService: TeamService,
-        private congeService: CongeService,
         private taskService: TaskService,
         private leaveRequestService: LeaveRequestService
     ) { }
@@ -114,35 +122,26 @@ export class ManagerDashboardComponent implements OnInit {
     }
 
     loadLeavesAndTasks(team: any) {
-        // Import LeaveRequestService if not already imported
-        // Update imports at the top of the file to include:
-        // import { LeaveRequestService } from '../../../Services/leave-request.service';
-
         // 1. Fetch Employees on Leave TODAY for this team
-        // Note: Need to inject LeaveRequestService in constructor
-        // For now, using the old service pattern as fallback
-        const memberIds = team.membres ? team.membres.map((m: any) => m.id) : [];
-
-        // Get members on leave today using old service for now
-        // THIS WILL BE REPLACED with proper leave-request service
-        this.congeService.getCongesList().subscribe((leaves: any[]) => {
-            const today = new Date();
-            this.activeLeaves = leaves.filter(l =>
-                l.utilisateur &&
-                memberIds.includes(l.utilisateur.id) &&
-                l.status === 'ACCEPTED' &&
-                new Date(l.dateDebut) <= today &&
-                new Date(l.dateFin) >= today
-            );
-            this.membersOnLeave = this.activeLeaves.map(l => l.utilisateur);
-            this.pendingLeaves = leaves.filter(l =>
-                l.utilisateur &&
-                memberIds.includes(l.utilisateur.id) &&
-                l.status === 'PENDING'
-            ).length;
+        this.leaveRequestService.getTodayLeavesForTeam(team.id).subscribe({
+            next: (leaves: any[]) => {
+                this.activeLeaves = leaves;
+                this.membersOnLeave = leaves.map(l => l.requester);
+            },
+            error: (err) => console.error("Error fetching today's leaves:", err)
         });
 
-        // 2. Fetch Tasks for Team
+        // 2. Fetch Pending Leaves count for the manager
+        const managerId = this.tokenStorage.getUser();
+        if (managerId) {
+            this.leaveRequestService.countPendingRequests(managerId as number).subscribe({
+                next: (count) => {
+                    this.pendingLeaves = count;
+                }
+            });
+        }
+
+        // 3. Fetch Tasks for Team
         this.teamService.getTeamTasksDetails(team.id).subscribe({
             next: (tasks: any[]) => {
                 this.processTaskData(tasks);
@@ -211,5 +210,38 @@ export class ManagerDashboardComponent implements OnInit {
         } else {
             this.avgProgress = 0;
         }
+
+        this.calculateVelocity(tasks);
+    }
+
+    calculateVelocity(tasks: any[]) {
+        const today = new Date();
+        const startOfWeek = new Date(today);
+        startOfWeek.setDate(today.getDate() - (today.getDay() || 7) + 1); // Monday
+        startOfWeek.setHours(0, 0, 0, 0);
+
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+        const counts = [0, 0, 0, 0, 0];
+
+        tasks.forEach(t => {
+            const status = t.status?.toUpperCase();
+            if (status === 'DONE' || status === 'RESOLVED') {
+                // In backend, Tache has updatedAt. TaskDetailsDTO might also have it.
+                const completedDate = t.updatedAt ? new Date(t.updatedAt) : null;
+                if (completedDate && completedDate >= startOfWeek) {
+                    let dayIndex = completedDate.getDay() - 1; // 0=Mon, 1=Tue...
+                    if (dayIndex >= 0 && dayIndex < 5) {
+                        counts[dayIndex]++;
+                    }
+                }
+            }
+        });
+
+        const maxCount = Math.max(...counts, 1);
+        this.velocityData = days.map((day, i) => ({
+            day: day,
+            count: counts[i],
+            height: `${Math.round((counts[i] / (maxCount > 5 ? maxCount : 5)) * 100)}%`
+        }));
     }
 }

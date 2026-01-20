@@ -11,38 +11,73 @@
     </div>
 
     <div class="section">
-      <h3>General History</h3>
+      <div class="section-header">
+        <h3>General History</h3>
+        <div class="filter-box">
+          <mat-form-field appearance="outline" class="date-filter">
+            <mat-label>Filter by Date</mat-label>
+            <input matInput [matDatepicker]="genPicker" [(ngModel)]="searchDateGeneral" placeholder="Choose a date">
+            <mat-datepicker-toggle matIconSuffix [for]="genPicker"></mat-datepicker-toggle>
+            <mat-datepicker #genPicker></mat-datepicker>
+            <button *ngIf="searchDateGeneral" matSuffix mat-icon-button (click)="clearGeneralFilter()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+      </div>
       <ul class="history-list">
-        <li *ngFor="let item of teamHistory">
+        <li *ngFor="let item of filteredTeamHistory">
           <span class="date">{{ item.date | date:'short' }}</span>
           <span class="action">{{ item.action }}</span>
           <span class="actor">by {{ item.acteur }}</span>
         </li>
       </ul>
+      <div *ngIf="filteredTeamHistory.length === 0" class="no-data">No history items for this date.</div>
     </div>
 
     <div class="section">
-      <h3>Task History</h3>
+      <div class="section-header">
+        <h3>Task History</h3>
+        <div class="filter-box">
+          <mat-form-field appearance="outline" class="date-filter">
+            <mat-label>Filter by Date</mat-label>
+            <input matInput [matDatepicker]="taskPicker" [(ngModel)]="searchDateTask" placeholder="Choose a date">
+            <mat-datepicker-toggle matIconSuffix [for]="taskPicker"></mat-datepicker-toggle>
+            <mat-datepicker #taskPicker></mat-datepicker>
+            <button *ngIf="searchDateTask" matSuffix mat-icon-button (click)="clearTaskFilter()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+      </div>
       <table class="table">
         <thead>
           <tr>
             <th>Task</th>
             <th>Dossier</th>
             <th>Project</th>
+            <th>Created On</th>
             <th>Status</th>
             <th>Members</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let task of taskDetails">
+          <tr *ngFor="let task of filteredTaskDetails">
             <td>{{ task.taskName }}</td>
             <td>{{ task.dossierName }}</td>
             <td>{{ task.projectName }}</td>
-            <td>{{ task.status }}</td>
+            <td>{{ (task.createdAt || task.dateCreation || task.dateDebut) | date:'MMM d, yyyy' }}</td>
+            <td>
+              <span class="status-badge"
+                [ngClass]="'status-' + (task.status?.toLowerCase()?.split('_')?.join('-')?.split(' ')?.join('-'))">
+                {{ formatStatus(task.status) }}
+              </span>
+            </td>
             <td>{{ task.memberNames.join(', ') }}</td>
           </tr>
         </tbody>
       </table>
+      <div *ngIf="filteredTaskDetails.length === 0" class="no-data">No tasks found for this date.</div>
     </div>
   </div>
 </div>

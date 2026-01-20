@@ -1,0 +1,113 @@
+@startuml
+title SIMEG ERP - Diagramme de Cas d'Utilisation (Use Case Diagram)
+left to right direction
+skinparam packageStyle rectangle
+skinparam roundcorner 20
+skinparam shadowing true
+skinparam handwritten false
+
+skinparam usecase {
+    BackgroundColor #f1f5f9
+    BorderColor #6366f1
+    FontColor #1e293b
+    FontSize 14
+}
+
+skinparam actor {
+    BorderColor #6366f1
+    BackgroundColor #6366f1
+    FontColor #f1f5f9
+}
+
+actor "Utilisateur Authentifié" as User
+actor "Employé" as Employee
+actor "Manager / Chef d'Équipe" as Manager
+actor "RH (Ressources Humaines)" as RH
+actor "Service Financier" as Financial
+actor "Administrateur" as Admin
+
+Employee --|> User
+Manager --|> Employee
+RH --|> User
+Financial --|> User
+Admin --|> User
+
+rectangle "Système SIMEG ERP" {
+    
+    package "Gestion des Accès" {
+        usecase "S'authentifier" as UC1
+        usecase "Gérer son profil" as UC2
+        usecase "Recevoir des notifications" as UC3
+    }
+
+    package "Gestion de Projet & Tâches" {
+        usecase "Créer un projet" as UC4
+        usecase "Gérer les tâches (CRUD)" as UC5
+        usecase "Mettre à jour le statut d'une tâche" as UC6
+        usecase "Consulter le Diagramme de Gantt" as UC7
+        usecase "Gérer les sous-tâches" as UC8
+        usecase "Commenter une tâche" as UC9
+    }
+
+    package "Ressources Humaines (RH)" {
+        usecase "Demander un congé" as UC10
+        usecase "Valider/Refuser un congé" as UC11
+        usecase "Consulter les soldes de congés" as UC12
+        usecase "Effectuer une évaluation (Manager)" as UC13
+        usecase "Valider une évaluation (RH)" as UC14
+        usecase "Consulter le portfolio employé" as UC15
+    }
+
+    package "Support & Communication" {
+        usecase "Soumettre une requête de support" as UC16
+        usecase "Gérer les tickets de support" as UC17
+        usecase "Utiliser le chat interne" as UC18
+    }
+
+    package "Finances & Statistiques" {
+        usecase "Configurer la facturation (Pricing/Billable)" as UC19
+        usecase "Consulter les tableaux de bord Power BI" as UC20
+        usecase "Gérer les dépenses" as UC21
+    }
+
+    package "Administration Système" {
+        usecase "Gérer les comptes utilisateurs" as UC22
+        usecase "Gérer les équipes" as UC23
+        usecase "Paramétrer l'application" as UC24
+    }
+}
+
+' Relations
+User -- UC1
+User -- UC2
+User -- UC3
+
+Employee -- UC6
+Employee -- UC8
+Employee -- UC9
+Employee -- UC10
+Employee -- UC12
+Employee -- UC16
+Employee -- UC18
+
+Manager -- UC4
+Manager -- UC5
+Manager -- UC7
+Manager -- UC13
+Manager -- UC23
+
+RH -- UC11
+RH -- UC12
+RH -- UC14
+RH -- UC15
+
+Financial -- UC19
+Financial -- UC21
+Financial -- UC20
+
+Admin -- UC22
+Admin -- UC24
+Admin -- UC20
+RH -- UC17
+
+@enduml

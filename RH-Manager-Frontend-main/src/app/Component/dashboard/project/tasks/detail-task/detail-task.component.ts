@@ -83,6 +83,10 @@ export class DetailTaskComponent {
   activeTab: string = 'comments';
   previousStatus: string = '';
 
+  // Comment Editing
+  editingCommentId: number | null = null;
+  editCommentText: string = '';
+
   // Status Change Dialog Logic
   showStatusCommentDialog: boolean = false;
   pendingStatus: string = '';
@@ -138,7 +142,10 @@ export class DetailTaskComponent {
         this.todoData = res;
         // Ensure projet is initialized
         if (!this.todoData.projet) {
-          this.todoData.projet = { id: 0, projectName: 'Unknown', projectDesc: '', status: '', team: null as any, startDate: new Date(), endDate: new Date(), taches: [], lots: [], progress: 0 } as any;
+          console.warn('Project missing in task data!');
+          this.todoData.projet = { id: 0, projectName: 'Unknown', projectDesc: '', status: '', team: null as any, startDate: new Date(), endDate: new Date(), taches: [], progress: 0 } as any;
+        } else {
+          console.log('Project loaded:', this.todoData.projet.projectName);
         }
         // Ensure default values using user-friendly strings that match backend @JsonProperty
         if (!this.todoData.status) {
@@ -322,6 +329,10 @@ export class DetailTaskComponent {
     this.todosService.get(this.id).subscribe((res) => {
       this.todoData = res;
     });
+  }
+
+  displayUser(user: any): string {
+    return user && user.prenom ? `${user.prenom} ${user.nom}` : '';
   }
 
   // Get Users Related to the current task
@@ -569,9 +580,8 @@ export class DetailTaskComponent {
     // Strict Single Assignment
     this.selectedUsers = [selectedUser.id.toString()];
 
-    // Save immediately or wait for explicit save? 
-    // The UI shows check/cancel buttons, so we just update the temp selection
-    // Note: If the UI expects chips, we might need a display object, but we are replacing chips with single display
+    // Clear search input to avoid [object Object] and allow new searches if needed
+    this.assigneeCtrl.setValue('');
   }
 
   addParticipant(event: MatAutocompleteSelectedEvent): void {
@@ -647,7 +657,7 @@ export class DetailTaskComponent {
     );
   }
 
-  // Permission Check
+  // Permission Check - Only Assignees or Creator can change status
   get canChangeStatus(): boolean {
     if (!this.currentUser || !this.currentUser.id) return false;
 
@@ -661,9 +671,27 @@ export class DetailTaskComponent {
       return true;
     }
 
-    // Participants cannot change status (unless they fall into above matching)
-    // Implicitly handled by the checks above returning true. 
-    // If we reached here, user is NOT assignee and NOT creator.
+    return false;
+  }
+
+  // Permission Check - Only Creator or current Assignee can edit task details (assignees, participants)
+  get canEditTask(): boolean {
+    if (!this.currentUser || !this.currentUser.id) return false;
+
+    // Creator can edit
+    if (this.todoData.createdBy && this.todoData.createdBy.id === this.currentUser.id) {
+      return true;
+    }
+
+    // Current Assignees can edit (reassign)
+    if (this.todoData.membres && this.todoData.membres.some(m => m.id === this.currentUser.id)) {
+      return true;
+    }
+
+    // Supervisor can edit
+    if (this.todoData.superviser && this.todoData.superviser.id === this.currentUser.id) {
+      return true;
+    }
 
     return false;
   }
@@ -739,21 +767,17 @@ export class DetailTaskComponent {
   }
   //View CheckList Infos
   viewInfo(item: SousTache) {
-    let userName = "";
-    this.userService.get(item.text).subscribe((res: Utilisateur) => {
-      userName = res.nom + ' ' + res.prenom;
-      this.matSnackBar.open(
-        'Validated at : ' + ' by ' + userName + "/ Sub-Task Name : " + item.text,
-        '❌',
-        {
-          duration: 10000,
-          panelClass: ['red-snackbar'],
-          horizontalPosition: 'right',
-          verticalPosition: 'top',
-        }
-      );
-    })
-
+    const userName = item.user ? (item.user.prenom + ' ' + item.user.nom) : 'Unknown';
+    const status = (item as any).checked || (item as any).isChecked ? 'Completed' : 'Pending';
+    this.matSnackBar.open(
+      `Subtask: ${item.text} | Status: ${status} | Assigned to: ${userName}`,
+      'OK',
+      {
+        duration: 5000,
+        horizontalPosition: 'right',
+        verticalPosition: 'top',
+      }
+    );
   }
 
   // Update task status
@@ -773,15 +797,15 @@ export class DetailTaskComponent {
   }
 
   // Handle Status Change with Mandatory Comment
-  onStatusChange(event: any) {
-    const newStatus = event.value; // MatSelect change event
+  onStatusChange(target: any) {
+    const newStatus = target.value;
+    console.log('Status change requested to:', newStatus);
 
     // Check if status actually changed
     if (newStatus === this.previousStatus) return;
 
-    // Open Dialog instead of erroring
     this.pendingStatus = newStatus;
-    this.statusComment = ''; // Reset comment
+    this.statusComment = '';
     this.showStatusCommentDialog = true;
   }
 
@@ -918,5 +942,50 @@ export class DetailTaskComponent {
     if (desc.includes('description') || desc.includes('name')) return 'edit_note';
     if (desc.includes('created')) return 'add_circle_outline';
     return 'info'; // Default
+  }
+
+  // Comment Actions
+  startEditComment(comment: any) {
+    console.log('Edit comment clicked. ID:', comment.id);
+    this.editingCommentId = comment.id;
+    this.editCommentText = comment.text;
+  }
+
+  cancelEditComment() {
+    this.editingCommentId = null;
+    this.editCommentText = '';
+  }
+
+  saveComment(comment: any) {
+    if (!this.editCommentText.trim()) return;
+
+    this.todosService.updateComment(this.todoData.id, comment.id, this.editCommentText).subscribe(
+      (res: any) => {
+        comment.text = res.text;
+        comment.createdAt = res.createdAt;
+        this.editingCommentId = null;
+        this.editCommentText = '';
+        this.matSnackBar.open('Comment updated', '✅', { duration: 2000 });
+      },
+      (error) => {
+        console.error('Error updating comment:', error);
+        this.matSnackBar.open('Error updating comment', '❌', { duration: 2000 });
+      }
+    );
+  }
+
+  deleteComment(commentId: number) {
+    if (confirm('Are you sure you want to delete this comment?')) {
+      this.todosService.deleteComment(this.todoData.id, commentId).subscribe(
+        () => {
+          this.todoData.commentaires = this.todoData.commentaires.filter(c => c.id !== commentId);
+          this.matSnackBar.open('Comment deleted', '✅', { duration: 2000 });
+        },
+        (error) => {
+          console.error('Error deleting comment:', error);
+          this.matSnackBar.open('Error deleting comment', '❌', { duration: 2000 });
+        }
+      );
+    }
   }
 }

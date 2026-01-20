@@ -9,6 +9,10 @@ export class Tache {
   status: 'Open' | 'In Progress' | 'Resolved' | 'Rejected' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED' = 'Open';
   progress: number = 0;
   priority: string = 'MEDIUM';
+  dailyRate: number = 0;
+  cost: number = 0; // Total Amount / Fixed Price
+  pricingModel: 'TIME_AND_MATERIAL' | 'FIXED_PRICE' = 'TIME_AND_MATERIAL';
+  billable: boolean = false;
   comments: string = '';
   dateDebut!: Date;
   dateFin!: Date;

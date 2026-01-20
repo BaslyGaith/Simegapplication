@@ -1604,3 +1604,71 @@
     border-color: #64B5F6;
     color: #E0E0E0;
 }
+
+/* Permission Hint */
+.permission-hint {
+    display: block;
+    font-size: 11px;
+    color: var(--text-secondary, #94a3b8);
+    margin-top: 4px;
+    font-style: italic;
+}
+
+/* Disabled Status Select */
+.status-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background-color: var(--bg-hover, #f1f5f9);
+}
+
+/* Comment Editing Styles */
+.comment-edit-area {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.jira-textarea-sm {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #DFE1E6;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    background: white;
+    color: #172B4D;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.jira-textarea-sm:focus {
+    border-color: #0052CC;
+    box-shadow: 0 0 0 2px rgba(0, 82, 204, 0.2);
+}
+
+.edit-actions-row {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+}
+
+.btn-xs {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.btn-primary.btn-xs {
+    background: #0052CC;
+    color: white;
+}
+
+.btn-secondary.btn-xs {
+    background: #f4f5f7;
+    color: #42526e;
+}
+
+.btn-secondary.btn-xs:hover {
+    background: #ebecf0;
+}

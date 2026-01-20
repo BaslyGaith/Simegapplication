@@ -1,13 +1,18 @@
 <div class="leave-container">
     <!-- Header -->
-    <div class="page-header">
-        <div class="header-content">
+    <div class="head-title">
+        <div class="left">
             <h1><mat-icon>event_available</mat-icon> Leave Management</h1>
-            <p>Request and manage your time off</p>
+            <ul class="breadcrumb">
+                <li><a routerLink="/Dashboard">Dashboard</a></li>
+                <li><i class='bx bx-chevron-right'></i></li>
+                <li><a class="active">Leave Management</a></li>
+            </ul>
         </div>
-        <div style="display: flex; gap: 10px;">
-            <button class="refresh-btn" (click)="loadData()" title="Refresh">
+        <div class="actions">
+            <button class="btn-refresh" (click)="loadData()" title="Refresh Data">
                 <mat-icon>refresh</mat-icon>
+                <span>Refresh</span>
             </button>
             <button class="btn-primary" (click)="openRequestForm()">
                 <mat-icon>add</mat-icon>
@@ -44,6 +49,24 @@
             <div class="stat-info">
                 <h3>{{pendingApprovalCount}}</h3>
                 <p>To Approve</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Balance Section -->
+    <div class="stats-grid" style="margin-top: 20px;">
+        <div class="stat-card balance-annual">
+            <div class="stat-icon"><mat-icon>beach_access</mat-icon></div>
+            <div class="stat-info">
+                <h3>{{annualBalance | number:'1.0-2'}} days</h3>
+                <p>Annual Leave Balance</p>
+            </div>
+        </div>
+        <div class="stat-card balance-sick">
+            <div class="stat-icon"><mat-icon>medical_services</mat-icon></div>
+            <div class="stat-info">
+                <h3>{{sickBalance | number:'1.0-1'}} days</h3>
+                <p>Sick Leave Balance</p>
             </div>
         </div>
     </div>
@@ -167,17 +190,18 @@
                 <span class="legend-item"><span class="dot sick"></span> Sick</span>
                 <span class="legend-item"><span class="dot personal"></span> Personal</span>
                 <span class="legend-item"><span class="dot other"></span> Other</span>
-                <span class="work-hours">Work Hours: 9:00 - 18:00</span>
+                <span class="work-hours">Work Hours: 8:30 - 18:00</span>
             </div>
             <div class="calendar-grid">
                 <div class="weekday-header" *ngFor="let day of weekDays">{{day}}</div>
                 <div class="calendar-day" *ngFor="let day of calendarDays" [class.other-month]="!day.isCurrentMonth"
-                    [class.today]="day.isToday" [class.has-leave]="day.leaves.length > 0">
+                    [class.today]="day.isToday" [class.has-leave]="day.leaves.length > 0"
+                    [ngClass]="day.leaves.length > 0 ? 'leave-' + day.leaves[0].leaveType.toLowerCase() : ''">
                     <span class="day-number">{{day.dayNumber}}</span>
-                    <div class="leave-indicators">
-                        <div class="leave-indicator" *ngFor="let leave of day.leaves"
-                            [ngClass]="'type-' + leave.leaveType.toLowerCase()"
-                            [title]="leave.requester?.prenom + ' ' + leave.requester?.nom + ' - ' + getLeaveTypeLabel(leave.leaveType)">
+                    <div class="leave-content" *ngIf="day.leaves.length > 0">
+                        <div class="leave-status-text">
+                            <mat-icon>task_alt</mat-icon>
+                            <span>Leave request approved</span>
                         </div>
                     </div>
                 </div>
@@ -204,6 +228,14 @@
                     </option>
                 </select>
             </div>
+            <div class="balance-info" *ngIf="newRequest.leaveType === 'ANNUAL' || newRequest.leaveType === 'SICK'"
+                style="background-color: rgba(63, 81, 181, 0.1); padding: 10px; border-radius: 8px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; color: var(--text-primary);">
+                <mat-icon style="color: var(--primary-color);">account_balance_wallet</mat-icon>
+                <span *ngIf="newRequest.leaveType === 'ANNUAL'">Available Balance: <strong>{{annualBalance |
+                        number:'1.0-2'}} days</strong></span>
+                <span *ngIf="newRequest.leaveType === 'SICK'">Available Balance: <strong>{{sickBalance |
+                        number:'1.0-1'}} days</strong></span>
+            </div>
             <div class="form-row">
                 <div class="form-group">
                     <label>Start Date *</label>
@@ -221,7 +253,7 @@
             </div>
             <div class="info-box">
                 <mat-icon>info</mat-icon>
-                <span>Work hours are 9:00 - 18:00. Your request will be sent to your manager for approval.</span>
+                <span>Work hours are 8:30 - 18:00. Your request will be sent to your manager for approval.</span>
             </div>
         </div>
         <div class="modal-footer">

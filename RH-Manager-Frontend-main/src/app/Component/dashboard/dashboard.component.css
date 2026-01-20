@@ -33,15 +33,11 @@ html {
   overflow-x: hidden;
 }
 
-body.dark {
-  --light: #0C0C1E;
-  --grey: #060714;
-  --dark: #FBFBFB;
-}
-
-body {
+.dashboard-container {
   background: var(--grey);
   overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
 }
 
 
@@ -77,7 +73,7 @@ body {
   border-radius: 4px;
 }
 
-body.dark #sidebar {
+:root.dark #sidebar {
   border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -106,48 +102,141 @@ body.dark #sidebar::-webkit-scrollbar-thumb {
 #sidebar .brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 20px 16px;
+  padding: 8px 20px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  margin-bottom: 8px;
+  margin-bottom: 0px;
+  height: 65px;
+  overflow: visible;
+  gap: 0;
 }
 
-#sidebar .brand .logo-text {
-  font-size: 1.8rem;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  color: var(--dark);
-  font-family: 'Montserrat', 'Poppins', -apple-system, sans-serif;
-  display: inline-flex;
-  align-items: baseline;
-  text-transform: lowercase;
+#sidebar.hide .brand {
+  justify-content: center;
+  padding: 24px 0;
 }
 
-#sidebar .brand .logo-text.logo-collapsed {
-  font-size: 1.5rem;
+.logo-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: all 0.3s ease;
 }
 
-#sidebar .brand .logo-slash {
+#sidebar.hide .logo-wrapper {
+  align-items: center;
+}
+
+.logo-main {
+  display: flex;
+  align-items: center;
+}
+
+.logo-slash {
   color: #e63946;
   font-weight: 800;
-  font-size: 2rem;
+  font-size: 2.0rem;
   font-style: italic;
-  margin-right: 6px;
+  margin-right: 4px;
   line-height: 1;
+  display: inline-block;
+  transform: translateY(-3px);
   text-shadow: 0 0 10px rgba(230, 57, 70, 0.2);
+  animation: slashPulse 2s infinite alternate;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  flex-shrink: 0;
 }
 
-#sidebar .brand .logo-collapsed .logo-slash {
+#sidebar.hide .logo-slash {
+  margin-right: 0;
+  font-size: 2.8rem;
+  transform: translateY(0);
+  animation: slashPulseCollapsed 2s infinite alternate;
+}
+
+.logo-text {
   font-size: 1.8rem;
-  margin-right: 2px;
-}
-
-body.dark #sidebar .brand .logo-text {
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  margin: 0;
   color: var(--dark);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  text-transform: lowercase;
+  opacity: 1;
+  transition: opacity 0.3s ease;
 }
 
-body.dark #sidebar .brand {
+.logo-tm {
+  font-size: 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-6px);
+  margin-left: 2px;
+  font-weight: 600;
+}
+
+.logo-subtitle {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.45rem;
+  color: var(--dark);
+  opacity: 0.8;
+  letter-spacing: 0.8px;
+  margin-top: 2px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.dashboard-container.dark .logo-subtitle {
+  color: #ffffff;
+}
+
+.dashboard-container.dark .logo-text {
+  color: #ffffff;
+}
+
+#sidebar.hide .logo-text {
+  opacity: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+@keyframes slashPulse {
+  from {
+    text-shadow: 0 0 10px rgba(230, 57, 70, 0.4);
+    transform: scale(1) translateY(-8px);
+  }
+
+  to {
+    text-shadow: 0 0 20px rgba(230, 57, 70, 0.8), 0 0 30px rgba(230, 57, 70, 0.4);
+    transform: scale(1.05) translateY(-8px);
+  }
+}
+
+@keyframes slashPulseCollapsed {
+  from {
+    text-shadow: 0 0 10px rgba(230, 57, 70, 0.4);
+    transform: scale(1);
+  }
+
+  to {
+    text-shadow: 0 0 20px rgba(230, 57, 70, 0.8), 0 0 30px rgba(230, 57, 70, 0.4);
+    transform: scale(1.1);
+  }
+}
+
+:root.dark #sidebar .brand,
+.dashboard-container.dark #sidebar .brand {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dashboard-container.dark #sidebar .brand .logo-text {
+  color: #f1f5f9;
 }
 
 /* Navigation Sections */
@@ -163,7 +252,7 @@ body.dark #sidebar .brand {
   color: var(--dark-grey);
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  padding: 16px 16px 8px;
+  padding: 0px 16px 8px;
   transition: opacity 0.3s ease;
 }
 
@@ -181,7 +270,7 @@ body.dark #sidebar .brand {
   padding-top: 12px;
 }
 
-body.dark .bottom-section {
+:root.dark .bottom-section {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -483,7 +572,7 @@ body.dark .bottom-section {
 /* MAIN */
 #content main {
   width: 100%;
-  height: 100%;
+  min-height: calc(100vh - 56px);
   font-family: var(--poppins);
 }
 
@@ -820,6 +909,7 @@ a:hover {
 }
 
 
+/* Custom Sparkle Toggle Switch */
 /* The switch - the box around the slider */
 .switch {
   display: block;
@@ -1039,57 +1129,61 @@ input:checked+.slider:before {
 }
 
 /* Dark Mode Notification Styles */
-body.dark .notification-icon {
+:host-context(body.dark) .notification-icon {
   color: #fff;
 }
 
-body.dark .notification-dropdown {
+:host-context(body.dark) .notification-dropdown {
   background: #1a1a2e;
   border: 1px solid #333;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
 }
 
-body.dark .dropdown-header {
+:host-context(body.dark) .dropdown-header {
   background: #16213e;
   border-bottom: 1px solid #333;
 }
 
-body.dark .dropdown-header h3 {
+:host-context(body.dark) .dropdown-header h3 {
   color: #fff;
 }
 
-body.dark .notification-item {
+:host-context(body.dark) .notification-item {
   border-bottom: 1px solid #333;
 }
 
-body.dark .notification-item:hover {
+:host-context(body.dark) .notification-item:hover {
   background: #2a2a3e;
 }
 
-body.dark .notification-item.unread {
+:host-context(body.dark) .notification-item.unread {
   background: #1f293a;
 }
 
-body.dark .notification-item.unread:hover {
+:host-context(body.dark) .notification-item.unread:hover {
   background: #253248;
 }
 
-body.dark .item-content .message {
+:host-context(body.dark) .item-content .message {
   color: #e0e0e0;
 }
 
-body.dark .item-content .date {
+:host-context(body.dark) .item-content .date {
   color: #aaa;
 }
 
-body.dark .mark-read-btn {
+:host-context(body.dark) .mark-read-btn {
   color: #4cc9f0;
 }
 
-body.dark .item-icon {
+:host-context(body.dark) .item-icon {
   color: #4cc9f0;
 }
 
-body.dark .notification-item.unread .unread-dot {
+:host-context(body.dark) .notification-item.unread .unread-dot {
   background: #4cc9f0;
+}
+
+:host-context(body.dark) .empty-state {
+  color: #aaa;
 }

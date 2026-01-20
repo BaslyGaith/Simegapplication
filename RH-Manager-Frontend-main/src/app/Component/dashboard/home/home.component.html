@@ -144,7 +144,7 @@
                                 <div class="task-header">
                                     <h4>{{task.nom}}</h4>
                                     <span class="priority"
-                                        [ngClass]="'priority-' + (task.priority?.toLowerCase() || 'medium')">
+                                        [ngClass]="'priority-' + (task.priority.toLowerCase() || 'medium')">
                                         {{task.priority || 'Medium'}}
                                     </span>
                                 </div>
@@ -176,7 +176,7 @@
                                 <div class="task-header">
                                     <h4>{{task.nom}}</h4>
                                     <span class="priority"
-                                        [ngClass]="'priority-' + (task.priority?.toLowerCase() || 'medium')">
+                                        [ngClass]="'priority-' + (task.priority.toLowerCase() || 'medium')">
                                         {{task.priority || 'Medium'}}
                                     </span>
                                 </div>

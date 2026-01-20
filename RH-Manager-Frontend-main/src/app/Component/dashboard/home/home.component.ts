@@ -185,9 +185,16 @@ export class HomeComponent implements OnInit {
         const userId = this.tokenStorageService.getUser() as number;
         this.equipeService.getTasksByRole(userId).subscribe({
             next: (tasks: any[]) => {
-                this.allTasks = tasks;
-                this.distributeTasks(tasks);
-                this.calculateTaskStats(tasks);
+                // Filter to show tasks where the user is a member OR a participant
+                const myTasks = tasks.filter(t => {
+                    const asMember = t.membres && t.membres.some((m: any) => m.id == userId);
+                    const asParticipant = t.participants && t.participants.some((p: any) => p.id == userId);
+                    return asMember || asParticipant;
+                });
+
+                this.allTasks = myTasks;
+                this.distributeTasks(myTasks);
+                this.calculateTaskStats(myTasks);
             },
             error: (error) => {
                 console.error('Error loading tasks:', error);
@@ -212,12 +219,19 @@ export class HomeComponent implements OnInit {
                 const nextWeek = new Date(today);
                 nextWeek.setDate(today.getDate() + 7); // Add 7 days
 
-                this.upcomingDeadlines = tasks
+                // Filter to my tasks (member or participant)
+                const myTasks = tasks.filter(t => {
+                    const asMember = t.membres && t.membres.some((m: any) => m.id == userId);
+                    const asParticipant = t.participants && t.participants.some((p: any) => p.id == userId);
+                    return asMember || asParticipant;
+                });
+
+                this.upcomingDeadlines = myTasks
                     .filter(t => {
                         if (!t.dateFin) return false;
                         const dueDate = new Date(t.dateFin);
                         dueDate.setHours(0, 0, 0, 0); // Reset time for comparison
-                        const status = t.status?.toUpperCase();
+                        const status = (t.status || '').toUpperCase().replace(/ /g, '_');
                         return dueDate >= today && dueDate <= nextWeek &&
                             status !== 'RESOLVED' && status !== 'DONE' && status !== 'REJECTED';
                     })
@@ -229,20 +243,22 @@ export class HomeComponent implements OnInit {
     }
 
     distributeTasks(tasks: Tache[]): void {
+        const normalize = (s: string) => (s || '').toUpperCase().replace(/ /g, '_');
+
         this.todoTasks = tasks.filter(t => {
-            const status = t.status?.toUpperCase();
+            const status = normalize(t.status);
             return status === 'OPEN' || status === 'OPEN_TASK' || status === 'TODO';
         }).slice(0, 3);
 
-        this.inProgressTasks = tasks.filter(t =>
-            t.status?.toUpperCase() === 'IN_PROGRESS' ||
-            t.status?.toUpperCase() === 'INPROGRESS'
-        ).slice(0, 3);
+        this.inProgressTasks = tasks.filter(t => {
+            const status = normalize(t.status);
+            return status === 'IN_PROGRESS' || status === 'INPROGRESS';
+        }).slice(0, 3);
 
-        this.doneTasks = tasks.filter(t =>
-            t.status?.toUpperCase() === 'RESOLVED' ||
-            t.status?.toUpperCase() === 'DONE'
-        ).slice(0, 3);
+        this.doneTasks = tasks.filter(t => {
+            const status = normalize(t.status);
+            return status === 'RESOLVED' || status === 'DONE';
+        }).slice(0, 3);
     }
 
     updateTime(): void {

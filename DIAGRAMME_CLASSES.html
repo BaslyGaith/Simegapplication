@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMEG ERP - Diagramme de Classes UML</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --border: #334155;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .guide {
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .guide h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .guide ol,
+        .guide ul {
+            margin-left: 1.5rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+        }
+
+        .guide li {
+            margin-bottom: 0.5rem;
+        }
+
+        .guide code {
+            background: var(--bg);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #a5b4fc;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.8rem 1.6rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 0.5rem;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #5a56e0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: #64748b;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .versions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .version-card {
+            background: rgba(99, 102, 241, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .version-card h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .version-card p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .alert {
+            background: #fef3c7;
+            border: 1px solid #eab308;
+            color: #854d0e;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert strong {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero">
+        <h1>🏗️ Architecture SIMEG ERP</h1>
+        <p style="color: var(--text-dim); font-size: 1.1rem;">Diagramme de Classes UML Professionnel</p>
+        <div class="stats">
+            <div class="stat">
+                <span class="stat-value">19</span>
+                <span class="stat-label">Entités</span>
+            </div>
+            <div class="stat">
+                <span class="stat-value">16</span>
+                <span class="stat-label">Énumérations</span>
+            </div>
+            <div class="stat">
+                <span class="stat-value">50+</span>
+                <span class="stat-label">Relations</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <div class="card">
+            <div class="section-title">🚀 Visualisation Rapide</div>
+
+            <div class="alert">
+                <strong>⚠️ Note Importante</strong>
+                Le diagramme complet est trop volumineux pour le serveur PlantUML en ligne. Utilisez la version compacte
+                ci-dessous ou la méthode VS Code pour la version complète.
+            </div>
+
+            <div class="versions">
+                <div class="version-card">
+                    <h4>📦 Version Compacte</h4>
+                    <p>Version optimisée compatible avec PlantUML en ligne. Contient toutes les entités et relations
+                        principales.</p>
+                    <span class="badge">DIAGRAMME_CLASSES_COMPACT.puml</span>
+                </div>
+                <div class="version-card">
+                    <h4>🎨 Version Complète</h4>
+                    <p>Version détaillée avec couleurs, notes explicatives et organisation par domaines. Nécessite VS
+                        Code.</p>
+                    <span class="badge">DIAGRAMME_CLASSES.puml</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">💻 Méthode 1 : VS Code (Recommandé pour Version Complète)</div>
+
+            <div class="guide">
+                <h3>Installation de l'Extension PlantUML</h3>
+                <ol>
+                    <li>Ouvrir Visual Studio Code</li>
+                    <li>Aller dans Extensions (Ctrl+Shift+X)</li>
+                    <li>Rechercher "PlantUML" (par jebbs)</li>
+                    <li>Cliquer sur "Installer"</li>
+                </ol>
+            </div>
+
+            <div class="guide">
+                <h3>Visualisation du Diagramme</h3>
+                <ol>
+                    <li>Ouvrir <code>DIAGRAMME_CLASSES.puml</code> dans VS Code</li>
+                    <li>Appuyer sur <code>Alt+D</code> pour prévisualiser</li>
+                    <li>Le diagramme s'affiche avec toutes les couleurs et détails</li>
+                </ol>
+            </div>
+
+            <div class="guide">
+                <h3>Export en Image</h3>
+                <ol>
+                    <li>Dans la prévisualisation, clic droit</li>
+                    <li>Sélectionner "Export Current Diagram"</li>
+                    <li>Choisir le format : PNG (haute qualité), SVG (vectoriel), ou PDF</li>
+                    <li>L'image est sauvegardée dans le même dossier</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">🌐 Méthode 2 : PlantUML en Ligne (Version Compacte)</div>
+
+            <div class="guide">
+                <h3>Étapes pour visualiser</h3>
+                <ol>
+                    <li>Ouvrir <code>DIAGRAMME_CLASSES_COMPACT.puml</code></li>
+                    <li>Copier tout le contenu (Ctrl+A puis Ctrl+C)</li>
+                    <li>Aller sur <a href="http://www.plantuml.com/plantuml/uml/" target="_blank"
+                            style="color: var(--primary);">www.plantuml.com/plantuml/uml/</a></li>
+                    <li>Coller le code dans la zone de texte</li>
+                    <li>Le diagramme s'affiche automatiquement</li>
+                    <li>Cliquer sur "PNG" ou "SVG" pour télécharger</li>
+                </ol>
+            </div>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn">
+                    🌐 Ouvrir PlantUML en Ligne
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">📊 Contenu des Diagrammes</div>
+
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+                <div class="version-card">
+                    <h4>🏢 Core Business (3)</h4>
+                    <p>Utilisateur, Equipe, Projet - Entités centrales du système</p>
+                </div>
+                <div class="version-card">
+                    <h4>📋 Task Management (4)</h4>
+                    <p>Tache, SousTache, Commentaire, TacheHistory - Gestion complète des tâches</p>
+                </div>
+                <div class="version-card">
+                    <h4>👥 HR & Performance (6)</h4>
+                    <p>Evaluation, Objectif, Feedback360, FeedbackResponse, LeaveRequest, Presence</p>
+                </div>
+                <div class="version-card">
+                    <h4>🔧 Infrastructure (6)</h4>
+                    <p>Depense, Message, Notification, NotificationSettings, Historiques</p>
+                </div>
+                <div class="version-card">
+                    <h4>📊 Énumérations (16)</h4>
+                    <p>TypeUser, TacheStatus, LeaveType, Departement, ObjectifStatus, etc.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">� Conseils d'Utilisation</div>
+
+            <div class="guide">
+                <ul style="list-style-type: none; padding: 0;">
+                    <li>✅ Pour un rapport de PFE : Utiliser la version complète (VS Code) pour avoir les couleurs et
+                        légendes</li>
+                    <li>✅ Pour partager rapidement : Utiliser la version compacte en ligne</li>
+                    <li>✅ Pour une présentation : Exporter en PNG haute résolution (300 DPI)</li>
+                    <li>✅ Pour l'impression : Exporter en PDF depuis VS Code</li>
+                    <li>✅ Pour la documentation web : Exporter en SVG (format vectoriel)</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

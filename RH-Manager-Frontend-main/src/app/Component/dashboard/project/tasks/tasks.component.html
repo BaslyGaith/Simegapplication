@@ -1,13 +1,17 @@
 <div class="head-title">
     <div class="left">
-        <h1>My Tasks Board</h1>
+        <h1><mat-icon>task_alt</mat-icon> My Tasks Board</h1>
         <ul class="breadcrumb">
-            <li><a>Dashboard</a></li>
-            <li><mat-icon
-                    style="font-size: 14px; width: 14px; height: 14px; vertical-align: middle;">chevron_right</mat-icon>
-            </li>
+            <li><a routerLink="/Dashboard">Dashboard</a></li>
+            <li><i class='bx bx-chevron-right'></i></li>
             <li><a class="active">Tasks Board</a></li>
         </ul>
+    </div>
+    <div class="actions">
+        <button class="btn-refresh" (click)="getTodosByUser()" title="Refresh Tasks">
+            <mat-icon>refresh</mat-icon>
+            <span>Refresh</span>
+        </button>
     </div>
 </div>
 
@@ -19,10 +23,7 @@
         </h5>
 
         <div class="filter-actions">
-            <!-- Refresh Button -->
-            <button class="refresh-btn" (click)="getTodosByUser()" title="Refresh Tasks">
-                <mat-icon>refresh</mat-icon>
-            </button>
+
 
             <!-- Status Filter -->
             <mat-form-field appearance="outline" class="status-filter-field">
@@ -81,20 +82,22 @@
                             </span>
                         </div>
 
-                        <p class="task-desc" *ngIf="item.description">
-                            {{item.description}}
-                        </p>
 
                         <div class="task-meta-item" *ngIf="item.superviser">
                             <mat-icon class="meta-icon">account_circle</mat-icon>
                             <span class="meta-label">Supervisor:</span>
                             <span class="meta-value">{{item.superviser.prenom}} {{item.superviser.nom}}</span>
                         </div>
+                        <div class="task-meta-item" *ngIf="item.dateFin">
+                            <mat-icon class="meta-icon">calendar_today</mat-icon>
+                            <span class="meta-label">Due Date:</span>
+                            <span class="meta-value">{{item.dateFin | date:'MMM d, yyyy'}}</span>
+                        </div>
 
                         <div class="task-footer">
                             <div class="task-assignees">
-                                <span class="meta-label" style="font-size: 10px;">{{item.membres.length}} Team
-                                    Members</span>
+                                <span class="meta-label" style="font-size: 10px;">Subtasks:
+                                    {{countCheckList(item)}}</span>
                             </div>
                             <div class="assignee-avatar" *ngIf="item.membres.length > 0">
                                 {{item.membres[0].prenom?.charAt(0)}}
@@ -121,14 +124,15 @@
                             </span>
                         </div>
 
-                        <p class="task-desc" *ngIf="item.description">
-                            {{item.description}}
-                        </p>
-
                         <div class="task-meta-item" *ngIf="item.superviser">
                             <mat-icon class="meta-icon">account_circle</mat-icon>
                             <span class="meta-label">Supervisor:</span>
                             <span class="meta-value">{{item.superviser.prenom}} {{item.superviser.nom}}</span>
+                        </div>
+                        <div class="task-meta-item" *ngIf="item.dateFin">
+                            <mat-icon class="meta-icon">calendar_today</mat-icon>
+                            <span class="meta-label">Due Date:</span>
+                            <span class="meta-value">{{item.dateFin | date:'MMM d, yyyy'}}</span>
                         </div>
 
                         <div class="task-footer">
@@ -158,9 +162,16 @@
                             <mat-icon style="color: #10b981; font-size: 20px;">task_alt</mat-icon>
                         </div>
 
-                        <p class="task-desc" *ngIf="item.description">
-                            {{item.description}}
-                        </p>
+                        <div class="task-meta-item" *ngIf="item.superviser">
+                            <mat-icon class="meta-icon">account_circle</mat-icon>
+                            <span class="meta-label">Supervisor:</span>
+                            <span class="meta-value">{{item.superviser.prenom}} {{item.superviser.nom}}</span>
+                        </div>
+                        <div class="task-meta-item" *ngIf="item.dateFin">
+                            <mat-icon class="meta-icon">calendar_today</mat-icon>
+                            <span class="meta-label">Due Date:</span>
+                            <span class="meta-value">{{item.dateFin | date:'MMM d, yyyy'}}</span>
+                        </div>
 
                         <div class="task-footer">
                             <span class="meta-label" style="color: #10b981; font-weight: 700;">COMPLETED</span>

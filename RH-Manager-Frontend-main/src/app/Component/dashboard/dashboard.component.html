@@ -1,9 +1,14 @@
-<body [class]="darkMode ? 'dark' : ''">
+<div class="dashboard-container" [class.dark]="darkMode">
   <!-- SIDEBAR -->
   <section id="sidebar" [ngClass]="status ? 'hide' : ''">
-    <a class="brand" routerLink="/Dashboard/Profile">
-      <span class="logo-text" *ngIf="!status"><span class="logo-slash">/</span>simeg</span>
-      <span class="logo-text logo-collapsed" *ngIf="status"><span class="logo-slash">/</span>s</span>
+    <a class="brand" routerLink="/Dashboard/home">
+      <div class="logo-wrapper">
+        <div class="logo-main">
+          <span class="logo-slash">/</span>
+          <span class="logo-text" *ngIf="!status">simeg<span class="logo-tm">™</span></span>
+        </div>
+        <p class="logo-subtitle" *ngIf="!status">Operations Services</p>
+      </div>
     </a>
 
     <!-- Main Navigation -->
@@ -14,6 +19,12 @@
           <a>
             <mat-icon class="nav-icon">home</mat-icon>
             <span class="nav-text">Home</span>
+          </a>
+        </li>
+        <li routerLink="/Dashboard/Calendar" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">event_note</mat-icon>
+            <span class="nav-text">Calendar</span>
           </a>
         </li>
         <li routerLink="/Dashboard/OrgChart" routerLinkActive="active">
@@ -73,7 +84,8 @@
             <span class="nav-text">Performance</span>
           </a>
         </li>
-        <li routerLink="/Dashboard/Statistics" routerLinkActive="active">
+        <li *ngIf="userData.type == 'ADMINISTRATEUR' || userData.type == 'DIRECTOR' || userData.type == 'RH'"
+          routerLink="/Dashboard/Statistics" routerLinkActive="active">
           <a>
             <mat-icon class="nav-icon">analytics</mat-icon>
             <span class="nav-text">Statistics</span>
@@ -85,11 +97,26 @@
             <span class="nav-text">Global Support</span>
           </a>
         </li>
+        <li
+          *ngIf="userData.type == 'ADMINISTRATEUR' || userData.type == 'DIRECTOR' || userData.type == 'RH' || userData.type == 'FINANCIAL' || userData.type == 'MANAGER'"
+          routerLink="/Dashboard/Financials" routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">monetization_on</mat-icon>
+            <span class="nav-text">Financials</span>
+          </a>
+        </li>
         <li *ngIf="userData.type == 'ADMINISTRATEUR' || userData.type == 'RH'" routerLink="/Dashboard/Users"
           routerLinkActive="active">
           <a>
             <mat-icon class="nav-icon">manage_accounts</mat-icon>
             <span class="nav-text">Users</span>
+          </a>
+        </li>
+        <li *ngIf="userData.type == 'ADMINISTRATEUR' || userData.type == 'RH'" routerLink="/Dashboard/HRManagement"
+          routerLinkActive="active">
+          <a>
+            <mat-icon class="nav-icon">admin_panel_settings</mat-icon>
+            <span class="nav-text">HR Management</span>
           </a>
         </li>
       </ul>
@@ -185,8 +212,8 @@
     <!-- MAIN -->
   </section>
   <!-- CONTENT -->
-</body>
-<div>
-  <!-- Your existing content -->
+
   <app-chat></app-chat>
+  <app-chat-toast></app-chat-toast>
+  <app-ai-chat></app-ai-chat>
 </div>

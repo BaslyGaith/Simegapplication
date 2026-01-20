@@ -1,35 +1,31 @@
 <div class="head-title">
   <div class="left">
-    <h1 routerLink="/Dashboard" style="cursor: pointer;">Dashboard</h1>
+    <h1><mat-icon>info</mat-icon> Project Detailed View</h1>
     <ul class="breadcrumb">
-      <li><a>Dashboard</a></li>
+      <li><a routerLink="/Dashboard">Dashboard</a></li>
       <li><i class='bx bx-chevron-right'></i></li>
       <li><a routerLink="/Dashboard/Project">Projects</a></li>
       <li><i class='bx bx-chevron-right'></i></li>
       <li><a class="active">{{projectData.projectName}}</a></li>
     </ul>
   </div>
+  <div class="actions">
+    <button class="btn-refresh" (click)="getProjectData()" title="Refresh Project Data">
+      <mat-icon>refresh</mat-icon>
+      <span>Refresh</span>
+    </button>
+    <button class="btn-primary" (click)="editProject()" *ngIf="!inputProject">
+      <mat-icon>edit</mat-icon>
+      Edit Project
+    </button>
+  </div>
 </div>
 
-<!-- Modern Project Header -->
 <div class="project-header" *ngIf="!inputProject">
-  <div class="project-header-content">
-    <div class="project-main-info">
-      <div class="project-icon">
-        <mat-icon>folder_open</mat-icon>
-      </div>
-      <div class="project-title-section">
-        <h1 class="project-name">{{projectData.projectName}}</h1>
-        <p class="project-description">{{projectData.projectDesc}}</p>
-      </div>
-    </div>
-    <div class="project-actions">
-      <button class="btn-action btn-secondary" (click)="editProject()">
-        <mat-icon>edit</mat-icon>
-        Edit Project
-      </button>
-    </div>
-  </div>
+
+
+  <!-- Modern Project Header -->
+
 
   <!-- Project Metadata Cards -->
   <div class="project-metadata">
@@ -144,14 +140,16 @@
               {{task.priority}}
             </span>
           </div>
-          <p class="task-desc" *ngIf="task.description">{{task.description | slice:0:100}}{{task.description.length >
-            100 ? '...' : ''}}</p>
 
-          <!-- Created By -->
           <div class="task-meta-item" *ngIf="task.superviser">
-            <mat-icon class="meta-icon">person_add</mat-icon>
-            <span class="meta-label">Created by:</span>
+            <mat-icon class="meta-icon">account_circle</mat-icon>
+            <span class="meta-label">Supervisor:</span>
             <span class="meta-value">{{task.superviser.prenom}} {{task.superviser.nom}}</span>
+          </div>
+          <div class="task-meta-item" *ngIf="task.dateFin">
+            <mat-icon class="meta-icon">calendar_today</mat-icon>
+            <span class="meta-label">Due Date:</span>
+            <span class="meta-value">{{task.dateFin | date:'MMM d, yyyy'}}</span>
           </div>
 
           <div class="task-footer">
@@ -194,14 +192,16 @@
               {{task.priority}}
             </span>
           </div>
-          <p class="task-desc" *ngIf="task.description">{{task.description | slice:0:100}}{{task.description.length >
-            100 ? '...' : ''}}</p>
 
-          <!-- Created By -->
           <div class="task-meta-item" *ngIf="task.superviser">
-            <mat-icon class="meta-icon">person_add</mat-icon>
-            <span class="meta-label">Created by:</span>
+            <mat-icon class="meta-icon">account_circle</mat-icon>
+            <span class="meta-label">Supervisor:</span>
             <span class="meta-value">{{task.superviser.prenom}} {{task.superviser.nom}}</span>
+          </div>
+          <div class="task-meta-item" *ngIf="task.dateFin">
+            <mat-icon class="meta-icon">calendar_today</mat-icon>
+            <span class="meta-label">Due Date:</span>
+            <span class="meta-value">{{task.dateFin | date:'MMM d, yyyy'}}</span>
           </div>
 
           <div class="task-footer">
@@ -244,14 +244,16 @@
               {{task.priority}}
             </span>
           </div>
-          <p class="task-desc" *ngIf="task.description">{{task.description | slice:0:100}}{{task.description.length >
-            100 ? '...' : ''}}</p>
 
-          <!-- Created By -->
           <div class="task-meta-item" *ngIf="task.superviser">
-            <mat-icon class="meta-icon">person_add</mat-icon>
-            <span class="meta-label">Created by:</span>
+            <mat-icon class="meta-icon">account_circle</mat-icon>
+            <span class="meta-label">Supervisor:</span>
             <span class="meta-value">{{task.superviser.prenom}} {{task.superviser.nom}}</span>
+          </div>
+          <div class="task-meta-item" *ngIf="task.dateFin">
+            <mat-icon class="meta-icon">calendar_today</mat-icon>
+            <span class="meta-label">Due Date:</span>
+            <span class="meta-value">{{task.dateFin | date:'MMM d, yyyy'}}</span>
           </div>
 
           <div class="task-footer">
@@ -278,20 +280,80 @@
     </div>
   </div>
 
-  <!-- Gantt Chart View -->
-  <div class="gantt-view" *ngIf="viewMode === 'gantt'" style="margin-top: 20px;">
-    <ejs-gantt id="ganttDefault" height="500px" [dataSource]="ganttData" [taskFields]="taskSettings"
-      [editSettings]="editSettings" [toolbar]="toolbar">
-      <e-columns>
-        <e-column field='TaskID' headerText='ID' width='60'></e-column>
-        <e-column field='TaskName' headerText='Task Name' width='250'></e-column>
-        <e-column field='StartDate' headerText='Start Date' format='yMd'></e-column>
-        <e-column field='EndDate' headerText='End Date' format='yMd'></e-column>
-        <e-column field='Duration' headerText='Duration'></e-column>
-        <e-column field='Progress' headerText='Progress'></e-column>
-        <e-column field='Predecessor' headerText='Predecessors'></e-column>
-      </e-columns>
-    </ejs-gantt>
+  <!-- Gantt Chart View (Custom Built) -->
+  <div class="gantt-wrapper" *ngIf="viewMode === 'gantt'">
+    <!-- Gantt Controls -->
+    <div class="gantt-controls">
+      <div class="filter-group">
+        <label>Filter by Month:</label>
+        <select class="filter-select" #monthSelect (change)="filterByMonth(monthSelect.value)">
+          <option value="-1">All Months</option>
+          <option *ngFor="let month of [0,1,2,3,4,5,6,7,8,9,10,11]" [value]="month">
+            {{ month + 1 | date:'LLLL' : '' : 'en-US' }}
+          </option>
+        </select>
+      </div>
+      <button class="btn-export" (click)="exportToExcel()">
+        <mat-icon>download</mat-icon> Export Gantt (CSV)
+      </button>
+    </div>
+
+    <div class="custom-gantt-root">
+      <div class="gantt-sidebar">
+        <div class="gantt-sidebar-header">Tasks</div>
+        <div class="gantt-sidebar-content">
+          <div class="gantt-task-row-label" *ngFor="let task of filteredTasks"
+            [routerLink]="['/Dashboard/Tasks', task.id]">
+            <span class="task-label-text">{{task.nom}}</span>
+          </div>
+          <!-- Add Task trigger in Sidebar -->
+          <div class="gantt-task-row-label add-task-btn" (click)="openCreateTaskModal()">
+            <mat-icon>add</mat-icon> <span>New Task</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="gantt-timeline-container shadow-premium">
+        <!-- Month Header -->
+        <div class="gantt-month-header" [style.width.px]="totalGanttWidth">
+          <div class="month-group" *ngFor="let month of ganttMonths" [style.width.px]="month.days * dayWidth">
+            {{ month.name }}
+          </div>
+        </div>
+
+        <div class="gantt-timeline-header" [style.width.px]="totalGanttWidth">
+          <div class="day-column-header" *ngFor="let day of ganttTimeline" [class.weekend]="isWeekend(day)"
+            [class.today]="isToday(day)">
+            <span class="day-num">{{day | date:'dd'}}</span>
+            <span class="day-name">{{day | date:'EEE'}}</span>
+          </div>
+        </div>
+
+        <div class="gantt-timeline-grid" [style.width.px]="totalGanttWidth">
+          <!-- Grid Background (Vertical lines for each day) -->
+          <div class="grid-day-line" *ngFor="let day of ganttTimeline" [class.weekend]="isWeekend(day)"
+            [class.today]="isToday(day)"></div>
+
+          <!-- Task Bars -->
+          <div class="gantt-task-row" *ngFor="let task of filteredTasks">
+            <div class="task-bar-wrapper" [ngStyle]="getTaskStyle(task)" [routerLink]="['/Dashboard/Tasks', task.id]"
+              [title]="task.nom + ' (' + (task.dateDebut | date:'shortDate') + ' - ' + (task.dateFin | date:'shortDate') + ')'">
+              <div class="task-bar" [ngClass]="'status-' + (task.status.toLowerCase().replace(' ', '-'))"
+                [style.width.%]="task.progress || (task.status === 'RESOLVED' ? 100 : 0)">
+                <!-- Assignee logic -->
+                <span class="task-bar-assignee" *ngIf="task.membres && task.membres.length > 0">
+                  {{task.membres[0].prenom}}
+                </span>
+              </div>
+              <span class="task-bar-label">{{task.nom}}</span>
+            </div>
+          </div>
+
+          <!-- Placeholder for New Task Row -->
+          <div class="gantt-task-row empty-row" (click)="openCreateTaskModal()"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 

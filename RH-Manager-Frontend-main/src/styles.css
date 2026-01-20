@@ -1,4 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import url('https://fonts.googleapis.com/css2?family=Material+Icons+Outlined');
+@import url('https://fonts.googleapis.com/css2?family=Material+Icons+Round');
+@import url('https://fonts.googleapis.com/css2?family=Material+Icons+Sharp');
+@import url('https://fonts.googleapis.com/css2?family=Material+Icons+Two+Tone');
 @import '../node_modules/@syncfusion/ej2-base/styles/material.css';
 @import '../node_modules/@syncfusion/ej2-buttons/styles/material.css';
 @import '../node_modules/@syncfusion/ej2-popups/styles/material.css';
@@ -10,6 +15,33 @@
 @import '../node_modules/@syncfusion/ej2-grids/styles/material.css';
 @import '../node_modules/@syncfusion/ej2-treegrid/styles/material.css';
 @import '../node_modules/@syncfusion/ej2-gantt/styles/material.css';
+
+/* Material Icons Fix - Ensure proper rendering */
+.material-icons,
+mat-icon,
+.mat-icon {
+  font-family: 'Material Icons' !important;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'liga';
+}
+
+/* Ensure icons inherit color properly */
+mat-icon {
+  color: inherit;
+  user-select: none;
+}
 
 * {
   margin: 0;
@@ -44,18 +76,26 @@ li {
 
 html {
   overflow-x: hidden;
+  min-height: 100vh;
+  background-color: var(--grey) !important;
 }
 
+/* Dark Mode Variables */
+:root.dark,
 body.dark {
   --light: #0C0C1E;
   --grey: #060714;
   --dark: #FBFBFB;
 }
 
+/* Ensure body applies theme colors */
 body {
-  background: var(--grey);
+  background-color: var(--grey) !important;
   overflow-x: hidden;
+  min-height: 100vh;
+  color: var(--dark);
 }
+
 
 
 
@@ -352,10 +392,9 @@ body {
 /* MAIN */
 #content main {
   width: 100%;
-  height: 100%;
+  min-height: calc(100vh - 56px);
   padding: 36px 24px;
   font-family: var(--poppins);
-  max-height: calc(100vh - 56px);
   overflow-y: auto;
 }
 
@@ -897,4 +936,384 @@ body.dark .refresh-btn:hover {
   80% {
     transform: translateX(5px);
   }
+}
+
+/* ============================================ */
+/* GLOBAL DARK MODE SUPPORT FOR ALL COMPONENTS */
+/* ============================================ */
+
+/* Material Form Fields - Dark Mode */
+body.dark .mat-mdc-form-field,
+body.dark .mat-form-field {
+  color: #f1f5f9 !important;
+}
+
+body.dark .mat-mdc-text-field-wrapper {
+  background-color: #1e293b !important;
+}
+
+body.dark .mat-mdc-form-field-label,
+body.dark .mat-form-field-label {
+  color: #94a3b8 !important;
+}
+
+body.dark .mat-mdc-input-element,
+body.dark .mat-input-element {
+  color: #f1f5f9 !important;
+  caret-color: #60a5fa !important;
+}
+
+body.dark .mat-mdc-form-field-infix {
+  background-color: transparent !important;
+}
+
+body.dark .mat-mdc-select {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .mat-mdc-select-value,
+body.dark .mat-select-value {
+  color: #f1f5f9 !important;
+}
+
+body.dark .mat-mdc-select-arrow,
+body.dark .mat-select-arrow {
+  color: #94a3b8 !important;
+}
+
+/* Material Dropdowns & Panels */
+body.dark .mat-mdc-select-panel,
+body.dark .mat-select-panel {
+  background: #1e293b !important;
+}
+
+body.dark .mat-mdc-option,
+body.dark .mat-option {
+  color: #e2e8f0 !important;
+  background: #1e293b !important;
+}
+
+body.dark .mat-mdc-option:hover,
+body.dark .mat-option:hover {
+  background: #334155 !important;
+}
+
+body.dark .mat-mdc-option.mat-selected,
+body.dark .mat-option.mat-selected {
+  background: #3b82f6 !important;
+  color: white !important;
+}
+
+/* Material Autocomplete */
+body.dark .mat-mdc-autocomplete-panel,
+body.dark .mat-autocomplete-panel {
+  background: #1e293b !important;
+}
+
+/* Material Buttons */
+body.dark .mat-mdc-button:not(.mat-primary):not(.mat-accent):not(.mat-warn),
+body.dark .mat-button:not(.mat-primary):not(.mat-accent):not(.mat-warn) {
+  color: #cbd5e1 !important;
+}
+
+body.dark .mat-mdc-raised-button:not(.mat-primary):not(.mat-accent):not(.mat-warn),
+body.dark .mat-raised-button:not(.mat-primary):not(.mat-accent):not(.mat-warn) {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .mat-mdc-stroked-button,
+body.dark .mat-stroked-button {
+  border-color: #475569 !important;
+  color: #cbd5e1 !important;
+}
+
+/* Material Cards */
+body.dark .mat-mdc-card,
+body.dark .mat-card {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark .mat-mdc-card-header,
+body.dark .mat-card-header {
+  background: #0f172a !important;
+}
+
+body.dark .mat-mdc-card-title,
+body.dark .mat-card-title {
+  color: #f1f5f9 !important;
+}
+
+body.dark .mat-mdc-card-subtitle,
+body.dark .mat-card-subtitle {
+  color: #94a3b8 !important;
+}
+
+/* Material Dialogs */
+body.dark .mat-mdc-dialog-container,
+body.dark .mat-dialog-container {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark .mat-mdc-dialog-title,
+body.dark .mat-dialog-title {
+  color: #f1f5f9 !important;
+}
+
+/* Material Menus */
+body.dark .mat-mdc-menu-panel,
+body.dark .mat-menu-panel {
+  background: #1e293b !important;
+}
+
+body.dark .mat-mdc-menu-item,
+body.dark .mat-menu-item {
+  color: #e2e8f0 !important;
+}
+
+body.dark .mat-mdc-menu-item:hover,
+body.dark .mat-menu-item:hover {
+  background: #334155 !important;
+}
+
+/* Tables & Lists */
+body.dark .mat-mdc-table,
+body.dark .mat-table {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark .mat-mdc-header-cell,
+body.dark .mat-header-cell {
+  color: #f1f5f9 !important;
+  background: #0f172a !important;
+}
+
+body.dark .mat-mdc-cell,
+body.dark .mat-cell {
+  color: #cbd5e1 !important;
+  border-bottom-color: #334155 !important;
+}
+
+body.dark .mat-mdc-row:hover,
+body.dark .mat-row:hover {
+  background: #334155 !important;
+}
+
+/* Material Tabs */
+body.dark .mat-mdc-tab-header,
+body.dark .mat-tab-header {
+  border-bottom-color: #334155 !important;
+}
+
+body.dark .mat-mdc-tab,
+body.dark .mat-tab-label {
+  color: #94a3b8 !important;
+}
+
+body.dark .mat-mdc-tab.mat-mdc-tab-active,
+body.dark .mat-tab-label-active {
+  color: #60a5fa !important;
+}
+
+/* Progress Bars */
+body.dark .mat-mdc-progress-bar,
+body.dark .mat-progress-bar {
+  background-color: #334155 !important;
+}
+
+/* Tooltips */
+body.dark .mat-mdc-tooltip,
+body.dark .mat-tooltip {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+
+/* Chips */
+body.dark .mat-mdc-chip,
+body.dark .mat-chip {
+  background-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+/* Form Field Underline */
+body.dark .mat-mdc-form-field-underline,
+body.dark .mat-form-field-underline {
+  background-color: #475569 !important;
+}
+
+body.dark .mat-mdc-form-field-ripple,
+body.dark .mat-form-field-ripple {
+  background-color: #60a5fa !important;
+}
+
+/* Checkbox & Radio */
+body.dark .mat-mdc-checkbox-label,
+body.dark .mat-checkbox-label {
+  color: #cbd5e1 !important;
+}
+
+body.dark .mat-mdc-radio-button-label,
+body.dark .mat-radio-label {
+  color: #cbd5e1 !important;
+}
+
+/* Datepicker */
+body.dark .mat-datepicker-content {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark .mat-calendar {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark .mat-calendar-body-label,
+body.dark .mat-calendar-period-button {
+  color: #f1f5f9 !important;
+}
+
+body.dark .mat-calendar-table-header th {
+  color: #94a3b8 !important;
+}
+
+body.dark .mat-calendar-body-cell-content {
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+body.dark .mat-calendar-body-today {
+  border-color: #60a5fa !important;
+}
+
+/* Ensure all text is visible in dark mode */
+body.dark h1,
+body.dark h2,
+body.dark h3,
+body.dark h4,
+body.dark h5,
+body.dark h6 {
+  color: #f1f5f9 !important;
+}
+
+body.dark p,
+body.dark span,
+body.dark div,
+body.dark label {
+  color: #e2e8f0;
+}
+
+body.dark a {
+  color: #60a5fa;
+}
+
+body.dark a:hover {
+  color: #93c5fd;
+}
+
+/* Bootstrap & Generic Elements Dark Mode */
+body.dark .card {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark .card-header {
+  background-color: #0f172a !important;
+  border-bottom-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .card-body {
+  color: #cbd5e1 !important;
+}
+
+body.dark .table {
+  color: #e2e8f0 !important;
+  background-color: transparent !important;
+}
+
+body.dark .table th {
+  color: #f1f5f9 !important;
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+body.dark .table td {
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+body.dark .table-striped tbody tr:nth-of-type(odd) {
+  background-color: rgba(51, 65, 85, 0.3) !important;
+}
+
+body.dark .table-hover tbody tr:hover {
+  background-color: #334155 !important;
+}
+
+body.dark .form-control,
+body.dark input[type="text"],
+body.dark input[type="email"],
+body.dark input[type="password"],
+body.dark input[type="number"],
+body.dark input[type="date"],
+body.dark textarea,
+body.dark select {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .form-control:focus,
+body.dark input:focus,
+body.dark textarea:focus,
+body.dark select:focus {
+  background-color: #0f172a !important;
+  border-color: #60a5fa !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark ::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+body.dark .btn {
+  border-color: #475569 !important;
+}
+
+body.dark .btn-secondary,
+body.dark .btn-outline-secondary {
+  background-color: #334155 !important;
+  color: #f1f5f9 !important;
+  border-color: #475569 !important;
+}
+
+body.dark .btn-secondary:hover {
+  background-color: #475569 !important;
+}
+
+body.dark .modal-content {
+  background-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+body.dark .modal-header {
+  background-color: #0f172a !important;
+  border-bottom-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+
+body.dark .modal-footer {
+  background-color: #0f172a !important;
+  border-top-color: #334155 !important;
+}
+
+body.dark .close {
+  color: #cbd5e1 !important;
 }

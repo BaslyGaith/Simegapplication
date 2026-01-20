@@ -1,0 +1,569 @@
+@startuml SIMEG_ERP_Architecture_Moderne
+
+!theme vibrant
+
+' Configuration moderne
+skinparam backgroundColor #F5F7FA
+skinparam shadowing true
+skinparam roundcorner 15
+skinparam linetype ortho
+skinparam packageStyle frame
+skinparam defaultFontName Segoe UI
+skinparam classAttributeIconSize 0
+
+' Couleurs modernes par domaine
+skinparam class {
+    BackgroundColor<<Core>> #667EEA
+    BorderColor<<Core>> #5A67D8
+    FontColor<<Core>> #FFFFFF
+    
+    BackgroundColor<<Task>> #48BB78
+    BorderColor<<Task>> #38A169
+    FontColor<<Task>> #FFFFFF
+    
+    BackgroundColor<<HR>> #ED8936
+    BorderColor<<HR>> #DD6B20
+    FontColor<<HR>> #FFFFFF
+    
+    BackgroundColor<<Infra>> #9F7AEA
+    BorderColor<<Infra>> #805AD5
+    FontColor<<Infra>> #FFFFFF
+    
+    BackgroundColor<<Enum>> #FBD38D
+    BorderColor<<Enum>> #ECC94B
+    FontColor<<Enum>> #2D3748
+}
+
+title 
+  <size:24><b>Architecture SIMEG ERP</b></size>
+  <size:14>Diagramme de Classes UML Complet</size>
+  ====
+  <size:12>19 Entités | 16 Énumérations | 50+ Relations</size>
+end title
+
+legend top left
+  |<b><size:14>Légende des Domaines</size></b> |
+  |<#667EEA> <b>  Core Business  </b> | Gestion Utilisateurs, Équipes, Projets |
+  |<#48BB78> <b>  Task Management  </b> | Tâches, Sous-tâches, Historique |
+  |<#ED8936> <b>  HR & Performance  </b> | RH, Évaluations, Congés |
+  |<#9F7AEA> <b>  Infrastructure  </b> | Notifications, Messages, Finance |
+  |<#FBD38D> <b>  Énumérations  </b> | Types et États du système |
+endlegend
+
+' ========================================
+' CORE BUSINESS - Gestion Centrale
+' ========================================
+package "🏢 Core Business" #E6FFFA {
+    
+    class Utilisateur <<Core>> {
+        <b>Identité</b>
+        --
+        - id: Long {id}
+        - nom: String
+        - prenom: String
+        - email: String {unique}
+        - password: String {encrypted}
+        __
+        <b>Profil Professionnel</b>
+        --
+        - poste: String
+        - departement: String
+        - phone: String
+        - dateEmbauche: LocalDate
+        - salaire: Double
+        - type: TypeUser
+        __
+        <b>Gestion Congés</b>
+        --
+        - annualLeaveBalance: Double
+        - sickLeaveBalance: Double
+        - status: boolean
+        ==
+        <b>Méthodes</b>
+        ..
+        + login(): void
+        + logout(): void
+        + updateProfile(): void
+        + requestLeave(): LeaveRequest
+    }
+    
+    note right of Utilisateur
+      <b>Entité Centrale</b>
+      --
+      Représente tous les
+      utilisateurs du système
+      (Admin, RH, Employés)
+    end note
+
+    class Equipe <<Core>> {
+        <b>Identification</b>
+        --
+        - id: long {id}
+        - nom: String {unique}
+        - status: String
+        __
+        <b>Organisation</b>
+        --
+        - domaine: String
+        - departement: Departement
+        - creationDate: LocalDate
+        - deleted: boolean
+        - nonRemovable: boolean
+        ==
+        <b>Méthodes</b>
+        ..
+        + addMembre(Utilisateur): void
+        + removeMembre(Utilisateur): void
+        + assignProject(Projet): void
+    }
+
+    class Projet <<Core>> {
+        <b>Informations</b>
+        --
+        - id: long {id}
+        - projectName: String
+        - projectDesc: String
+        - status: String
+        __
+        <b>Dates</b>
+        --
+        - startDate: LocalDateTime
+        - endDate: Date
+        - nonRemovable: boolean
+        ==
+        <b>Méthodes</b>
+        ..
+        + addTask(Tache): void
+        + updateStatus(String): void
+        + calculateProgress(): int
+    }
+}
+
+' ========================================
+' TASK MANAGEMENT - Gestion des Tâches
+' ========================================
+package "📋 Task Management" #E6FFFA {
+    
+    class Tache <<Task>> {
+        <b>Identification</b>
+        --
+        - id: long {id}
+        - nom: String
+        - description: String
+        - status: TacheStatus
+        - progress: int [0-100]
+        __
+        <b>Caractéristiques</b>
+        --
+        - priority: String
+        - isSupportRequest: boolean
+        - supportRequestType: SupportRequestType
+        __
+        <b>Gestion Financière</b>
+        --
+        - dailyRate: Double
+        - cost: Double
+        - pricingModel: PricingModel
+        - billable: Boolean
+        __
+        <b>Dates</b>
+        --
+        - dateDebut: LocalDate
+        - dateFin: LocalDate
+        - createdAt: LocalDateTime
+        - updatedAt: LocalDateTime
+        ==
+        <b>Méthodes</b>
+        ..
+        + updateProgress(int): void
+        + addSubtask(SousTache): void
+        + calculateCost(): Double
+    }
+
+    class SousTache <<Task>> {
+        - id: long {id}
+        - text: String
+        - isChecked: boolean
+        - updated: Date
+        ==
+        + toggle(): void
+    }
+
+    class Commentaire <<Task>> {
+        - id: long {id}
+        - text: String
+        - createdAt: LocalDateTime
+        ==
+        + edit(String): void
+    }
+
+    class TacheHistory <<Task>> {
+        - id: Long {id}
+        - action: String
+        - description: String
+        - timestamp: LocalDateTime
+    }
+    
+    note bottom of Tache
+      <b>Cœur du Système</b>
+      --
+      Gestion complète des tâches
+      avec suivi financier et
+      historique des modifications
+    end note
+}
+
+' ========================================
+' HR & PERFORMANCE - RH et Évaluations
+' ========================================
+package "👥 HR & Performance" #FFF5F5 {
+    
+    class Evaluation <<HR>> {
+        <b>Informations</b>
+        --
+        - id: Long {id}
+        - titre: String
+        - type: EvaluationType
+        - dateEvaluation: LocalDate
+        __
+        <b>Résultats</b>
+        --
+        - scoreGlobal: Integer [0-100]
+        - commentaires: String
+        - objectifsAtteints: String
+        - pointsAmeliorer: String
+        - status: EvaluationStatus
+        - dateCreation: LocalDate
+    }
+
+    class Objectif <<HR>> {
+        - id: Long {id}
+        - titre: String
+        - description: String
+        - dateDebut: LocalDate
+        - dateFin: LocalDate
+        - progressPercentage: Integer
+        - status: ObjectifStatus
+        - priorite: ObjectifPriorite
+        - dateCreation: LocalDate
+        ==
+        + updateProgress(int): void
+        + complete(): void
+    }
+
+    class Feedback360 <<HR>> {
+        - id: Long {id}
+        - reviewCycle: String
+        - status: FeedbackStatus
+        - dueDate: LocalDate
+        - competencies: String
+        - createdAt: LocalDateTime
+        - closedAt: LocalDateTime
+        ==
+        + requestFeedback(): void
+        + close(): void
+    }
+
+    class FeedbackResponse <<HR>> {
+        - id: Long {id}
+        - respondentType: RespondentType
+        - ratingsJson: String
+        - strengths: String
+        - improvements: String
+        - submittedAt: LocalDateTime
+        - isAnonymous: Boolean
+    }
+
+    class LeaveRequest <<HR>> {
+        <b>Demande</b>
+        --
+        - id: Long {id}
+        - leaveType: LeaveType
+        - startDate: LocalDate
+        - endDate: LocalDate
+        - reason: String
+        - hoursPerDay: Integer
+        __
+        <b>Traitement</b>
+        --
+        - status: LeaveRequestStatus
+        - rejectionReason: String
+        - createdAt: LocalDateTime
+        - approvalDate: LocalDateTime
+        - attachmentPath: String
+        ==
+        + approve(): void
+        + reject(String): void
+    }
+
+    class Presence <<HR>> {
+        - id: long {id}
+        - presence: boolean
+        - date: LocalDate
+    }
+}
+
+' ========================================
+' INFRASTRUCTURE - Services Support
+' ========================================
+package "🔧 Infrastructure & Support" #F7FAFC {
+    
+    class Depense <<Infra>> {
+        - id: long {id}
+        - description: String
+        - amount: double
+        - date: LocalDate
+        - status: DepenseStatus
+        - comment: String
+        ==
+        + approve(): void
+        + reject(): void
+    }
+
+    class Message <<Infra>> {
+        - id: Long {id}
+        - content: String
+        - timestamp: Long
+        ==
+        + send(): void
+        + markAsRead(): void
+    }
+
+    class Notification <<Infra>> {
+        - id: Long {id}
+        - message: String
+        - type: String
+        - read: boolean
+        - createdAt: LocalDateTime
+        ==
+        + markAsRead(): void
+    }
+
+    class NotificationSettings <<Infra>> {
+        - id: Long {id}
+        - emailNotificationsEnabled: boolean
+        - pushNotificationsEnabled: boolean
+        - taskNotificationsEnabled: boolean
+        - projectNotificationsEnabled: boolean
+        - teamNotificationsEnabled: boolean
+    }
+
+    class EquipeHistorique <<Infra>> {
+        - id: long {id}
+        - type: TypeHistoriqueEquipe
+        - action: String
+        - date: Date
+        - acteur: String
+    }
+
+    class ProjetHistorique <<Infra>> {
+        - id: long {id}
+        - type: TypeHistoriqueProjet
+        - action: String
+        - date: Date
+        - acteur: String
+    }
+}
+
+' ========================================
+' ENUMERATIONS - Types du Système
+' ========================================
+package "📊 Énumérations" #FFFAF0 {
+    
+    enum TypeUser <<Enum>> {
+        ADMINISTRATEUR
+        DIRECTOR
+        MANAGER
+        RESOURCE_MANAGER
+        FINANCIAL
+        RECRUITER
+        RH
+        EMPLOYEE
+    }
+
+    enum TacheStatus <<Enum>> {
+        A_FAIRE
+        EN_COURS
+        BLOQUE
+        TERMINE
+        ANNULE
+    }
+
+    enum LeaveType <<Enum>> {
+        SICK_LEAVE
+        ANNUAL_LEAVE
+        MATERNITY_LEAVE
+        UNPAID_LEAVE
+        SPECIAL_LEAVE
+    }
+
+    enum LeaveRequestStatus <<Enum>> {
+        PENDING
+        APPROVED
+        REJECTED
+    }
+
+    enum ObjectifStatus <<Enum>> {
+        NOT_STARTED
+        IN_PROGRESS
+        COMPLETED
+        CANCELLED
+        DEFERRED
+    }
+
+    enum ObjectifPriorite <<Enum>> {
+        LOW
+        MEDIUM
+        HIGH
+        URGENT
+    }
+
+    enum EvaluationStatus <<Enum>> {
+        DRAFT
+        PUBLISHED
+        COMPLETED
+    }
+
+    enum EvaluationType <<Enum>> {
+        ANNUAL
+        PROBATION
+        MID_YEAR
+        PROJECT_END
+    }
+
+    enum FeedbackStatus <<Enum>> {
+        DRAFT
+        OPEN
+        CLOSED
+        ARCHIVED
+    }
+
+    enum RespondentType <<Enum>> {
+        SELF
+        PEER
+        MANAGER
+        SUBORDINATE
+    }
+
+    enum DepenseStatus <<Enum>> {
+        PENDING
+        APPROVED
+        REJECTED
+    }
+
+    enum PricingModel <<Enum>> {
+        FIXED_PRICE
+        TIME_AND_MATERIALS
+    }
+
+    enum SupportRequestType <<Enum>> {
+        HARDWARE
+        SOFTWARE
+        NETWORK
+        ACCESS
+        OTHER
+    }
+
+    enum Departement <<Enum>> {
+        IT
+        HR
+        FINANCE
+        MARKETING
+        SALES
+        OPERATIONS
+    }
+
+    enum TypeHistoriqueEquipe <<Enum>> {
+        CREATION
+        MODIFICATION
+        SUPPRESSION
+        AJOUT_MEMBRE
+        RETRAIT_MEMBRE
+    }
+
+    enum TypeHistoriqueProjet <<Enum>> {
+        CREATION
+        MODIFICATION
+        CHANGEMENT_STATUT
+        AJOUT_TACHE
+        SUPPRESSION
+    }
+}
+
+' ========================================
+' RELATIONS PRINCIPALES
+' ========================================
+
+' Relations Core Business
+Utilisateur "1" *-- "0..1" NotificationSettings : possède >
+Utilisateur "0..1" -- "*" Utilisateur : supervise >
+
+Utilisateur "*" -- "*" Equipe : membre de >
+Utilisateur "1" -- "*" Equipe : < gère (chef)
+Utilisateur "1" -- "*" Equipe : < dirige (director)
+
+Equipe "1" *-- "*" Projet : contient >
+Equipe "1" -- "*" EquipeHistorique : historique >
+
+Projet "1" *-- "*" Tache : possède >
+Projet "1" -- "*" ProjetHistorique : historique >
+
+' Relations Task Management
+Tache "*" -- "*" Utilisateur : < assignée à (membres)
+Tache "*" -- "*" Utilisateur : < participants
+Tache "*" -- "1" Utilisateur : < créée par
+Tache "*" -- "1" Utilisateur : < supervisée par
+
+Tache "1" *-- "*" SousTache : décomposée en >
+Tache "1" *-- "*" Commentaire : comporte >
+Tache "1" -- "*" TacheHistory : tracée par >
+
+SousTache "*" -- "1" Utilisateur : < assignée à
+Commentaire "*" -- "1" Utilisateur : < écrit par
+
+' Relations HR & Performance
+Evaluation "*" -- "1" Utilisateur : < évaluateur
+Evaluation "*" -- "1" Utilisateur : < évalué
+Evaluation "*" -- "0..1" Equipe : contexte >
+
+Objectif "*" -- "1" Utilisateur : appartient à >
+Objectif "*" -- "0..1" Equipe : objectif équipe >
+
+Feedback360 "1" -- "1" Utilisateur : cible >
+Feedback360 "*" -- "1" Utilisateur : < créé par
+Feedback360 "1" *-- "*" FeedbackResponse : collecte >
+
+FeedbackResponse "*" -- "1" Utilisateur : < réponse de
+
+LeaveRequest "*" -- "1" Utilisateur : < demandeur
+LeaveRequest "*" -- "1" Utilisateur : < approbateur
+
+Presence "*" -- "1" Utilisateur : pour >
+
+' Relations Infrastructure
+Depense "*" -- "1" Utilisateur : soumise par >
+
+Message "*" -- "1" Utilisateur : < expéditeur
+Message "*" -- "1" Utilisateur : < destinataire
+
+Notification "*" -- "1" Utilisateur : pour >
+
+' Relations avec les Enums
+Utilisateur ..> TypeUser : type
+Tache ..> TacheStatus : statut
+Tache ..> PricingModel : modèle
+Tache ..> SupportRequestType : type support
+LeaveRequest ..> LeaveType : type
+LeaveRequest ..> LeaveRequestStatus : statut
+Objectif ..> ObjectifStatus : statut
+Objectif ..> ObjectifPriorite : priorité
+Evaluation ..> EvaluationStatus : statut
+Evaluation ..> EvaluationType : type
+Feedback360 ..> FeedbackStatus : statut
+FeedbackResponse ..> RespondentType : type répondant
+Depense ..> DepenseStatus : statut
+Equipe ..> Departement : département
+EquipeHistorique ..> TypeHistoriqueEquipe : type
+ProjetHistorique ..> TypeHistoriqueProjet : type
+
+@enduml

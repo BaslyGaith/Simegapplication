@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture SIMEG ERP - Rôles & Cas d'Utilisation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --bg: #0b0f1a;
+            --card-bg: #161b2a;
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --border: #2d3348;
+            --director: #f59e0b;
+            --rh: #ec4899;
+            --admin: #10b981;
+            --financier: #0ea5e9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            padding: 5rem 2rem;
+            text-align: center;
+            border-bottom: 5px solid var(--primary);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: -3rem auto 3rem;
+            padding: 0 2rem;
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 3rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .role-card {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 1px solid var(--border);
+            transition: transform 0.3s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .role-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .puml-section {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: #0f172a;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px dashed var(--border);
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>🎭 Acteurs & Responsabilités SIMEG ERP</h1>
+        <p style="color: var(--text-dim); font-size: 1.2rem;">Matrice fonctionnelle révisée pour le rapport final</p>
+    </div>
+
+    <div class="container">
+        <div class="section-card">
+
+            <div class="role-grid">
+                <!-- Employé -->
+                <div class="role-card">
+                    <div class="role-header">👨‍💻 Employé</div>
+                    <ul class="feature-list">
+                        <li>Gérer ses tâches et sous-tâches</li>
+                        <li>Soumettre des demandes de congés</li>
+                        <li>Ouvrir des tickets de support</li>
+                        <li>Participer aux Feedbacks 360°</li>
+                        <li>Utiliser le Chat interne</li>
+                    </ul>
+                </div>
+
+                <!-- Manager -->
+                <div class="role-card">
+                    <div class="role-header">💼 Manager</div>
+                    <ul class="feature-list">
+                        <li>Initialiser et gérer des projets</li>
+                        <li>Assigner des tâches aux membres</li>
+                        <li>Réaliser les évaluations annuelles</li>
+                        <li>Suivre l'avancement via le diagramme de Gantt</li>
+                    </ul>
+                </div>
+
+                <!-- RH (Seul) -->
+                <div class="role-card" style="border-top: 4px solid var(--rh);">
+                    <div class="role-header" style="color: var(--rh);">👩‍💼 RH</div>
+                    <ul class="feature-list">
+                        <li>Valider/Refuser les demandes de congés</li>
+                        <li>Finaliser les évaluations managers</li>
+                        <li>Consulter les statistiques RH (Absences/Congés)</li>
+                        <li>Superviser les portfolios employés</li>
+                    </ul>
+                </div>
+
+                <!-- Directeur (Seul) -->
+                <div class="role-card" style="border-top: 4px solid var(--director);">
+                    <div class="role-header" style="color: var(--director);">👑 Directeur</div>
+                    <ul class="feature-list">
+                        <li>Consulter Power BI (Tableau de bord stratégique)</li>
+                        <li>Analyser les statistiques de performance globale</li>
+                        <li>Supervision de haut niveau des projets</li>
+                    </ul>
+                </div>
+
+                <!-- Financier -->
+                <div class="role-card" style="border-top: 4px solid var(--financier);">
+                    <div class="role-header" style="color: var(--financier);">📊 Financier</div>
+                    <ul class="feature-list">
+                        <li>Gérer la facturation (Pricing/Billable)</li>
+                        <li>Suivre les dépenses des projets</li>
+                        <li>Consulter les rapports financiers Power BI</li>
+                    </ul>
+                </div>
+
+                <!-- Admin (Seul) -->
+                <div class="role-card" style="border-top: 4px solid var(--admin);">
+                    <div class="role-header" style="color: var(--admin);">⚙️ Administrateur</div>
+                    <ul class="feature-list">
+                        <li>Gérer les comptes utilisateurs (Admin central)</li>
+                        <li>Gérer les structures et membres d'équipes</li>
+                        <li>Configuration globale du système</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="puml-section">
+                <h3>📦 Livrable Technique</h3>
+                <p style="color: var(--text-dim); margin-top: 0.5rem;">Diagramme source PlantUML mis à jour avec tous
+                    les rôles séparés.</p>
+                <p><code>DIAGRAMME_CAS_UTILISATION_FINAL.puml</code></p>
+                <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn">Générer le Shéma UML</a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+
+</html>

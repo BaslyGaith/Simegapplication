@@ -24,38 +24,48 @@
 
     <!-- Tasks Grid -->
     <div class="tasks-grid" *ngIf="!isLoading && tasks.length > 0">
-        <div class="task-card" *ngFor="let task of tasks; let i = index" [style.animation-delay]="i * 0.05 + 's'"
+        <div class="task-card-modern" *ngFor="let task of tasks; let i = index" [style.animation-delay]="i * 0.05 + 's'"
             [routerLink]="['/Dashboard/Tasks', task.id]">
 
-            <div class="card-top">
-                <div class="task-icon-container">
-                    <mat-icon>assignment</mat-icon>
-                </div>
-                <div class="card-title-group">
-                    <h3>{{task.nom}}</h3>
-                    <p>{{task.projet?.projectName || 'General Task'}}</p>
-                </div>
+            <div class="task-card-header">
+                <h3 class="task-name">{{task.nom}}</h3>
+                <span class="priority-badge" *ngIf="task.priority"
+                    [ngClass]="'priority-' + task.priority.toLowerCase()">
+                    {{task.priority}}
+                </span>
             </div>
 
-            <div class="task-desc">
-                {{task.description || 'No description provided for this task.'}}
+            <div class="task-meta-item">
+                <mat-icon class="meta-icon">folder_open</mat-icon>
+                <span class="meta-label">Project:</span>
+                <span class="meta-value">{{task.projet?.projectName || 'General Task'}}</span>
+            </div>
+
+            <div class="task-meta-item" *ngIf="task.superviser || task.createdBy">
+                <mat-icon class="meta-icon">account_circle</mat-icon>
+                <span class="meta-label">Supervisor:</span>
+                <span class="meta-value">{{(task.superviser || task.createdBy).prenom}} {{(task.superviser ||
+                    task.createdBy).nom}}</span>
+            </div>
+
+            <div class="task-meta-item" *ngIf="task.dateFin">
+                <mat-icon class="meta-icon">calendar_today</mat-icon>
+                <span class="meta-label">Due Date:</span>
+                <span class="meta-value">{{task.dateFin | date:'MMM d, yyyy'}}</span>
             </div>
 
             <div class="card-footer">
                 <div class="badges">
-                    <span class="premium-badge" [ngClass]="'badge-priority-' + (task.priority?.toLowerCase() || 'low')">
-                        {{task.priority}}
-                    </span>
-                    <span class="premium-badge badge-status">
+                    <span class="status-badge">
                         {{task.status}}
                     </span>
                 </div>
 
-                <div class="requester-info" *ngIf="task.createdBy">
+                <div class="requester-info" *ngIf="task.createdBy || task.superviser">
                     <div class="requester-avatar">
-                        {{task.createdBy.prenom?.[0]}}{{task.createdBy.nom?.[0]}}
+                        {{(task.createdBy || task.superviser).prenom?.[0]}}{{(task.createdBy ||
+                        task.superviser).nom?.[0]}}
                     </div>
-                    <span class="requester-name">{{task.createdBy.prenom}}</span>
                 </div>
             </div>
         </div>

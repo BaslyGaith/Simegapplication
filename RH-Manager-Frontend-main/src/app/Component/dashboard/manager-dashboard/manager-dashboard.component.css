@@ -373,6 +373,17 @@
     background: #0ea5e9;
 }
 
+.bar:hover:after {
+    content: attr(data-count);
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e2937;
+}
+
 .bar span {
     position: absolute;
     bottom: -25px;

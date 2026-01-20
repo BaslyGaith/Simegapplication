@@ -9,6 +9,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { LeaveRequestService } from '../../../Services/leave-request.service';
 import { TokenStorageService } from '../../../Services/token.service';
+import { UserService } from '../../../Services/user.service';
 import { LeaveRequest, LeaveType, LeaveRequestStatus, LeaveTypeLabels } from '../../../Models/leave-request';
 
 interface CalendarDay {
@@ -53,6 +54,10 @@ export class LeaveComponent implements OnInit {
     pendingRequests: number = 0;
     pendingApprovalCount: number = 0;
 
+    // Balances
+    annualBalance: number = 0;
+    sickBalance: number = 0;
+
     // Calendar
     currentMonth: Date = new Date();
     calendarDays: CalendarDay[] = [];
@@ -71,15 +76,26 @@ export class LeaveComponent implements OnInit {
 
     constructor(
         private leaveService: LeaveRequestService,
+        private userService: UserService,
         private tokenStorage: TokenStorageService,
         private snackBar: MatSnackBar
     ) { }
 
     ngOnInit(): void {
-        this.currentUserId = this.tokenStorage.getId();
+        this.currentUserId = this.tokenStorage.getUser() as number;
         this.userRole = this.tokenStorage.getRole() || '';
+        this.loadUserBalance();
         this.loadData();
-        this.generateCalendar();
+    }
+
+    loadUserBalance(): void {
+        this.userService.get(this.currentUserId).subscribe({
+            next: (user: any) => {
+                this.annualBalance = user.annualLeaveBalance || 0;
+                this.sickBalance = user.sickLeaveBalance || 0;
+            },
+            error: () => console.error('Failed to load user balance')
+        });
     }
 
     loadData(): void {
@@ -89,7 +105,7 @@ export class LeaveComponent implements OnInit {
                 this.myRequests = requests;
                 this.calculateMyStats();
             },
-            error: () => this.showError('Failed to load requests')
+            error: () => this.showError('Failed to load your requests')
         });
 
         // Load pending approvals (if manager/director/admin)
@@ -103,18 +119,19 @@ export class LeaveComponent implements OnInit {
             });
         }
 
-        // Load all approved leaves for calendar  
-        if (this.isDirectorGeneral()) {
-            this.leaveService.getAllApprovedLeaves().subscribe({
-                next: (leaves) => this.allApprovedLeaves = leaves,
-                error: () => { }
-            });
-        } else {
-            this.leaveService.getUserCalendar(this.currentUserId).subscribe({
-                next: (leaves) => this.allApprovedLeaves = leaves,
-                error: () => { }
-            });
-        }
+        // Load approved leaves for calendar  
+        const calendarObs = this.isDirectorGeneral()
+            ? this.leaveService.getAllApprovedLeaves()
+            : this.leaveService.getUserCalendar(this.currentUserId);
+
+        calendarObs.subscribe({
+            next: (leaves) => {
+                console.log('DEBUG: Loaded calendar leaves:', leaves);
+                this.allApprovedLeaves = leaves.filter(l => l.status === 'APPROVED');
+                this.generateCalendar();
+            },
+            error: () => this.showError('Failed to load calendar data')
+        });
     }
 
     calculateMyStats(): void {
@@ -205,6 +222,7 @@ export class LeaveComponent implements OnInit {
                 this.showSuccess('Leave request submitted successfully');
                 this.closeRequestForm();
                 this.loadData();
+                this.loadUserBalance();
             },
             error: () => this.showError('Failed to submit request')
         });

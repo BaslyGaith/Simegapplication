@@ -1,0 +1,151 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.9cm]{geometry}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\pagestyle{empty}
+
+% Mise en page compacte
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1pt}
+\setlist[itemize]{leftmargin=*, itemsep=0.5pt, topsep=1pt, partopsep=0pt}
+\setlist[enumerate]{leftmargin=*, itemsep=0.5pt, topsep=1pt, partopsep=0pt}
+
+\titleformat{\section}{\normalsize\bfseries\color{blue!60!black}}{}{0em}{}
+\titlespacing*{\section}{0pt}{4pt}{2pt}
+
+\begin{document}
+
+% ================= EN-TÊTE AVEC IMAGE À GAUCHE =================
+
+\begin{minipage}[t]{0.18\textwidth}
+    % Logo/Image dans le coin supérieur gauche
+    \vspace{0pt}
+    \includegraphics[width=0.8\linewidth, height=4.5cm, keepaspectratio]{124.png}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.78\textwidth}
+    % Nom et titre tout en haut
+    \begin{center}
+        {\LARGE \textbf{Mohamed Gaith BASLY}} \\[2pt]
+        {\large \textbf{Élève-Ingénieur}}
+    \end{center}
+    
+    % Informations de contact avec icônes
+    \vspace{6pt}
+    \begin{center}
+        \begin{tabular}{@{}c@{}}
+            \faMapMarker\ Tunis, Tunisie \ | \
+            \faEnvelope\ \href{mailto:mohamedgaith.basly@esprit.tn}{mohamedgaith.basly@esprit.tn} \ | \
+            \faLinkedin\ \href{https://www.linkedin.com/in/mohamed-gaith-basly/}{Mohamed Gaith Basly} \ | \
+            \faPhone\ 56 060 033
+        \end{tabular}
+    \end{center}
+\end{minipage}
+
+
+% ================= PROFIL =================
+\section*{Profil}
+Élève-ingénieur en informatique (concordance EUR-ACE) doté d'une double compétence en Génie Logiciel et Data Science. Fort de plus de 3 ans d'expérience chez VERMEG, j'ai développé une solide expertise en architectures microservices et en Business Intelligence. Passionné par la sécurité des données et les systèmes intelligents, je souhaite intégrer un Master en France pour approfondir mes connaissances techniques et contribuer aux enjeux de la transformation numérique de demain.
+
+% ================= FORMATION =================
+\section*{Formation}
+
+\textbf{2022--2026} \\
+\textbf{École Supérieure Privée d'Ingénierie et de Technologies (ESPRIT)} --- Tunis, Tunisie \\
+Cycle Ingénieur en Informatique --- Génie Logiciel \\
+\textit{Diplôme prévu : 2026}
+
+\vspace{4pt}
+
+\textbf{2020--2022} \\
+\textbf{Institut Supérieur des Études Technologiques (ISET)} --- Nabeul, Tunisie \\
+Master Professionnel en Technologies de l'Informatique \\
+\textit{Spécialité : Digital Entrepreneurship in Data Science}
+
+\vspace{4pt}
+
+\textbf{2017--2020} \\
+\textbf{Institut Supérieur des Technologies de l'Information et de la Communication (ISTIC)} --- Borj Cedria, Tunisie \\
+Licence Professionnelle en Informatique Industrielle \\
+\textit{Spécialité : Systèmes Embarqués}
+
+\vspace{4pt}
+
+\textbf{2017} \\
+\textbf{Lycée Mohamed El Brahmi} --- Mourouj, Tunisie \\
+Baccalauréat Sciences Technologiques
+
+% ================= EXPÉRIENCE PROFESSIONNELLE =================
+\section*{Expérience Professionnelle}
+
+\textbf{Consultant en Informatique – { Projets R\&D }} \hfill \textit{Depuis oct. 2022} \\
+\textit{VERMEG — Solutions financières et digitales}
+\begin{itemize}
+    \item \textbf{Architecture micro‑services} : Concevoir une architecture ETL distribuée pour synchroniser les flux de données \\multi-sources.
+    \item \textbf{Interopérabilité (Bridge SI)} : Mettre en place un middleware temps réel pour assurer le transfert sécurisé des données entre les systèmes hétérogènes (Legacy, ERP, Cloud).
+
+    \item \textbf{IA Prédictive} : Développer un moteur de détection d’anomalies transactionnelles et l'intégrer au système d'alerting.
+    \item \textbf{DevOps \& Qualité} : Automatiser le déploiement (CI/CD) et garantir la sécurité applicative (OWASP).\\
+    \faTools \textit  { Environnement technique} : Java, Spring Boot, Kafka, Python, Power Bi, Scikit-learn, Docker, Jenkins, Jira, Git.
+\end{itemize}
+
+
+
+\textbf{Stage en analyse de données} \hfill \textit{Mai – Sept. 2022} \\
+\textit{Tunisie Télécom — Direction Centrale des Affaires Commerciales \& Marketing}
+\begin{itemize}
+\item Réalisation d'un dashboard Power BI pour l'analyse des KPI et du comportement client.
+\end{itemize}
+
+\textbf{Stage en développement IoT} \hfill \textit{Janv. – Juil. 2020} \\
+\textit{Tunisie Équipements \& Services}
+\begin{itemize}
+\item Conception d'un système IoT médical avec transmission temps réel des données.
+\end{itemize}
+
+\textbf{Stage industriel} \hfill \textit{Juil. 2019} \\
+\textit{DAV Tunisie (Groupe VALEO)}
+\begin{itemize}
+\item Création d'un site web d'analyse industrielle pour l'optimisation du parc machines.
+\end{itemize}
+
+% ================= PROJETS ACADÉMIQUES =================
+\section*{Projets Académiques}
+
+\begin{itemize}
+\item \textbf{E-commerce} : Créer une marketplace complète et sécurisée avec \textbf{Spring Boot}, \textbf{Angular} et MySQL.
+\item \textbf{Système de Vote} : Déployer une architecture micro-services résiliente sur \textbf{Kubernetes} et Docker.
+\item \textbf{Détection de Fraude} : Identifier les chèques falsifiés par traitement d'images et classification ML (\textbf{CRISP-DM}).
+\end{itemize}
+
+% ================= COMPÉTENCES TECHNIQUES =================
+\section*{Compétences Techniques}
+
+\textbf{Data Science \& IA} : Machine Learning (Scikit-learn) • Deep Learning • NLP • Big Data • Visualisation \\
+\textbf{Ingénierie Logicielle} : Java (Spring Boot/JEE) • Python • C++ • SQL • Microservices • REST API \\
+\textbf{Outils \& Méthodes} : Docker/Kubernetes • Kafka • Jenkins • Git • Power BI • Agile/Scrum • CRISP-DM
+
+% ================= LANGUES =================
+\section*{Langues}
+
+\begin{tabular}{@{}p{0.15\textwidth}p{0.8\textwidth}@{}}
+\textbf{Français :} & Niveau B2 (DELF) — Courant professionnel \\
+\textbf{Anglais :} & Niveau B2 — Technique et professionnel \\
+\textbf{Arabe :} & Langue maternelle \\
+\end{tabular}
+
+\vspace{40pt}
+\begin{center}
+\tiny \textit{Curriculum Vitæ — Mohamed Gaith BASLY — Dernière mise à jour : \today}
+\end{center}
+
+\end{document}

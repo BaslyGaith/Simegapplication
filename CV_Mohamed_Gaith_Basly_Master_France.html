@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Mohamed Gaith BASLY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            /* Bleu nuit sérieux */
+            --accent-color: #2980b9;
+            /* Bleu dynamique pour les liens/titres */
+            --text-color: #333;
+            --light-bg: #f4f6f9;
+            --border-color: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #fff;
+            max-width: 210mm;
+            /* A4 width */
+            margin: 0 auto;
+            padding: 40px;
+            font-size: 14px;
+            /* Optimal reading size */
+        }
+
+        /* En-tête */
+        header {
+            display: flex;
+            gap: 30px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .photo-container {
+            flex-shrink: 0;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--accent-color);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-content {
+            flex-grow: 1;
+        }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-size: 28px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Layout Grid */
+        .container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+        }
+
+        .main-column {
+            padding-right: 20px;
+        }
+
+        .sidebar {
+            border-left: 1px solid var(--border-color);
+            padding-left: 30px;
+        }
+
+        /* Sections */
+        section {
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 16px;
+            text-transform: uppercase;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Expériences & Formation */
+        .exp-item,
+        .edu-item {
+            margin-bottom: 20px;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 5px;
+        }
+
+        .item-title {
+            font-weight: 700;
+            font-size: 15px;
+            color: #222;
+        }
+
+        .item-company {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .item-date {
+            font-size: 12px;
+            color: #777;
+            font-style: italic;
+            white-space: nowrap;
+        }
+
+        .item-desc {
+            font-size: 13px;
+            color: #444;
+            text-align: justify;
+        }
+
+        .item-desc ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin-top: 5px;
+        }
+
+        .item-desc li {
+            position: relative;
+            padding-left: 15px;
+            margin-bottom: 3px;
+        }
+
+        .item-desc li::before {
+            content: "•";
+            color: var(--accent-color);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Profil Summary */
+        .summary {
+            font-family: 'Merriweather', serif;
+            font-size: 13px;
+            color: #444;
+            font-style: italic;
+            margin-bottom: 30px;
+            line-height: 1.7;
+            border-left: 3px solid var(--accent-color);
+            padding-left: 15px;
+        }
+
+        /* Compétences (Sidebar) */
+        .skill-category {
+            margin-bottom: 20px;
+        }
+
+        .skill-category h3 {
+            font-size: 14px;
+            color: #444;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background-color: var(--light-bg);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        /* Projets (Sidebar) */
+        .project-item {
+            margin-bottom: 15px;
+        }
+
+        .project-title {
+            font-weight: 700;
+            font-size: 13px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .project-tech {
+            font-size: 11px;
+            color: var(--accent-color);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        /* Langues */
+        .lang-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        /* Print adjustments */
+        @media print {
+            body {
+                padding: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            a {
+                text-decoration: none;
+                color: inherit;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="photo-container">
+            <!-- Image placeholder, will be filled automatically if needed, or user pastes it -->
+            <img src="C:/Users/mgbasly/.gemini/antigravity/brain/0a656932-620a-431e-a80a-7d4c947a1088/uploaded_image_1767736257644.png"
+                alt="Mohamed Gaith Basly">
+        </div>
+        <div class="header-content">
+            <h1>Mohamed Gaith BASLY</h1>
+            <div class="subtitle">Ingénieur Logiciel & Data (En formation)</div>
+            <div class="contact-info">
+                <div class="contact-item">📧 mohamedgaith.basly@esprit.tn</div>
+                <div class="contact-item">📱 +216 56 060 033</div>
+                <div class="contact-item">📍 Tunis, Tunisie</div>
+                <div class="contact-item">🔗 linkedin.com/in/mgbasly (A ajouter)</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="summary">
+        "Futur ingénieur doté d'une double compétence rare en <strong>Génie Logiciel</strong> et <strong>Data
+            Science</strong>. Fort de 2 ans d'expérience chez <strong>VERMEG</strong> (Fintech), j'ai développé une
+        expertise en architectures distribuées et en Business Intelligence. Passionné par l'alliance entre l'IoT, l'IA
+        et le développement robuste, je souhaite intégrer un Master d'excellence en France pour concrétiser mon projet :
+        concevoir les systèmes intelligents de l'industrie de demain."
+    </div>
+
+    <div class="container">
+        <!-- Main Column: Experience & Formation -->
+        <div class="main-column">
+
+            <section>
+                <h2>Expérience Professionnelle</h2>
+
+                <div class="exp-item">
+                    <div class="item-header">
+                        <div>
+                            <span class="item-title">Ingénieur d'Études (Alternance)</span>
+                            <br>
+                            <span class="item-company">VERMEG - Solutions Financières & Digitales</span>
+                        </div>
+                        <span class="item-date">Oct 2022 – Aujourd'hui</span>
+                    </div>
+                    <div class="item-desc">
+                        <ul>
+                            <li><strong>Développement Backend Avancé :</strong> Conception et maintenance de
+                                microservices critiques en <strong>Java/Spring Boot</strong> pour le traitement de flux
+                                financiers sécurisés.</li>
+                            <li><strong>Business Intelligence (BI) :</strong> Création de pipelines ETL et de tableaux
+                                de bord décisionnels interactifs sous <strong>Power BI</strong> pour le pilotage des
+                                KPIs clients.</li>
+                            <li><strong>Architecture Web :</strong> Développement d'API RESTful performantes et
+                                intégration avec des frontends modernes.</li>
+                            <li><strong>Qualité & DevOps :</strong> Automatisation des builds (Maven), gestion de
+                                version (Git) et respect des standards de code (SonarQube).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="item-header">
+                        <div>
+                            <span class="item-title">Data Analyst (Stage)</span>
+                            <br>
+                            <span class="item-company">Tunisie Télécom</span>
+                        </div>
+                        <span class="item-date">Mai 2022 – Sept 2022</span>
+                    </div>
+                    <div class="item-desc">
+                        <ul>
+                            <li>Analyse comportementale des données clients pour optimiser les offres marketing.</li>
+                            <li>Modélisation de données et reporting automatisé via Power BI.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="exp-item">
+                    <div class="item-header">
+                        <div>
+                            <span class="item-title">Développeur IoT & Systèmes Embarqués (Stage)</span>
+                            <br>
+                            <span class="item-company">Tunisie Équipements & Services</span>
+                        </div>
+                        <span class="item-date">Jan 2020 – Juil 2020</span>
+                    </div>
+                    <div class="item-desc">
+                        <ul>
+                            <li>Conception d'un dispositif médical connecté (IoT) : acquisition de signaux vitaux en
+                                temps réel.</li>
+                            <li>Transmission sécurisée des données vers une plateforme Cloud pour suivi patient.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Formation Académique</h2>
+
+                <div class="edu-item">
+                    <div class="item-header">
+                        <span class="item-title">Cycle Ingénieur en Informatique</span>
+                        <span class="item-date">2022 – 2026 (Prévu)</span>
+                    </div>
+                    <div><strong>ESPRIT, Tunis</strong> | Spécialité Génie Logiciel</div>
+                    <div class="item-desc" style="margin-top: 5px; font-size: 12px; color: #666;">
+                        Formation d'élite accréditée EUR-ACE. Focus : Architectures Logicielles, Cloud, Méthodologies
+                        Agiles.
+                    </div>
+                </div>
+
+                <div class="edu-item">
+                    <div class="item-header">
+                        <span class="item-title">Master Professionnel en Data Science</span>
+                        <span class="item-date">2020 – 2022</span>
+                    </div>
+                    <div><strong>ISET Nabeul, Tunisie</strong> | Mention Bien</div>
+                    <div class="item-desc" style="margin-top: 5px; font-size: 12px; color: #666;">
+                        Parcours : Digital Entrepreneurship & Data Science. Big Data, Machine Learning, Statistiques.
+                    </div>
+                </div>
+
+                <div class="edu-item">
+                    <div class="item-header">
+                        <span class="item-title">Licence Appliquée en Informatique Industrielle</span>
+                        <span class="item-date">2017 – 2020</span>
+                    </div>
+                    <div><strong>ISTIC Borj Cedria, Tunisie</strong> | Spécialité Systèmes Embarqués</div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Sidebar: Skills, Projects, Languages -->
+        <div class="sidebar">
+
+            <section>
+                <h2>Compétences Clés</h2>
+
+                <div class="skill-category">
+                    <h3>Technologies Web & App</h3>
+                    <div class="skill-tags">
+                        <span class="tag">Java JEE</span>
+                        <span class="tag">Spring Boot</span>
+                        <span class="tag">Angular</span>
+                        <span class="tag">REST API</span>
+                        <span class="tag">Microservices</span>
+                    </div>
+                </div>
+
+                <div class="skill-category">
+                    <h3>Data Science & BI</h3>
+                    <div class="skill-tags">
+                        <span class="tag">Power BI</span>
+                        <span class="tag">SQL Expert</span>
+                        <span class="tag">Hadoop</span>
+                        <span class="tag">Spark</span>
+                        <span class="tag">Python (Pandas)</span>
+                    </div>
+                </div>
+
+                <div class="skill-category">
+                    <h3>DevOps & Outils</h3>
+                    <div class="skill-tags">
+                        <span class="tag">Docker</span>
+                        <span class="tag">Git/GitHub</span>
+                        <span class="tag">Maven</span>
+                        <span class="tag">CI/CD (Jenkins)</span>
+                        <span class="tag">Agile/Scrum</span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Projets Académiques</h2>
+
+                <div class="project-item">
+                    <span class="project-title">Architecture Big Data Distribuée</span>
+                    <span class="project-tech">Hadoop, Spark, MapReduce</span>
+                    <div class="item-desc">Mise en place d'un cluster pour l'analyse prédictive de données massives.
+                    </div>
+                </div>
+
+                <div class="project-item">
+                    <span class="project-title">Plateforme RH Intelligente</span>
+                    <span class="project-tech">Spring Boot, Angular, MySQL</span>
+                    <div class="item-desc">Solution complète de gestion avec modules de performance et reporting
+                        intégré.</div>
+                </div>
+
+                <div class="project-item">
+                    <span class="project-title">Système de Surveillance IoT</span>
+                    <span class="project-tech">C++, Capteurs, Cloud</span>
+                    <div class="item-desc">Transmission et visualisation de données capteurs en temps réel.</div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Langues</h2>
+                <div class="lang-item">
+                    <span>Français</span>
+                    <strong>Courant (B2/C1)</strong>
+                </div>
+                <div class="lang-item">
+                    <span>Anglais</span>
+                    <strong>Professionnel (B2)</strong>
+                </div>
+                <div class="lang-item">
+                    <span>Arabe</span>
+                    <strong>Maternel</strong>
+                </div>
+            </section>
+
+            <section>
+                <h2>Centres d'intérêt</h2>
+                <div class="skill-tags">
+                    <span class="tag">Veille Tech (IA)</span>
+                    <span class="tag">Hackathons</span>
+                    <span class="tag">Football</span>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</body>
+
+</html>

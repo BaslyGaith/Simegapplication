@@ -1,111 +1,68 @@
-<div class="header-body" style="position: relative;">
-  <button class="refresh-btn" (click)="reloadData()" title="Refresh"
-    style="position: absolute; top: 0; right: 0; z-index: 10;">
-    <mat-icon>refresh</mat-icon>
-  </button>
-  <div class="row">
-    <div class="card card-stats mb-4 mb-xl-0">
-      <div class="card-body">
-        <div class="row">
-          <div class="col">
-            <h5 class="card-title text-uppercase text-muted mb-0">Présence</h5>
-            <span class="h2 font-weight-bold mb-0"></span>
-          </div>
-          <div class="col-auto">
-            <div class="icon icon-shape bg-success text-white rounded-circle shadow">
-              <i class="fas fa-user-check"></i>
-            </div>
-          </div>
-          <p class="mt-3 mb-0 text-muted text-sm">
-            <span class="text-success mr-2"><i class="fas fa-arrow-up"></i> {{listUsers[0].utilisateur.nom}}
-              présent(e)</span>
-          </p>
+<div class="head-title">
+  <div class="left">
+    <h1><mat-icon>analytics</mat-icon> Business Intelligence Dashboard</h1>
+    <ul class="breadcrumb">
+      <li><a routerLink="/Dashboard">Dashboard</a></li>
+      <li><i class='bx bx-chevron-right'></i></li>
+      <li><a class="active">Statistics</a></li>
+    </ul>
+  </div>
+  <div class="actions">
+    <button class="btn-refresh" (click)="reloadData()" title="Refresh Analytics">
+      <mat-icon>refresh</mat-icon>
+      <span>Refresh</span>
+    </button>
+  </div>
+</div>
+
+<div class="stats-container" *ngIf="canAccess">
+  <!-- Power BI Main Dashboard Container -->
+  <div class="powerbi-wrapper card shadow">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <span class="report-title">Live Enterprise Analytics</span>
+      <div class="report-badges">
+        <span class="badge badge-active">Live</span>
+        <span class="badge badge-secure">Secure Connection</span>
+      </div>
+    </div>
+    <div class="iframe-container">
+      <iframe *ngIf="powerBiUrl" [src]="powerBiUrl" frameborder="0" allowFullScreen="true"
+        title="SIMEG Power BI Report">
+      </iframe>
+
+      <!-- Loading State if URL is not yet ready -->
+      <div class="loading-overlay" *ngIf="!powerBiUrl">
+        <div class="spinner"></div>
+        <p>Initializing Power BI Engine...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional Insights Section (Optional - kept for context) -->
+  <div class="row mt-4">
+    <div class="col-md-6 mb-4">
+      <div class="card shadow insight-card">
+        <div class="card-body">
+          <h5 class="card-title">Recent Feedback Analysis</h5>
+          <div echarts [options]="optionzaineb" class="chart" style="height: 300px;"></div>
         </div>
       </div>
     </div>
-
-    <!--    </div>-->
-    <!--    <div class="col-xl-3 col-lg-6">-->
-    <!--      <div class="card card-stats mb-4 mb-xl-0">-->
-    <!--        <div class="card-body">-->
-    <!--          <div class="row">-->
-    <!--            <div class="col">-->
-    <!--              <h5 class="card-title text-uppercase text-muted mb-0">Sales</h5>-->
-    <!--              <span class="h2 font-weight-bold mb-0">924</span>-->
-    <!--            </div>-->
-    <!--            <div class="col-auto">-->
-    <!--              <div-->
-    <!--                class="icon icon-shape bg-yellow text-white rounded-circle shadow"-->
-    <!--              >-->
-    <!--                <i class="fas fa-users"></i>-->
-    <!--              </div>-->
-    <!--            </div>-->
-    <!--          </div>-->
-    <!--          <p class="mt-3 mb-0 text-muted text-sm">-->
-    <!--            <span class="text-warning mr-2"-->
-    <!--            ><i class="fas fa-arrow-down"></i> 1.10%</span-->
-    <!--            >-->
-    <!--            <span class="text-nowrap">Since yesterday</span>-->
-    <!--          </p>-->
-    <!--        </div>-->
-    <!--      </div>-->
-    <!--    </div>-->
-    <!--    <div class="col-xl-3 col-lg-6">-->
-    <!--      <div class="card card-stats mb-4 mb-xl-0">-->
-    <!--        <div class="card-body">-->
-    <!--          <div class="row">-->
-    <!--            <div class="col">-->
-    <!--              <h5 class="card-title text-uppercase text-muted mb-0">-->
-    <!--                Performance-->
-    <!--              </h5>-->
-    <!--              <span class="h2 font-weight-bold mb-0">49,65%</span>-->
-    <!--            </div>-->
-    <!--            <div class="col-auto">-->
-    <!--              <div-->
-    <!--                class="icon icon-shape bg-info text-white rounded-circle shadow"-->
-    <!--              >-->
-    <!--                <i class="fas fa-percent"></i>-->
-    <!--              </div>-->
-    <!--            </div>-->
-    <!--          </div>-->
-    <!--          <p class="mt-3 mb-0 text-muted text-sm">-->
-    <!--            <span class="text-success mr-2"-->
-    <!--            ><i class="fas fa-arrow-up"></i> 12%</span-->
-    <!--            >-->
-    <!--            <span class="text-nowrap">Since last month</span>-->
-    <!--          </p>-->
-    <!--        </div>-->
-    <!--      </div>-->
-    <!--    </div>-->
+    <div class="col-md-6 mb-4">
+      <div class="card shadow insight-card">
+        <div class="card-body">
+          <h5 class="card-title">Employee Engagement Overview</h5>
+          <div echarts [options]="option2" class="chart" style="height: 300px;"></div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
-<!--</div>-->
-<!--<hr>-->
-<!--<div class="container">-->
-<!--  <div class="row">-->
-<!--    <div class="col-sm">-->
-<!--      <div echarts [options]="option" class="demo-chart"></div>-->
-<!--    </div>-->
-<!--    <div class="col-sm">-->
-<!--      <div echarts [options]="option" class="demo-chart"></div>-->
-<!--    </div>-->
-<!--  </div>-->
-<!--</div>-->
-<!--<br />-->
-<!--<hr />-->
-<br />
 
-<div class="container">
-  <div class="row">
-
-    <div class="col-sm">
-      <h1>Statistiques Des Réclamations </h1>
-      <div echarts [options]="option2" class="demo-chart"></div>
-    </div>
-
-    <div class="col-sm">
-      <div echarts [options]="optionzaineb" class="chart" style="height: 400px;"></div>
-    </div>
-
-  </div>
+<!-- Access Denied State (usually handled by router, but as a safety) -->
+<div class="access-denied" *ngIf="!canAccess">
+  <mat-icon class="lock-icon">lock</mat-icon>
+  <h2>Access Unauthorized</h2>
+  <p>Only Administrators, Directors, and RH members can view advanced statistics.</p>
+  <button mat-raised-button color="primary" routerLink="/Dashboard/home">Return Home</button>
 </div>

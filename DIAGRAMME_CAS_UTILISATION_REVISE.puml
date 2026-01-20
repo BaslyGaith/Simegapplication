@@ -1,0 +1,117 @@
+@startuml
+title SIMEG ERP - Diagramme de Cas d'Utilisation (V2 - Rôles Complets)
+left to right direction
+skinparam packageStyle rectangle
+skinparam roundcorner 20
+skinparam shadowing true
+
+skinparam usecase {
+    BackgroundColor #f1f5f9
+    BorderColor #6366f1
+    FontColor #1e293b
+    FontSize 13
+}
+
+skinparam actor {
+    BorderColor #6366f1
+    BackgroundColor #6366f1
+    FontColor #334155
+}
+
+' Définition des Acteurs
+actor "Utilisateur" as User
+actor "Employé" as Employee
+actor "Manager" as Manager
+actor "RH (Ressources Humaines)" as RH
+actor "Directeur" as Director
+actor "Financier" as Financial
+actor "Administrateur" as Admin
+
+' Héritage des rôles
+Employee --|> User
+Manager --|> Employee
+Director --|> Manager
+RH --|> User
+Financial --|> User
+Admin --|> User
+
+rectangle "Système SIMEG ERP" {
+    
+    package "Core & Communication" {
+        usecase "S'authentifier" as UC1
+        usecase "Gérer son profil" as UC2
+        usecase "Chat interne & Messages" as UC3
+        usecase "Recevoir des notifications" as UC4
+    }
+
+    package "Gestion Opérationnelle (Projets/Tâches)" {
+        usecase "Piloter un projet (Dashboard)" as UC5
+        usecase "Assigner des tâches" as UC6
+        usecase "Suivre l'avancement (Gantt)" as UC7
+        usecase "Mettre à jour ses tâches" as UC8
+        usecase "Gérer l'historique des tâches" as UC9
+    }
+
+    package "Gestion des Talents (RH & Performance)" {
+        usecase "Demander un congé" as UC10
+        usecase "Valider les congés" as UC11
+        usecase "Réaliser une évaluation" as UC12
+        usecase "Valider/Finaliser les évaluations" as UC13
+        usecase "Consulter les portfolios employés" as UC14
+        usecase "Gérer le Feedback 360°" as UC15
+    }
+
+    package "Stratégie & BI (Directeur)" {
+        usecase "Dashboard Stratégique (Power BI)" as UC16
+        usecase "Analyser les performances globales" as UC17
+        usecase "Consulter les statistiques avancées" as UC18
+    }
+
+    package "Finances & Support" {
+        usecase "Gérer la facturation (Pricing)" as UC19
+        usecase "Soumettre une requête support" as UC20
+        usecase "Gérer les tickets support" as UC21
+        usecase "Suivre les dépenses" as UC22
+    }
+
+    package "Configuration (Admin)" {
+        usecase "Gérer les comptes utilisateurs" as UC23
+        usecase "Gérer les équipes" as UC24
+        usecase "Paramétrage global système" as UC25
+    }
+}
+
+' Mapping Acteurs -> Cas d'Utilisation
+User -- UC1
+User -- UC2
+User -- UC3
+User -- UC4
+
+Employee -- UC8
+Employee -- UC10
+Employee -- UC15
+Employee -- UC20
+
+Manager -- UC5
+Manager -- UC6
+Manager -- UC7
+Manager -- UC12
+
+Director -- UC16
+Director -- UC17
+Director -- UC18
+
+RH -- UC11
+RH -- UC13
+RH -- UC14
+RH -- UC21
+
+Financial -- UC19
+Financial -- UC22
+Financial -- UC16
+
+Admin -- UC23
+Admin -- UC24
+Admin -- UC25
+
+@enduml

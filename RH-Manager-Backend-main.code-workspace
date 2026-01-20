@@ -1,10 +1,10 @@
 {
 	"folders": [
 		{
-			"path": "RH-Manager-Backend-main"
+			"path": "simeg-backend"
 		},
 		{
-			"path": "RH-Manager-Frontend-main"
+			"path": "simeg-frontend"
 		}
 	],
 	"settings": {

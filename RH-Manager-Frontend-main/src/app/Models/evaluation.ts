@@ -7,7 +7,7 @@ export class Evaluation {
     commentaires!: string;
     objectifsAtteints!: string;
     pointsAmeliorer!: string;
-    status!: 'DRAFT' | 'PENDING' | 'COMPLETED';
+    status!: 'DRAFT' | 'PENDING' | 'COMPLETED' | 'VALIDATED_BY_HR' | 'REJECTED';
     evaluateur?: any;
     evalue?: any;
     equipe?: any;

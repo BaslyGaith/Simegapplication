@@ -1,0 +1,111 @@
+@startuml
+title SIMEG ERP - Architecture des Cas d'Utilisation (Vérifiée & Validée)
+left to right direction
+skinparam packageStyle rectangle
+skinparam roundcorner 10
+skinparam shadowing false
+
+skinparam actor {
+    BorderColor #6366f1
+    BackgroundColor #6366f1
+    FontColor #334155
+}
+
+skinparam usecase {
+    BackgroundColor #ffffff
+    BorderColor #6366f1
+}
+
+' Définition des Acteurs selon demande utilisateur
+actor "Employé" as Employee
+actor "Manager" as Manager
+actor "RH Admin" as RH
+actor "Financier" as Financier
+actor "Directeur" as Director
+actor "Administrateur" as Admin
+
+rectangle "Système SIMEG ERP" {
+    
+    package "Gestion Employé" {
+        usecase "Gérer ses tâches et sous-tâches" as UC1
+        usecase "Soumettre des demandes de congés" as UC2
+        usecase "Ouvrir des tickets de support" as UC3
+        usecase "Participer aux Feedbacks 360" as UC4
+    }
+
+    package "Gestion Manager" {
+        usecase "Initialiser et gérer des projets" as UC5
+        usecase "Assigner des tâches aux membres" as UC6
+        usecase "Réaliser les évaluations annuelles" as UC7
+        usecase "Suivre l'avancement via Gantt" as UC8
+    }
+
+    package "Gestion RH Admin" {
+        usecase "Valider/Refuser les congés" as UC9
+        usecase "Finaliser les évaluations managers" as UC10
+        usecase "Consulter les statistiques RH" as UC11
+        usecase "Gérer le support utilisateurs" as UC12
+        usecase "Consulter les portfolios employés" as UC24
+    }
+
+    package "Gestion Financière" {
+        usecase "Gérer la facturation des tâches" as UC13
+        usecase "Consulter les rapports Power BI" as UC14
+        usecase "Suivre les dépenses projets" as UC15
+    }
+
+    package "Gestion Stratégique (Directeur)" {
+        usecase "Consulter Power BI (Top Management)" as UC16
+        usecase "Statistiques de performance globale" as UC17
+        usecase "Supervision stratégique des projets" as UC18
+    }
+
+    package "Administration Système" {
+        usecase "Gérer les comptes utilisateurs" as UC19
+        usecase "Gérer les structures d'équipes" as UC20
+        usecase "Paramétrage global" as UC21
+    }
+
+    package "Services Communs" {
+        usecase "S'authentifier" as UC22
+        usecase "Gérer son profil" as UC23
+    }
+}
+
+' Mapping Employé
+Employee -- UC1
+Employee -- UC2
+Employee -- UC3
+Employee -- UC4
+Employee -- UC22
+Employee -- UC23
+
+' Mapping Manager
+Manager -- UC5
+Manager -- UC6
+Manager -- UC7
+Manager -- UC8
+
+' Mapping RH Admin
+RH -- UC9
+RH -- UC10
+RH -- UC11
+RH -- UC12
+RH -- UC24
+
+' Mapping Financier
+Financier -- UC13
+Financier -- UC14
+Financier -- UC15
+
+' Mapping Directeur
+Director -- UC16
+Director -- UC17
+Director -- UC18
+
+' Mapping Administrateur
+Admin -- UC19
+Admin -- UC20
+Admin -- UC21
+
+@enduml

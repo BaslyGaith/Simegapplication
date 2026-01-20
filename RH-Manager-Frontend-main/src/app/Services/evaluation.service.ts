@@ -65,4 +65,14 @@ export class EvaluationService {
     complete(id: number): Observable<Evaluation> {
         return this.http.patch<Evaluation>(`${this.apiUrl}/${id}/complete`, {});
     }
+
+    // HR Validate (change status to VALIDATED_BY_HR)
+    hrValidate(id: number): Observable<Evaluation> {
+        return this.http.patch<Evaluation>(`${this.apiUrl}/${id}/hr-validate`, {});
+    }
+
+    // HR Reject (change status to REJECTED)
+    hrReject(id: number, reason: string): Observable<Evaluation> {
+        return this.http.patch<Evaluation>(`${this.apiUrl}/${id}/hr-reject?reason=${reason}`, {});
+    }
 }

@@ -1,0 +1,263 @@
+@startuml SIMEG_ERP_Compact
+
+!theme vibrant
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing true
+
+title Architecture SIMEG ERP - Diagramme de Classes Complet
+
+' Core Business
+package "Core" <<Rectangle>> {
+    class Utilisateur {
+        - id: Long
+        - nom, prenom, email: String
+        - poste, departement: String
+        - salaire: Double
+        - type: TypeUser
+        - status: boolean
+        + login()
+        + updateProfile()
+    }
+
+    class Equipe {
+        - id: long
+        - nom: String
+        - domaine, status: String
+        - departement: Departement
+        + addMembre()
+        + addProject()
+    }
+
+    class Projet {
+        - id: long
+        - projectName: String
+        - status: String
+        - startDate, endDate: Date
+        + addTask()
+    }
+}
+
+' Task Management
+package "Tasks" <<Rectangle>> {
+    class Tache {
+        - id: long
+        - nom, description: String
+        - status: TacheStatus
+        - progress: int
+        - priority: String
+        - cost, dailyRate: Double
+        - billable: Boolean
+        - pricingModel: PricingModel
+        + updateProgress()
+        + calculateCost()
+    }
+
+    class SousTache {
+        - id: long
+        - text: String
+        - isChecked: boolean
+        + toggle()
+    }
+
+    class Commentaire {
+        - id: long
+        - text: String
+        - createdAt: DateTime
+    }
+
+    class TacheHistory {
+        - id: Long
+        - action: String
+        - timestamp: DateTime
+    }
+}
+
+' HR & Performance
+package "HR" <<Rectangle>> {
+    class Evaluation {
+        - id: Long
+        - titre: String
+        - type: EvaluationType
+        - scoreGlobal: Integer
+        - status: EvaluationStatus
+        - dateEvaluation: Date
+    }
+
+    class Objectif {
+        - id: Long
+        - titre: String
+        - progressPercentage: Integer
+        - status: ObjectifStatus
+        - priorite: ObjectifPriorite
+    }
+
+    class Feedback360 {
+        - id: Long
+        - reviewCycle: String
+        - status: FeedbackStatus
+        - dueDate: Date
+    }
+
+    class FeedbackResponse {
+        - id: Long
+        - respondentType: RespondentType
+        - strengths: String
+        - isAnonymous: Boolean
+    }
+
+    class LeaveRequest {
+        - id: Long
+        - leaveType: LeaveType
+        - startDate, endDate: Date
+        - status: LeaveRequestStatus
+        + approve()
+        + reject()
+    }
+
+    class Presence {
+        - id: long
+        - date: Date
+        - presence: boolean
+    }
+}
+
+' Infrastructure
+package "Infra" <<Rectangle>> {
+    class Depense {
+        - id: long
+        - amount: double
+        - status: DepenseStatus
+    }
+
+    class Message {
+        - id: Long
+        - content: String
+        - timestamp: Long
+    }
+
+    class Notification {
+        - id: Long
+        - message: String
+        - read: boolean
+    }
+
+    class NotificationSettings {
+        - id: Long
+        - emailEnabled: boolean
+        - pushEnabled: boolean
+    }
+}
+
+' Enums
+enum TypeUser {
+    ADMINISTRATEUR
+    DIRECTOR
+    MANAGER
+    RH
+    EMPLOYEE
+}
+
+enum TacheStatus {
+    A_FAIRE
+    EN_COURS
+    TERMINE
+    ANNULE
+}
+
+enum LeaveType {
+    SICK_LEAVE
+    ANNUAL_LEAVE
+}
+
+enum LeaveRequestStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+enum ObjectifStatus {
+    NOT_STARTED
+    IN_PROGRESS
+    COMPLETED
+}
+
+enum EvaluationStatus {
+    DRAFT
+    COMPLETED
+}
+
+enum FeedbackStatus {
+    OPEN
+    CLOSED
+}
+
+enum RespondentType {
+    SELF
+    PEER
+    MANAGER
+}
+
+enum DepenseStatus {
+    PENDING
+    APPROVED
+}
+
+enum PricingModel {
+    FIXED_PRICE
+    TIME_AND_MATERIALS
+}
+
+enum Departement {
+    IT
+    HR
+    FINANCE
+}
+
+' Relations principales
+Utilisateur "1" *-- "1" NotificationSettings
+Utilisateur "0..1" -- "*" Utilisateur : supervise
+
+Utilisateur "*" -- "*" Equipe : membre
+Utilisateur "1" -- "*" Equipe : chef
+
+Equipe "1" *-- "*" Projet
+Projet "1" *-- "*" Tache
+
+Tache "*" -- "*" Utilisateur : membres
+Tache "1" -- "1" Utilisateur : creator
+Tache "1" *-- "*" SousTache
+Tache "1" *-- "*" Commentaire
+Tache "1" -- "*" TacheHistory
+
+Evaluation "*" -- "1" Utilisateur : evaluateur
+Evaluation "*" -- "1" Utilisateur : evalue
+
+Objectif "*" -- "1" Utilisateur
+Feedback360 "1" -- "1" Utilisateur : target
+Feedback360 "1" *-- "*" FeedbackResponse
+FeedbackResponse "*" -- "1" Utilisateur
+
+LeaveRequest "*" -- "1" Utilisateur : requester
+LeaveRequest "*" -- "1" Utilisateur : approver
+Presence "*" -- "1" Utilisateur
+
+Depense "*" -- "1" Utilisateur
+Message "*" -- "1" Utilisateur : sender
+Message "*" -- "1" Utilisateur : receiver
+Notification "*" -- "1" Utilisateur
+
+' Associations aux enums
+Utilisateur ..> TypeUser
+Tache ..> TacheStatus
+Tache ..> PricingModel
+LeaveRequest ..> LeaveType
+LeaveRequest ..> LeaveRequestStatus
+Objectif ..> ObjectifStatus
+Evaluation ..> EvaluationStatus
+Feedback360 ..> FeedbackStatus
+FeedbackResponse ..> RespondentType
+Depense ..> DepenseStatus
+Equipe ..> Departement
+
+@enduml

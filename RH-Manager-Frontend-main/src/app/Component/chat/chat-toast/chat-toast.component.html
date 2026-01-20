@@ -1,0 +1,20 @@
+<div class="teams-toast-container" *ngIf="data" [class.visible]="isVisible" [class.hiding]="isHiding">
+    <div class="toast-header">
+        <div class="sender-info">
+            <div class="avatar-wrapper">
+                <img *ngIf="avatarUrl" [src]="avatarUrl" (error)="avatarUrl = null" class="avatar">
+                <div *ngIf="!avatarUrl" class="avatar-placeholder">
+                    {{ data.senderName.charAt(0).toUpperCase() }}
+                </div>
+                <div class="status-dot"></div>
+            </div>
+            <div class="text-info">
+                <div class="sender-name">{{ data.senderName }}</div>
+                <div class="message-preview">{{ data.message }}</div>
+            </div>
+        </div>
+        <button class="close-btn" (click)="close()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+</div>

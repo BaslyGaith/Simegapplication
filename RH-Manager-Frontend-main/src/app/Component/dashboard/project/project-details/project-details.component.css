@@ -147,6 +147,83 @@
     font-weight: 600;
 }
 
+/* Common Header & Actions */
+.head-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    grid-gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.head-title .left h1 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-main, #342E37);
+}
+
+.head-title .left h1 mat-icon {
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+    color: var(--primary-color, #3C91E6);
+}
+
+.head-title .left .breadcrumb {
+    display: flex;
+    align-items: center;
+    grid-gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.head-title .left .breadcrumb li {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.head-title .left .breadcrumb li a {
+    color: #64748b;
+    text-decoration: none;
+}
+
+.head-title .left .breadcrumb li a.active {
+    color: #3C91E6;
+}
+
+.head-title .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-refresh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #1a1f36;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.btn-refresh:hover {
+    background: #f8fafc;
+    transform: translateY(-2px);
+}
+
 /* Tasks Container */
 .tasks-container {
     background: white;
@@ -471,6 +548,7 @@
     border-color: #667eea;
     box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
+
 /* Modal Footer */
 .modal-footer {
     display: flex;
@@ -561,4 +639,312 @@
 .meta-value {
     color: #172B4D;
     font-weight: 500;
+}
+
+/* Custom Gantt Styles */
+.custom-gantt-root {
+    display: flex;
+    height: 500px;
+    background: #fdfdfd;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.gantt-sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    z-index: 10;
+}
+
+.gantt-sidebar-header {
+    height: 60px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    color: #172B4D;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e0e0e0;
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.gantt-sidebar-content {
+    flex: 1;
+    overflow-y: hidden;
+    /* Synced with main scroll later if needed, but for now simple */
+}
+
+.gantt-task-row-label {
+    height: 40px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+    color: #42526E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.gantt-task-row-label:hover {
+    background: #f0f7ff;
+    color: #0052CC;
+}
+
+.add-task-btn {
+    color: #0052CC;
+    font-weight: 600;
+    gap: 8px;
+}
+
+.gantt-timeline-container {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    background: #fafbfc;
+}
+
+.gantt-timeline-header {
+    height: 60px;
+    display: flex;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e0e0e0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.day-column-header {
+    width: 40px;
+    /* matched with dayWidth in TS */
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #f0f0f0;
+    transition: background 0.2s;
+}
+
+.day-num {
+    font-size: 14px;
+    font-weight: 700;
+    color: #172B4D;
+}
+
+.day-name {
+    font-size: 10px;
+    color: #6B778C;
+    text-transform: uppercase;
+}
+
+.day-column-header.weekend {
+    background: #f4f5f7;
+}
+
+.day-column-header.today {
+    background: #e6effc;
+    border-bottom: 2px solid #0052CC;
+}
+
+.gantt-timeline-grid {
+    position: relative;
+    min-height: 100%;
+}
+
+.grid-day-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 40px;
+    border-right: 1px solid #f0f0f0;
+    pointer-events: none;
+}
+
+.grid-day-line.weekend {
+    background: rgba(244, 245, 247, 0.4);
+}
+
+.grid-day-line.today {
+    background: rgba(0, 82, 204, 0.03);
+    border-right: 1px dashed #0052CC;
+}
+
+.gantt-task-row {
+    height: 40px;
+    position: relative;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.gantt-task-row.empty-row {
+    cursor: cell;
+}
+
+.gantt-task-row:hover {
+    background: rgba(0, 82, 204, 0.02);
+}
+
+.task-bar-wrapper {
+    position: absolute;
+    top: 8px;
+    height: 24px;
+    background: #ebecf0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.task-bar-wrapper:hover {
+    transform: scaleY(1.1);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+}
+
+.task-bar {
+    height: 100%;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.5s ease-out;
+}
+
+.task-bar-assignee {
+    font-size: 11px;
+    font-weight: 700;
+    color: #000;
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.8);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.task-bar.status-open,
+.task-bar.status-to-do {
+    background: linear-gradient(90deg, #0052cc, #2684ff);
+}
+
+.task-bar.status-in-progress {
+    background: linear-gradient(90deg, #ff8b00, #ffab00);
+}
+
+.task-bar.status-resolved,
+.task-bar.status-done,
+.task-bar.status-completed {
+    background: linear-gradient(90deg, #36b37e, #43d69a);
+}
+
+.task-bar.status-rejected {
+    background: linear-gradient(90deg, #ff5630, #ff7452);
+}
+
+/* Gantt Month Header */
+.gantt-month-header {
+    height: 30px;
+    display: flex;
+    background: #f1f3f5;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.month-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #495057;
+    text-transform: uppercase;
+    border-right: 2px solid #dee2e6;
+    white-space: nowrap;
+}
+
+.gantt-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-select {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid #ced4da;
+    font-size: 13px;
+    background: white;
+}
+
+.btn-export {
+    background: #217346;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-export:hover {
+    background: #1a5c38;
+}
+
+.task-bar-assignee {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    margin-left: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80px;
+}
+
+.bar-progress {
+    font-size: 9px;
+    color: white;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.task-bar-label {
+    position: absolute;
+    left: calc(100% + 10px);
+    white-space: nowrap;
+    font-size: 11px;
+    color: #42526E;
+    font-weight: 500;
+    pointer-events: none;
+}
+
+/* Premium Shadows and Accents */
+.shadow-premium {
+    box-shadow: inset 2px 0 8px rgba(0, 0, 0, 0.02);
 }

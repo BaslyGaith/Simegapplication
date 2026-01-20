@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMEG ERP - Diagramme de Cas d'Utilisation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #818cf8;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-dim: #94a3b8;
+            --border: #334155;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #312e81 0%, #1e1b4b 100%);
+            padding: 4rem 2rem;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2.5rem;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #ffffff;
+        }
+
+        .actor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .actor-card {
+            background: rgba(129, 140, 248, 0.05);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .actor-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            background: rgba(129, 140, 248, 0.1);
+        }
+
+        .actor-card h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actor-card ul {
+            list-style: none;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .actor-card li {
+            margin-bottom: 8px;
+            padding-left: 14px;
+            position: relative;
+        }
+
+        .actor-card li::before {
+            content: "•";
+            color: var(--primary);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: all 0.3s;
+            margin-top: 2rem;
+        }
+
+        .btn-action:hover {
+            filter: brightness(1.1);
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(129, 140, 248, 0.3);
+        }
+
+        .guide-box {
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px dashed var(--border);
+        }
+
+        code {
+            color: #fca5a5;
+            background: rgba(252, 165, 165, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .badge {
+            background: #4ade80;
+            color: #064e3b;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero">
+        <h1>🔍 Cas d'Utilisation SIMEG ERP</h1>
+        <p style="color: var(--text-dim);">Analyse fonctionnelle et interactions acteurs</p>
+    </div>
+
+    <div class="container">
+
+        <div class="card">
+            <div class="section-title">🎭 Acteurs & Responsabilités</div>
+            <div class="actor-grid">
+                <div class="actor-card">
+                    <h3>👨‍💻 Employé</h3>
+                    <ul>
+                        <li>Gérer ses tâches et sous-tâches</li>
+                        <li>Soumettre des demandes de congés</li>
+                        <li>Ouvrir des tickets de support</li>
+                        <li>Participer aux Feedbacks 360</li>
+                    </ul>
+                </div>
+                <div class="actor-card">
+                    <h3>💼 Manager</h3>
+                    <ul>
+                        <li>Initialiser et gérer des projets</li>
+                        <li>Assigner des tâches aux membres</li>
+                        <li>Réaliser les évaluations annuelles</li>
+                        <li>Suivre l'avancement via Gantt</li>
+                    </ul>
+                </div>
+                <div class="actor-card">
+                    <h3>🏦 RH Admin</h3>
+                    <ul>
+                        <li>Valider/Refuser les congés</li>
+                        <li>Finaliser les évaluations managers</li>
+                        <li>Consulter les statistiques RH</li>
+                        <li>Gérer le support utilisateurs</li>
+                    </ul>
+                </div>
+                <div class="actor-card">
+                    <h3>📊 Financier</h3>
+                    <ul>
+                        <li>Gérer la facturation des tâches</li>
+                        <li>Consulter les rapports Power BI</li>
+                        <li>Suivre les dépenses projets</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">🛠️ Comment visualiser le diagramme ?</div>
+            <div class="guide-box">
+                <p style="margin-bottom: 1.5rem;">Le diagramme a été généré au format <strong>PlantUML</strong> haute
+                    fidélité pour une intégration parfaite dans votre rapport de PFE.</p>
+                <ol style="margin-left: 1.5rem; color: var(--text-dim);">
+                    <li style="margin-bottom: 1rem;">Ouvrez le fichier <code>DIAGRAMME_CAS_UTILISATION.puml</code> dans
+                        VS Code.</li>
+                    <li style="margin-bottom: 1rem;">Utilisez le raccourci <code>Alt + D</code> (si l'extension PlantUML
+                        est installée) pour une prévisualisation instantanée.</li>
+                    <li>Sinon, copiez le contenu du fichier .puml sur <a href="http://www.plantuml.com/plantuml/uml/"
+                            target="_blank" style="color: var(--primary);">PlantUML Online</a>.</li>
+                </ol>
+
+                <div style="text-align: center;">
+                    <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn-action">
+                        🌐 Visualiser en ligne maintenant
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <div class="section-title" style="justify-content: center;">📦 Fichiers générés</div>
+            <p style="color: var(--text-dim); margin-bottom: 1rem;">Retrouvez ces fichiers à la racine de votre projet :
+            </p>
+            <div style="display: flex; justify-content: center; gap: 20px;">
+                <div>
+                    <span class="badge">PUML Source</span>
+                    <p style="font-size: 0.9rem; margin-top: 5px;">DIAGRAMME_CAS_UTILISATION.puml</p>
+                </div>
+                <div>
+                    <span class="badge" style="background: #60a5fa; color: #1e3a8a;">Documentation</span>
+                    <p style="font-size: 0.9rem; margin-top: 5px;">DIAGRAMME_CAS_UTILISATION.html</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

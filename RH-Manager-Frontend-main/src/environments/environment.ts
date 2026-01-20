@@ -1,5 +1,7 @@
 export const environment = {
   production: false,
+  apiUrl: 'http://localhost:8082/api',
+  geminiApiKey: 'AIzaSyCfwGCqQySxybNPADDeSyP-MWD-R7BIQvE',
   firebaseConfig: {
     apiKey: "AIzaSyA3wZ0DgkJgdGmt0WyvBJenmWw3Oy0xzUY",
     authDomain: "caht-c571c.firebaseapp.com",

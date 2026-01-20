@@ -46,7 +46,6 @@ export class ProjectComponent implements OnInit {
   };
   type: any;
   teams: any[] = [];
-  groups: any[] = [];
 
   searchName: string = '';
   searchStatus: string = '';
@@ -198,9 +197,6 @@ export class ProjectComponent implements OnInit {
     );
   }
 
-  onTeamChange() {
-    // Logic for groups removed
-  }
   // Function to create a new Project
   onSubmit() {
     if (this.newProject.projectName != "" && this.newProject.projectDesc != "") {

@@ -5,13 +5,16 @@ import { PresenceService } from "../../../Services/presence.service";
 import { Utilisateur } from "../../../Models/utilisateur";
 import { JsonPipe } from "@angular/common";
 import { StaticsService } from "../../../Services/statics.service";
-import { data } from "jquery";
 import { MatIconModule } from '@angular/material/icon';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { TokenStorageService } from '../../../Services/token.service';
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-statistics',
   standalone: true,
-  imports: [NgxEchartsDirective, JsonPipe, MatIconModule],
+  imports: [NgxEchartsDirective, MatIconModule, CommonModule],
   providers: [provideEcharts()],
   templateUrl: './statistics.component.html',
   styleUrl: './statistics.component.css',
@@ -19,10 +22,31 @@ import { MatIconModule } from '@angular/material/icon';
 export class StatisticsComponent implements OnInit {
   listUsers: any[] = [];
   optionzaineb: EChartsOption = {};
+  powerBiUrl: SafeResourceUrl | null = null;
+  canAccess: boolean = false;
 
-  constructor(private presenceService: PresenceService, private staticsService: StaticsService) { }
+  constructor(
+    private presenceService: PresenceService,
+    private staticsService: StaticsService,
+    private sanitizer: DomSanitizer,
+    private tokenService: TokenStorageService,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
+    const role = this.tokenService.getRole();
+    this.canAccess = role === 'ADMINISTRATEUR' || role === 'DIRECTOR' || role === 'RH';
+
+    if (!this.canAccess) {
+      this.router.navigate(['/Dashboard/home']);
+      return;
+    }
+
+    // Initialize Power BI URL (Replace with your actual Power BI embed link)
+    // Example: https://app.powerbi.com/view?r=YOUR_REPORT_ID
+    const rawUrl = 'https://app.powerbi.com/groups/me/reports/c7deac69-20b9-4667-a596-1e2234cd7e47/4c9b42157e64bdbfd0c9?experience=power-bi'; // Updated URL
+    this.powerBiUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
+
     this.reloadData();
     this.staticsService.statistics$.subscribe(data => {
       this.updateChart(data);
@@ -122,10 +146,6 @@ export class StatisticsComponent implements OnInit {
 
   updateChart(data: { pleasedCount: number; unpleasedCount: number }) {
     this.optionzaineb = {
-      title: {
-        text: 'Statistiques des Feedbacks',
-        left: 'center',
-      },
       xAxis: {
         type: 'category',
         data: ['Pleased', 'Unpleased']

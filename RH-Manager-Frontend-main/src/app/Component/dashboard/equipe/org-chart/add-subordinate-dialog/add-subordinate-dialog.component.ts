@@ -11,19 +11,19 @@ import { OrgChartService } from '../../../../../Services/orgchart.service';
 import { OrgChartNode } from '../../../../../Models/utilisateur';
 
 @Component({
-    selector: 'app-add-subordinate-dialog',
-    standalone: true,
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatDialogModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatButtonModule,
-        MatIconModule,
-        MatSnackBarModule
-    ],
-    template: `
+  selector: 'app-add-subordinate-dialog',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatIconModule,
+    MatSnackBarModule
+  ],
+  template: `
     <div class="dialog-container">
       <h2 mat-dialog-title>Add Subordinate</h2>
       <p class="subtitle">Add person under {{ data.supervisorName }}</p>
@@ -55,7 +55,7 @@ import { OrgChartNode } from '../../../../../Models/utilisateur';
       </mat-dialog-actions>
     </div>
   `,
-    styles: [`
+  styles: [`
     .dialog-container {
       padding: 8px;
     }
@@ -84,55 +84,69 @@ import { OrgChartNode } from '../../../../../Models/utilisateur';
     mat-dialog-actions {
       padding-top: 16px;
     }
+
+    /* Dark Mode Support */
+    :host-context(body.dark) .subtitle {
+      color: #94a3b8;
+    }
+    
+    :host-context(body.dark) .empty-message, 
+    :host-context(body.dark) .loading-message {
+      color: #94a3b8;
+    }
+
+    :host-context(body.dark) h2 {
+        color: #f1f5f9;
+    }
   `]
 })
 export class AddSubordinateDialogComponent implements OnInit {
-    unassignedUsers: OrgChartNode[] = [];
-    selectedUserId: number | null = null;
-    loading = true;
-    saving = false;
+  unassignedUsers: OrgChartNode[] = [];
+  selectedUserId: number | null = null;
+  loading = true;
+  saving = false;
 
-    constructor(
-        public dialogRef: MatDialogRef<AddSubordinateDialogComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: { supervisorId: number; supervisorName: string },
-        private orgChartService: OrgChartService,
-        private snackBar: MatSnackBar
-    ) { }
+  constructor(
+    public dialogRef: MatDialogRef<AddSubordinateDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: { supervisorId: number; supervisorName: string },
+    private orgChartService: OrgChartService,
+    private snackBar: MatSnackBar
+  ) { }
 
-    ngOnInit(): void {
-        this.loadUnassignedUsers();
-    }
+  ngOnInit(): void {
+    this.loadUnassignedUsers();
+  }
 
-    loadUnassignedUsers(): void {
-        this.loading = true;
-        this.orgChartService.getUnassignedUsers().subscribe({
-            next: (users) => {
-                this.unassignedUsers = users;
-                this.loading = false;
-            },
-            error: () => {
-                this.snackBar.open('Failed to load users', '❌', { duration: 3000 });
-                this.loading = false;
-            }
-        });
-    }
+  loadUnassignedUsers(): void {
+    this.loading = true;
+    this.orgChartService.getUnassignedUsers().subscribe({
+      next: (users) => {
+        this.unassignedUsers = users;
+        this.loading = false;
+      },
+      error: () => {
+        this.snackBar.open('Failed to load users', '❌', { duration: 3000 });
+        this.loading = false;
+      }
+    });
+  }
 
-    onCancel(): void {
-        this.dialogRef.close();
-    }
+  onCancel(): void {
+    this.dialogRef.close();
+  }
 
-    onSave(): void {
-        if (!this.selectedUserId) return;
+  onSave(): void {
+    if (!this.selectedUserId) return;
 
-        this.saving = true;
-        this.orgChartService.assignToSupervisor(this.selectedUserId, this.data.supervisorId).subscribe({
-            next: () => {
-                this.dialogRef.close('success');
-            },
-            error: () => {
-                this.snackBar.open('Failed to add subordinate', '❌', { duration: 3000 });
-                this.saving = false;
-            }
-        });
-    }
+    this.saving = true;
+    this.orgChartService.assignToSupervisor(this.selectedUserId, this.data.supervisorId).subscribe({
+      next: () => {
+        this.dialogRef.close('success');
+      },
+      error: () => {
+        this.snackBar.open('Failed to add subordinate', '❌', { duration: 3000 });
+        this.saving = false;
+      }
+    });
+  }
 }

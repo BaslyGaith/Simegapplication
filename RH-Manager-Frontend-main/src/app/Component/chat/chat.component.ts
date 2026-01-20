@@ -129,7 +129,7 @@ export class ChatComponent implements OnInit, AfterViewChecked {
 
             // Handle SnackBar Action (Clicking "Open")
             snackBarRef.onAction().subscribe(() => {
-              this.visiblity(); // Open the window
+              this.openChatWindow(); // Open the window
               this.selectedContact = senderId;
               this.getMessagesBetweenUsers(senderId); // Switch to thread
             });
@@ -143,7 +143,7 @@ export class ChatComponent implements OnInit, AfterViewChecked {
 
     // Subscribe to external chat triggers (e.g., from Profile Dialog)
     this.chatService.openChat$.subscribe(userId => {
-      this.visiblity();
+      this.openChatWindow();
       this.selectedContact = userId;
       // Also set reciverIde because getMessagesBetweenUsers uses it or similar logic
       this.getMessagesBetweenUsers(userId);
@@ -252,44 +252,39 @@ export class ChatComponent implements OnInit, AfterViewChecked {
   }
 
 
-  visiblity() {
+  openChatWindow() {
     // Check unreaders before resetting states
     if (!this.isVisible) {
-      // We are opening the chat. Check if we have exactly ONE sender with unread messages.
+      // Smart Open Logic
       let unreadSenders = Array.from(this.unreadMap.keys()).filter(key => (this.unreadMap.get(key) || 0) > 0);
-
       if (unreadSenders.length === 1) {
         const senderId = unreadSenders[0];
         console.log("Smart Open: Switching to sender", senderId);
         this.selectedContact = senderId;
         this.getMessagesBetweenUsers(senderId);
       }
-      // If > 1, stay on general list so user can choose.
     }
 
     this.isVisible = true;
     this.hasUnread = false;
     this.unreadCount = 0;
-
   }
+
   private loadContacts(): void {
     this.chatService.getMessages().subscribe(messages => {
       // Extract unique user IDs from the messages
       const userIds = Array.from(new Set(
         messages.flatMap(message => [Number(message.from), Number(message.to)])
       )).filter(id => id !== this.user?.id);
-      console.log(userIds)
-      // Fetch user details for these IDs
+
       this.userService.getAll().subscribe(allUsers => {
         this.contacts = allUsers.filter((user: any) => userIds.includes(user.id));
         if (userIds.length > 0 && !this.selectedContact) {
           this.selectedContact = userIds[0];
         }
-        console.log(this.selectedContact)
       });
     });
   }
-
 
   private scrollToBottom(): void {
     try {
@@ -300,8 +295,13 @@ export class ChatComponent implements OnInit, AfterViewChecked {
   closeChat(): void {
     this.isVisible = false;
   }
+
   toggleChat(): void {
     this.isVisible = !this.isVisible;
+    if (this.isVisible) {
+      // Run open logic if we just opened it
+      this.openChatWindow();
+    }
   }
   reciverIde: any
   getMessagesBetweenUsers(recieverId: any) {

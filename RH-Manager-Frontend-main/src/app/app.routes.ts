@@ -1,12 +1,10 @@
 import { Routes } from '@angular/router';
-import { ProjetComponent } from "./Component/Projet/projet/projet.component";
 import { LoginComponent } from "./Component/login/login.component";
 import { DashboardComponent } from "./Component/dashboard/dashboard.component";
 import { AuthGuard } from "./Guards/auth.guard";
 import { SecureInnerPagesGuard } from "./Guards/secure-inner-pages.guard";
 import { ProjectComponent } from "./Component/dashboard/project/project.component";
 import { ReclamationComponent } from "./Component/dashboard/reclamation/reclamation.component";
-import { CongeComponent } from './Component/Projet/conge/conge.component';
 import { TasksComponent } from "./Component/dashboard/project/tasks/tasks.component";
 import { DetailTaskComponent } from "./Component/dashboard/project/tasks/detail-task/detail-task.component";
 import { ProjectDetailsComponent } from "./Component/dashboard/project/project-details/project-details.component";
@@ -14,11 +12,9 @@ import { EquipeComponent } from './Component/dashboard/equipe/equipe.component';
 import { OrgChartComponent } from './Component/dashboard/equipe/org-chart/org-chart.component';
 import { TeamDetailsComponent } from "./Component/dashboard/equipe/team-details/team-details.component";
 import { ProfileComponent } from "./Component/dashboard/profile/profile.component";
-import { FeedbackComponent } from "./Component/dashboard/feedback/feedback.component";
 import { StatisticsComponent } from "./Component/dashboard/statistics/statistics.component";
 import { UtilisateurComponent } from "./Component/dashboard/utilisateur/utilisateur.component";
 import { ForgetPasswordComponent } from "./Component/login/forget-password/forget-password.component";
-import { RequestComponent } from "./Component/Projet/request/request.component";
 import { ChatComponent } from "./Component/chat/chat.component";
 import { HomeComponent } from "./Component/dashboard/home/home.component";
 import { AccessDeniedComponent } from './Component/access-denied/access-denied.component';
@@ -33,7 +29,7 @@ export const routes: Routes = [
   {
     path: 'Dashboard',
     component: DashboardComponent,
-    canActivate: [AuthGuard],// this is the component with the <router-outlet> in the template
+    canActivate: [AuthGuard],
     children: [
       {
         path: "Tasks",
@@ -59,8 +55,6 @@ export const routes: Routes = [
           role: ['RH', 'DIRECTOR', 'MANAGER', 'ADMINISTRATEUR', 'EMPLOYE', 'FINANCIAL']
         }
       },
-      { path: 'Requests', component: RequestComponent },
-
       {
         path: "Profile",
         component: ProfileComponent,
@@ -145,10 +139,6 @@ export const routes: Routes = [
           role: ['ADMINISTRATEUR', 'RH', 'DIRECTOR', 'MANAGER', 'EMPLOYE', 'FINANCIAL']
         }
       },
-
-
-
-
       {
         path: 'Settings',
         loadComponent: () => import('./Component/dashboard/settings/settings.component').then(m => m.SettingsComponent),
@@ -157,7 +147,6 @@ export const routes: Routes = [
           role: ['RH', 'DIRECTOR', 'MANAGER', 'ADMINISTRATEUR', 'EMPLOYE', 'FINANCIAL']
         }
       },
-
       {
         path: 'feedback360',
         loadComponent: () => import('./Component/dashboard/feedback360/feedback360.component').then(m => m.Feedback360Component),
@@ -166,25 +155,6 @@ export const routes: Routes = [
           role: ['ADMINISTRATEUR', 'RH', 'DIRECTOR', 'MANAGER', 'EMPLOYE']
         }
       },
-
-      {
-        path: 'groups',
-        loadComponent: () => import('./Component/dashboard/groups/groups-list/groups-list.component').then(m => m.GroupsListComponent),
-        canActivate: [AuthGuard],
-        data: {
-          role: ['ADMINISTRATEUR', 'RH', 'DIRECTOR', 'MANAGER', 'EMPLOYE']
-        }
-      },
-
-      {
-        path: 'groups/details/:id',
-        loadComponent: () => import('./Component/dashboard/groups/group-details/group-details.component').then(m => m.GroupDetailsComponent),
-        canActivate: [AuthGuard],
-        data: {
-          role: ['ADMINISTRATEUR', 'RH', 'DIRECTOR', 'MANAGER', 'EMPLOYE']
-        }
-      },
-
       {
         path: 'equipe/Details/:id',
         component: TeamDetailsComponent,
@@ -193,23 +163,6 @@ export const routes: Routes = [
           role: ['ADMINISTRATEUR', 'RH', 'DIRECTOR', 'FINANCIAL', 'MANAGER', 'EMPLOYE']
         }
       },
-      {
-        path: 'Team/:id/Groups',
-        loadComponent: () => import('./Component/dashboard/groups/groups-list/groups-list.component').then(m => m.GroupsListComponent),
-        canActivate: [AuthGuard],
-        data: {
-          role: ['ADMINISTRATEUR', 'RH', 'DIRECTOR', 'MANAGER']
-        }
-      },
-      {
-        path: 'Groups/:id',
-        loadComponent: () => import('./Component/dashboard/groups/group-details/group-details.component').then(m => m.GroupDetailsComponent),
-        canActivate: [AuthGuard],
-        data: {
-          role: ['ADMINISTRATEUR', 'RH', 'DIRECTOR', 'MANAGER']
-        }
-      },
-      // Historique route removed (no longer needed)
       {
         path: 'home',
         component: HomeComponent,
@@ -224,6 +177,14 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         data: {
           role: ['RH', 'DIRECTOR', 'MANAGER', 'ADMINISTRATEUR', 'EMPLOYE', 'FINANCIAL']
+        }
+      },
+      {
+        path: 'Financials',
+        loadComponent: () => import('./Component/dashboard/financials/financials.component').then(m => m.FinancialsComponent),
+        canActivate: [AuthGuard],
+        data: {
+          role: ['ADMINISTRATEUR', 'DIRECTOR', 'RH', 'FINANCIAL', 'MANAGER']
         }
       },
       {
@@ -242,7 +203,22 @@ export const routes: Routes = [
           role: ['ADMINISTRATEUR', 'RH', 'DIRECTOR', 'MANAGER']
         }
       },
-
+      {
+        path: 'Calendar',
+        loadComponent: () => import('./Component/dashboard/calendar/calendar.component').then(m => m.CalendarComponent),
+        canActivate: [AuthGuard],
+        data: {
+          role: ['RH', 'DIRECTOR', 'MANAGER', 'ADMINISTRATEUR', 'EMPLOYE', 'FINANCIAL']
+        }
+      },
+      {
+        path: 'HRManagement',
+        loadComponent: () => import('./Component/dashboard/hr-management/hr-management.component').then(m => m.HrManagementComponent),
+        canActivate: [AuthGuard],
+        data: {
+          role: ['RH', 'ADMINISTRATEUR']
+        }
+      },
       { path: '', redirectTo: 'home', pathMatch: 'full' }
     ]
   },
@@ -250,4 +226,3 @@ export const routes: Routes = [
   { path: 'home', redirectTo: '/login' },
   { path: '**', component: LoginComponent }
 ];
-

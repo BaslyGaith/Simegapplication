@@ -53,4 +53,11 @@ export class ChatsService {
     this.openChatSubject.next(userId);
   }
 
+  // Toast Notification Logic
+  private chatToastSubject = new Subject<any>();
+  chatToast$ = this.chatToastSubject.asObservable();
+
+  showToast(data: { senderName: string, senderAvatar?: string, message: string, senderId: number, senderRole?: string }) {
+    this.chatToastSubject.next(data);
+  }
 }

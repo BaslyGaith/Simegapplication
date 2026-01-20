@@ -119,11 +119,10 @@
                     <div class="card-body centered">
                         <!-- Placeholder for Chart -->
                         <div class="velocity-placeholder">
-                            <div class="bar" style="height: 60%"><span>Mon</span></div>
-                            <div class="bar" style="height: 80%"><span>Tue</span></div>
-                            <div class="bar" style="height: 45%"><span>Wed</span></div>
-                            <div class="bar" style="height: 90%"><span>Thu</span></div>
-                            <div class="bar" style="height: 75%"><span>Fri</span></div>
+                            <div class="bar" *ngFor="let data of velocityData" [style.height]="data.height"
+                                [attr.data-count]="data.count">
+                                <span>{{data.day}}</span>
+                            </div>
                         </div>
                         <p class="chart-caption">Tasks completed this week</p>
                     </div>
@@ -143,11 +142,12 @@
                         <div class="leave-list" *ngIf="activeLeaves.length > 0">
                             <div class="leave-item" *ngFor="let leave of activeLeaves">
                                 <div class="avatar">
-                                    {{leave.utilisateur?.prenom?.charAt(0)}}{{leave.utilisateur?.nom?.charAt(0)}}
+                                    {{leave.requester?.prenom?.charAt(0)}}{{leave.requester?.nom?.charAt(0)}}
                                 </div>
                                 <div class="leave-info">
-                                    <span class="name">{{leave.utilisateur?.prenom}} {{leave.utilisateur?.nom}}</span>
-                                    <span class="type">{{leave.type}} • Until {{leave.dateFin | date:'MMM d'}}</span>
+                                    <span class="name">{{leave.requester?.prenom}} {{leave.requester?.nom}}</span>
+                                    <span class="type">{{leave.leaveType}} • Until {{leave.endDate | date:'MMM
+                                        d'}}</span>
                                 </div>
                             </div>
                         </div>
@@ -167,15 +167,17 @@
                             <mat-icon>add_task</mat-icon>
                             <span>Assign Task</span>
                         </button>
-                        <button class="action-btn" routerLink="/Dashboard/Leave">
+                        <button class="action-btn"
+                            [routerLink]="(this.tokenStorage.getRole() == 'RH' || this.tokenStorage.getRole() == 'ADMINISTRATEUR') ? '/Dashboard/HRManagement' : '/Dashboard/Leave'">
                             <mat-icon>approval</mat-icon>
                             <span>Approve Leaves</span>
                         </button>
-                        <button class="action-btn" routerLink="/Dashboard/Performance">
+                        <button class="action-btn"
+                            [routerLink]="(this.tokenStorage.getRole() == 'RH' || this.tokenStorage.getRole() == 'ADMINISTRATEUR') ? '/Dashboard/HRManagement' : '/Dashboard/Performance'">
                             <mat-icon>rate_review</mat-icon>
                             <span>Review Team</span>
                         </button>
-                        <button class="action-btn secondary" routerLink="/Dashboard/FeedBack">
+                        <button class="action-btn secondary" routerLink="/Dashboard/feedback360">
                             <mat-icon>feedback</mat-icon>
                             <span>Give Feedback</span>
                         </button>

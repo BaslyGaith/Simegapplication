@@ -1,0 +1,408 @@
+{
+  "_type": "Project",
+  "name": "SIMEG_ERP_Architecture",
+  "ownedElements": [
+    {
+      "_type": "UMLModel",
+      "_id": "AAAAAAGEModel000",
+      "name": "SIMEG Model",
+      "ownedElements": [
+        {
+          "_type": "UMLPackage",
+          "_id": "AAAAAAGEPackage001",
+          "name": "Core Business",
+          "ownedElements": [
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass001",
+              "name": "Utilisateur",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private", "isID": true},
+                {"_type": "UMLAttribute", "name": "nom", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "prenom", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "email", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "password", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "poste", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "departement", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "phone", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "address", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "dateNaissance", "type": "LocalDate", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "dateEmbauche", "type": "LocalDate", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "salaire", "type": "Double", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "profileImage", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "annualLeaveBalance", "type": "Double", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "sickLeaveBalance", "type": "Double", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "boolean", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "type", "type": "TypeUser", "visibility": "private"}
+              ],
+              "operations": [
+                {"_type": "UMLOperation", "name": "login", "visibility": "public", "parameters": [{"_type": "UMLParameter", "direction": "return", "type": "void"}]},
+                {"_type": "UMLOperation", "name": "logout", "visibility": "public", "parameters": [{"_type": "UMLParameter", "direction": "return", "type": "void"}]},
+                {"_type": "UMLOperation", "name": "updateProfile", "visibility": "public", "parameters": [{"_type": "UMLParameter", "direction": "return", "type": "void"}]},
+                {"_type": "UMLOperation", "name": "requestLeave", "visibility": "public", "parameters": [{"_type": "UMLParameter", "direction": "return", "type": "LeaveRequest"}]}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass002",
+              "name": "Equipe",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "long", "visibility": "private", "isID": true},
+                {"_type": "UMLAttribute", "name": "nom", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "domaine", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "departement", "type": "Departement", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "creationDate", "type": "LocalDate", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "deleted", "type": "boolean", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "nonRemovable", "type": "boolean", "visibility": "private"}
+              ],
+              "operations": [
+                {"_type": "UMLOperation", "name": "addMembre", "visibility": "public", "parameters": [
+                  {"_type": "UMLParameter", "name": "u", "type": "Utilisateur"},
+                  {"_type": "UMLParameter", "direction": "return", "type": "void"}
+                ]},
+                {"_type": "UMLOperation", "name": "removeMembre", "visibility": "public", "parameters": [
+                  {"_type": "UMLParameter", "name": "u", "type": "Utilisateur"},
+                  {"_type": "UMLParameter", "direction": "return", "type": "void"}
+                ]},
+                {"_type": "UMLOperation", "name": "assignProject", "visibility": "public", "parameters": [
+                  {"_type": "UMLParameter", "name": "p", "type": "Projet"},
+                  {"_type": "UMLParameter", "direction": "return", "type": "void"}
+                ]}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass003",
+              "name": "Projet",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "long", "visibility": "private", "isID": true},
+                {"_type": "UMLAttribute", "name": "projectName", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "projectDesc", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "nonRemovable", "type": "boolean", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "startDate", "type": "LocalDateTime", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "endDate", "type": "Date", "visibility": "private"}
+              ],
+              "operations": [
+                {"_type": "UMLOperation", "name": "addTask", "visibility": "public", "parameters": [
+                  {"_type": "UMLParameter", "name": "t", "type": "Tache"},
+                  {"_type": "UMLParameter", "direction": "return", "type": "void"}
+                ]},
+                {"_type": "UMLOperation", "name": "updateStatus", "visibility": "public", "parameters": [
+                  {"_type": "UMLParameter", "name": "s", "type": "String"},
+                  {"_type": "UMLParameter", "direction": "return", "type": "void"}
+                ]},
+                {"_type": "UMLOperation", "name": "calculateProgress", "visibility": "public", "parameters": [
+                  {"_type": "UMLParameter", "direction": "return", "type": "int"}
+                ]}
+              ]
+            }
+          ]
+        },
+        {
+          "_type": "UMLPackage",
+          "_id": "AAAAAAGEPackage002",
+          "name": "Task Management",
+          "ownedElements": [
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass004",
+              "name": "Tache",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "long", "visibility": "private", "isID": true},
+                {"_type": "UMLAttribute", "name": "nom", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "description", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "TacheStatus", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "progress", "type": "int", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "priority", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "supportRequestType", "type": "SupportRequestType", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "isSupportRequest", "type": "boolean", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "dailyRate", "type": "Double", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "cost", "type": "Double", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "pricingModel", "type": "PricingModel", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "billable", "type": "Boolean", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "dateDebut", "type": "LocalDate", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "dateFin", "type": "LocalDate", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "createdAt", "type": "LocalDateTime", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "updatedAt", "type": "LocalDateTime", "visibility": "private"}
+              ],
+              "operations": [
+                {"_type": "UMLOperation", "name": "updateProgress", "visibility": "public"},
+                {"_type": "UMLOperation", "name": "addSubtask", "visibility": "public"},
+                {"_type": "UMLOperation", "name": "calculateCost", "visibility": "public"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass005",
+              "name": "SousTache",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "text", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "isChecked", "type": "boolean", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "updated", "type": "Date", "visibility": "private"}
+              ],
+              "operations": [
+                {"_type": "UMLOperation", "name": "toggle", "visibility": "public"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass006",
+              "name": "Commentaire",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "text", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "createdAt", "type": "LocalDateTime", "visibility": "private"}
+              ],
+              "operations": [
+                {"_type": "UMLOperation", "name": "edit", "visibility": "public"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass007",
+              "name": "TacheHistory",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "action", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "description", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "timestamp", "type": "LocalDateTime", "visibility": "private"}
+              ]
+            }
+          ]
+        },
+        {
+          "_type": "UMLPackage",
+          "_id": "AAAAAAGEPackage003",
+          "name": "HR and Performance",
+          "ownedElements": [
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass008",
+              "name": "Evaluation",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "titre", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "type", "type": "EvaluationType", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "dateEvaluation", "type": "LocalDate", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "scoreGlobal", "type": "Integer", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "commentaires", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "EvaluationStatus", "visibility": "private"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass009",
+              "name": "Objectif",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "titre", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "description", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "progressPercentage", "type": "Integer", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "ObjectifStatus", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "priorite", "type": "ObjectifPriorite", "visibility": "private"}
+              ],
+              "operations": [
+                {"_type": "UMLOperation", "name": "updateProgress", "visibility": "public"},
+                {"_type": "UMLOperation", "name": "complete", "visibility": "public"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass010",
+              "name": "Feedback360",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "reviewCycle", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "FeedbackStatus", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "dueDate", "type": "LocalDate", "visibility": "private"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass011",
+              "name": "FeedbackResponse",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "respondentType", "type": "RespondentType", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "strengths", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "isAnonymous", "type": "Boolean", "visibility": "private"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass012",
+              "name": "LeaveRequest",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "leaveType", "type": "LeaveType", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "startDate", "type": "LocalDate", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "endDate", "type": "LocalDate", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "LeaveRequestStatus", "visibility": "private"}
+              ],
+              "operations": [
+                {"_type": "UMLOperation", "name": "approve", "visibility": "public"},
+                {"_type": "UMLOperation", "name": "reject", "visibility": "public"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass013",
+              "name": "Presence",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "presence", "type": "boolean", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "date", "type": "LocalDate", "visibility": "private"}
+              ]
+            }
+          ]
+        },
+        {
+          "_type": "UMLPackage",
+          "_id": "AAAAAAGEPackage004",
+          "name": "Infrastructure",
+          "ownedElements": [
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass014",
+              "name": "Depense",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "description", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "amount", "type": "double", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "status", "type": "DepenseStatus", "visibility": "private"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass015",
+              "name": "Message",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "content", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "timestamp", "type": "Long", "visibility": "private"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass016",
+              "name": "Notification",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "message", "type": "String", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "read", "type": "boolean", "visibility": "private"}
+              ]
+            },
+            {
+              "_type": "UMLClass",
+              "_id": "AAAAAAGEClass017",
+              "name": "NotificationSettings",
+              "stereotype": "Entity",
+              "attributes": [
+                {"_type": "UMLAttribute", "name": "id", "type": "Long", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "emailNotificationsEnabled", "type": "boolean", "visibility": "private"},
+                {"_type": "UMLAttribute", "name": "pushNotificationsEnabled", "type": "boolean", "visibility": "private"}
+              ]
+            }
+          ]
+        },
+        {
+          "_type": "UMLPackage",
+          "_id": "AAAAAAGEPackage005",
+          "name": "Enumerations",
+          "ownedElements": [
+            {
+              "_type": "UMLEnumeration",
+              "_id": "AAAAAAGEEnum001",
+              "name": "TypeUser",
+              "literals": [
+                {"_type": "UMLEnumerationLiteral", "name": "ADMINISTRATEUR"},
+                {"_type": "UMLEnumerationLiteral", "name": "DIRECTOR"},
+                {"_type": "UMLEnumerationLiteral", "name": "MANAGER"},
+                {"_type": "UMLEnumerationLiteral", "name": "RESOURCE_MANAGER"},
+                {"_type": "UMLEnumerationLiteral", "name": "FINANCIAL"},
+                {"_type": "UMLEnumerationLiteral", "name": "RECRUITER"},
+                {"_type": "UMLEnumerationLiteral", "name": "RH"},
+                {"_type": "UMLEnumerationLiteral", "name": "EMPLOYEE"}
+              ]
+            },
+            {
+              "_type": "UMLEnumeration",
+              "_id": "AAAAAAGEEnum002",
+              "name": "TacheStatus",
+              "literals": [
+                {"_type": "UMLEnumerationLiteral", "name": "A_FAIRE"},
+                {"_type": "UMLEnumerationLiteral", "name": "EN_COURS"},
+                {"_type": "UMLEnumerationLiteral", "name": "BLOQUE"},
+                {"_type": "UMLEnumerationLiteral", "name": "TERMINE"},
+                {"_type": "UMLEnumerationLiteral", "name": "ANNULE"}
+              ]
+            },
+            {
+              "_type": "UMLEnumeration",
+              "_id": "AAAAAAGEEnum003",
+              "name": "LeaveType",
+              "literals": [
+                {"_type": "UMLEnumerationLiteral", "name": "SICK_LEAVE"},
+                {"_type": "UMLEnumerationLiteral", "name": "ANNUAL_LEAVE"},
+                {"_type": "UMLEnumerationLiteral", "name": "MATERNITY_LEAVE"},
+                {"_type": "UMLEnumerationLiteral", "name": "UNPAID_LEAVE"},
+                {"_type": "UMLEnumerationLiteral", "name": "SPECIAL_LEAVE"}
+              ]
+            },
+            {
+              "_type": "UMLEnumeration",
+              "_id": "AAAAAAGEEnum004",
+              "name": "LeaveRequestStatus",
+              "literals": [
+                {"_type": "UMLEnumerationLiteral", "name": "PENDING"},
+                {"_type": "UMLEnumerationLiteral", "name": "APPROVED"},
+                {"_type": "UMLEnumerationLiteral", "name": "REJECTED"}
+              ]
+            },
+            {
+              "_type": "UMLEnumeration",
+              "_id": "AAAAAAGEEnum005",
+              "name": "ObjectifStatus",
+              "literals": [
+                {"_type": "UMLEnumerationLiteral", "name": "NOT_STARTED"},
+                {"_type": "UMLEnumerationLiteral", "name": "IN_PROGRESS"},
+                {"_type": "UMLEnumerationLiteral", "name": "COMPLETED"},
+                {"_type": "UMLEnumerationLiteral", "name": "CANCELLED"}
+              ]
+            },
+            {
+              "_type": "UMLEnumeration",
+              "_id": "AAAAAAGEEnum006",
+              "name": "Departement",
+              "literals": [
+                {"_type": "UMLEnumerationLiteral", "name": "IT"},
+                {"_type": "UMLEnumerationLiteral", "name": "HR"},
+                {"_type": "UMLEnumerationLiteral", "name": "FINANCE"},
+                {"_type": "UMLEnumerationLiteral", "name": "MARKETING"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
