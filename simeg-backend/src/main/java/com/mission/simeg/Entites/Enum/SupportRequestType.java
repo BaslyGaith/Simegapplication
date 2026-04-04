@@ -18,7 +18,7 @@ public enum SupportRequestType {
     AI_REQUESTS("AI Requests", "IT_SUPPORT"),
 
     // RH Team
-    ATTESTATION_DE_TRAVAIL("Attestation de Travail", "RH"),
+    ATTESTATION_DE_TRAVAIL("Employment Certificate", "RH"),
     TRAVEL_REQUEST("Travel Request", "RH"),
     SALARY_CERTIFICATE("Salary Certificate", "RH"),
     LEAVE_BALANCE_INQUIRY("Leave Balance Inquiry", "RH"),

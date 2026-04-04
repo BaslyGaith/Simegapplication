@@ -29,7 +29,17 @@ public class FileEntity {
     @Column(length = 100000)
     byte[] data;
 
+    String category; // "PROFILE" or "LEAVE"
+
     // Manual Getters and Setters
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
     public long getId() {
         return id;
     }

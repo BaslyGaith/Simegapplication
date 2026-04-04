@@ -36,8 +36,8 @@ public class Tache {
         String description;
         @Enumerated(EnumType.STRING)
         TacheStatus status;
-        int progress;
         String priority;
+        int progress;
 
         // Support Request fields
         @Enumerated(EnumType.STRING)

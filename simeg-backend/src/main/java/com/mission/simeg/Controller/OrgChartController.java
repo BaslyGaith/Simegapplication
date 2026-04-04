@@ -110,4 +110,17 @@ public class OrgChartController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+    /**
+     * Get the hierarchy history for a specific user
+     */
+    @GetMapping("/history/{userId}")
+    public ResponseEntity<List<com.mission.simeg.Entites.HierarchyHistory>> getHierarchyHistory(
+            @PathVariable Long userId) {
+        try {
+            return ResponseEntity.ok(orgChartService.getHierarchyHistory(userId));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 }

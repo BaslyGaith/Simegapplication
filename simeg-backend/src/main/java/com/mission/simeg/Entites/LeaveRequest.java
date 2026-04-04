@@ -57,21 +57,66 @@ public class LeaveRequest {
     @Column(length = 500)
     private String attachmentPath;
 
+    // Half-day options: MORNING, AFTERNOON
+    @Column(length = 20)
+    @Builder.Default
+    private String startHalfDay = "MORNING"; // Default start at beginning of day
+
+    @Column(length = 20)
+    @Builder.Default
+    private String endHalfDay = "AFTERNOON"; // Default end at end of day
+
     // Work hours: 8:30 to 18:00 (9.5 hours per day)
     @Column(nullable = false)
     @Builder.Default
     private Integer hoursPerDay = 9;
 
-    // Calculated field for total days requested
-    public int getTotalDays() {
+    // Calculated field for total days requested (supports half days)
+    public double getTotalDays() {
         if (startDate == null || endDate == null)
             return 0;
-        return (int) (endDate.toEpochDay() - startDate.toEpochDay()) + 1;
+
+        // Handle null values for legacy records (before half-day feature)
+        // Treat null as full-day defaults: MORNING for start, AFTERNOON for end
+        String effectiveStartHalfDay = (startHalfDay != null) ? startHalfDay : "MORNING";
+        String effectiveEndHalfDay = (endHalfDay != null) ? endHalfDay : "AFTERNOON";
+
+        long daysBetween = endDate.toEpochDay() - startDate.toEpochDay();
+        double total = daysBetween + 1.0;
+
+        if (daysBetween == 0) {
+            // Same day logic
+            if (effectiveStartHalfDay.equals(effectiveEndHalfDay)) {
+                // e.g. Start MORNING, End MORNING = 0.5
+                // e.g. Start AFTERNOON, End AFTERNOON = 0.5
+                return 0.5;
+            }
+            // Start MORNING, End AFTERNOON = 1.0
+            // Start AFTERNOON, End MORNING = Invalid/0 (-0.5 -0.5 = 0)
+            if ("AFTERNOON".equals(effectiveStartHalfDay) && "MORNING".equals(effectiveEndHalfDay)) {
+                return 0.0; // Invalid range
+            }
+            return 1.0;
+        }
+
+        // Multi-day logic
+        // If start is AFTERNOON, we missed the morning -> -0.5
+        if ("AFTERNOON".equals(effectiveStartHalfDay)) {
+            total -= 0.5;
+        }
+
+        // If end is MORNING, we missed the afternoon -> -0.5
+        // (i.e. leave ends at 13:00)
+        if ("MORNING".equals(effectiveEndHalfDay)) {
+            total -= 0.5;
+        }
+
+        return Math.max(0, total);
     }
 
     // Calculated field for total hours requested
     public int getTotalHours() {
-        return getTotalDays() * hoursPerDay;
+        return (int) (getTotalDays() * hoursPerDay);
     }
 
     @PrePersist
@@ -177,5 +222,29 @@ public class LeaveRequest {
 
     public void setHoursPerDay(Integer hoursPerDay) {
         this.hoursPerDay = hoursPerDay;
+    }
+
+    public String getStartHalfDay() {
+        return startHalfDay;
+    }
+
+    public void setStartHalfDay(String startHalfDay) {
+        this.startHalfDay = startHalfDay;
+    }
+
+    public String getEndHalfDay() {
+        return endHalfDay;
+    }
+
+    public void setEndHalfDay(String endHalfDay) {
+        this.endHalfDay = endHalfDay;
+    }
+
+    public String getAttachmentPath() {
+        return attachmentPath;
+    }
+
+    public void setAttachmentPath(String attachmentPath) {
+        this.attachmentPath = attachmentPath;
     }
 }

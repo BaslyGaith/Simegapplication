@@ -22,6 +22,7 @@ public class OrgChartServiceImpl implements OrgChartService {
 
     private final UtilisateurRepository utilisateurRepository;
     private final com.mission.simeg.Repositories.FileRepository fileRepository;
+    private final com.mission.simeg.Repositories.HierarchyHistoryRepository historyRepository;
 
     // Default Principal Director info
     private static final String DEFAULT_DIRECTOR_NOM = "ACHICH";
@@ -48,6 +49,9 @@ public class OrgChartServiceImpl implements OrgChartService {
             principalDirector.setStatus(true);
             principalDirector.setPassword("director123");
             principalDirector = utilisateurRepository.save(principalDirector);
+
+            // Record creation in history
+            recordHistory(principalDirector, null, "CREATED");
         }
 
         // Ensure he is root
@@ -60,10 +64,14 @@ public class OrgChartServiceImpl implements OrgChartService {
         // This ensures they are not "lost" or competing for root
         List<Utilisateur> directors = utilisateurRepository.findByType(TypeUser.DIRECTOR);
         for (Utilisateur d : directors) {
-            if (d.getSupervisor() == null && !d.getId().equals(principalDirector.getId())) {
-                d.setSupervisor(principalDirector);
-                utilisateurRepository.save(d);
-                log.info("Reassigned existing director {} {} to Principal Director", d.getPrenom(), d.getNom());
+            // ONLY reassign if they are active, as assignToSupervisor throws an exception for inactive users
+            if (d.isStatus() && d.getSupervisor() == null && !d.getId().equals(principalDirector.getId())) {
+                try {
+                    assignToSupervisor(d.getId(), principalDirector.getId());
+                    log.info("Reassigned existing director {} {} to Principal Director", d.getPrenom(), d.getNom());
+                } catch (Exception e) {
+                    log.error("Failed to automatically reassign director {}: {}", d.getEmail(), e.getMessage());
+                }
             }
         }
 
@@ -102,12 +110,20 @@ public class OrgChartServiceImpl implements OrgChartService {
             throw new RuntimeException("Cannot add inactive user to organization chart");
         }
 
+        // Close previous history record if exists
+        closeActiveHistory(user.getId());
+
         user.setSupervisor(supervisor);
         log.info("Assigned {} {} to supervisor {} {}",
                 user.getPrenom(), user.getNom(),
                 supervisor.getPrenom(), supervisor.getNom());
 
-        return utilisateurRepository.save(user);
+        Utilisateur savedUser = utilisateurRepository.save(user);
+
+        // Record new assignment
+        recordHistory(savedUser, supervisor, "ASSIGNED");
+
+        return savedUser;
     }
 
     @Override
@@ -121,10 +137,59 @@ public class OrgChartServiceImpl implements OrgChartService {
             throw new RuntimeException("Cannot remove root director from hierarchy");
         }
 
+        // Close active assignment
+        closeActiveHistory(userId);
+
         user.setSupervisor(null);
         log.info("Removed {} {} from supervisor", user.getPrenom(), user.getNom());
 
-        return utilisateurRepository.save(user);
+        Utilisateur saved = utilisateurRepository.save(user);
+
+        // Record unassignment event
+        recordHistory(saved, null, "UNASSIGNED");
+
+        return saved;
+    }
+
+    @Override
+    public List<com.mission.simeg.Entites.HierarchyHistory> getHierarchyHistory(Long userId) {
+        List<com.mission.simeg.Entites.HierarchyHistory> history = historyRepository
+                .findByUserIdOrderByStartDateDesc(userId);
+
+        // If no history exists but the user is already assigned, create an initial
+        // record
+        if (history.isEmpty()) {
+            utilisateurRepository.findById(userId).ifPresent(user -> {
+                if (user.getSupervisor() != null || user.getType() == TypeUser.DIRECTOR) {
+                    recordHistory(user, user.getSupervisor(), "INITIAL_MIGRATED");
+                } else {
+                    recordHistory(user, null, "CREATED");
+                }
+            });
+            return historyRepository.findByUserIdOrderByStartDateDesc(userId);
+        }
+
+        return history;
+    }
+
+    private void recordHistory(Utilisateur user, Utilisateur supervisor, String action) {
+        com.mission.simeg.Entites.HierarchyHistory history = com.mission.simeg.Entites.HierarchyHistory.builder()
+                .user(user)
+                .supervisor(supervisor)
+                .supervisorName(supervisor != null ? supervisor.getPrenom() + " " + supervisor.getNom() : "None")
+                .userPoste(user.getPoste())
+                .actionType(action)
+                .startDate(java.time.LocalDateTime.now())
+                .build();
+        historyRepository.save(history);
+    }
+
+    private void closeActiveHistory(Long userId) {
+        historyRepository.findFirstByUserIdAndEndDateIsNullOrderByStartDateDesc(userId)
+                .ifPresent(h -> {
+                    h.setEndDate(java.time.LocalDateTime.now());
+                    historyRepository.save(h);
+                });
     }
 
     @Override
@@ -178,7 +243,7 @@ public class OrgChartServiceImpl implements OrgChartService {
             builder.profileImage(user.getProfileImage());
         } else {
             // Check if user has an uploaded file
-            boolean hasFile = fileRepository.findByUserId(user.getId()).isPresent();
+            boolean hasFile = fileRepository.findByUserIdAndCategory(user.getId(), "PROFILE").isPresent();
             if (hasFile) {
                 // Construct download URL
                 // Note: In a real prod env, use a property for base URL

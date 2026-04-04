@@ -13,4 +13,6 @@ public interface FileService {
     FileEntity getFile(long userId);
 
     public List<FileEntity> getAllFiles();
+
+    FileEntity getFileById(Long id);
 }

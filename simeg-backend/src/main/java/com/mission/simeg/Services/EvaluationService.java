@@ -19,8 +19,6 @@ public interface EvaluationService {
 
     List<Evaluation> getByEvaluator(Long evaluateurId);
 
-    List<Evaluation> getByTeam(Long equipeId);
-
     List<Evaluation> getByStatus(EvaluationStatus status);
 
     List<Evaluation> getAll();

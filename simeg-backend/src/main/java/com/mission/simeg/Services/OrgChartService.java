@@ -46,4 +46,9 @@ public interface OrgChartService {
      * Convert Utilisateur to OrgChartNodeDTO
      */
     OrgChartNodeDTO convertToDTO(Utilisateur user, boolean includeSubordinates);
+
+    /**
+     * Get the hierarchy history for a specific user
+     */
+    List<com.mission.simeg.Entites.HierarchyHistory> getHierarchyHistory(Long userId);
 }

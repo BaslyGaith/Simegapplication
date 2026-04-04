@@ -8,6 +8,8 @@ import lombok.experimental.FieldDefaults;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -15,8 +17,8 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString
-@EqualsAndHashCode
+@ToString(exclude = { "evaluateur", "evalue", "campaign", "individualObjectives" })
+@EqualsAndHashCode(exclude = { "evaluateur", "evalue", "campaign", "individualObjectives" })
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Evaluation {
 
@@ -27,6 +29,7 @@ public class Evaluation {
     String titre;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "type", columnDefinition = "VARCHAR(50)")
     EvaluationType type;
 
     LocalDate dateEvaluation;
@@ -43,6 +46,7 @@ public class Evaluation {
     String pointsAmeliorer;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "status", columnDefinition = "VARCHAR(50)")
     EvaluationStatus status;
 
     @ManyToOne
@@ -51,15 +55,25 @@ public class Evaluation {
     @JoinColumn(name = "evaluateur_id")
     Utilisateur evaluateur; // Who is conducting the evaluation
 
+    @Column(name = "evaluateur_id", insertable = false, updatable = false)
+    Long evaluateurId;
+
     @ManyToOne
     @JsonIgnoreProperties({ "password", "roles", "equipes", "equipesGerees", "tachesAssignees", "evaluationsRecues",
             "evaluationsDonnees", "objectifs", "presences" })
     @JoinColumn(name = "evalue_id")
     Utilisateur evalue; // Who is being evaluated
 
+    @Column(name = "evalue_id", insertable = false, updatable = false)
+    Long evalueId;
+
     @ManyToOne
-    @JoinColumn(name = "equipe_id")
-    Equipe equipe; // Team context (optional)
+    @JoinColumn(name = "campaign_id")
+    PerformanceCampaign campaign;
+
+    @OneToMany(mappedBy = "evaluation", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    List<PerformanceObjective> individualObjectives = new ArrayList<>();
 
     LocalDate dateCreation;
 
@@ -71,7 +85,7 @@ public class Evaluation {
         }
     }
 
-    // Manual Getters and Setters
+    // Manual Getters and Setters for core fields
     public Long getId() {
         return id;
     }
@@ -88,54 +102,6 @@ public class Evaluation {
         this.titre = titre;
     }
 
-    public EvaluationType getType() {
-        return type;
-    }
-
-    public void setType(EvaluationType type) {
-        this.type = type;
-    }
-
-    public LocalDate getDateEvaluation() {
-        return dateEvaluation;
-    }
-
-    public void setDateEvaluation(LocalDate dateEvaluation) {
-        this.dateEvaluation = dateEvaluation;
-    }
-
-    public Integer getScoreGlobal() {
-        return scoreGlobal;
-    }
-
-    public void setScoreGlobal(Integer scoreGlobal) {
-        this.scoreGlobal = scoreGlobal;
-    }
-
-    public String getCommentaires() {
-        return commentaires;
-    }
-
-    public void setCommentaires(String commentaires) {
-        this.commentaires = commentaires;
-    }
-
-    public String getObjectifsAtteints() {
-        return objectifsAtteints;
-    }
-
-    public void setObjectifsAtteints(String objectifsAtteints) {
-        this.objectifsAtteints = objectifsAtteints;
-    }
-
-    public String getPointsAmeliorer() {
-        return pointsAmeliorer;
-    }
-
-    public void setPointsAmeliorer(String pointsAmeliorer) {
-        this.pointsAmeliorer = pointsAmeliorer;
-    }
-
     public EvaluationStatus getStatus() {
         return status;
     }
@@ -144,12 +110,20 @@ public class Evaluation {
         this.status = status;
     }
 
-    public Utilisateur getEvaluateur() {
-        return evaluateur;
+    public PerformanceCampaign getCampaign() {
+        return campaign;
     }
 
-    public void setEvaluateur(Utilisateur evaluateur) {
-        this.evaluateur = evaluateur;
+    public void setCampaign(PerformanceCampaign campaign) {
+        this.campaign = campaign;
+    }
+
+    public List<PerformanceObjective> getIndividualObjectives() {
+        return individualObjectives;
+    }
+
+    public void setIndividualObjectives(List<PerformanceObjective> individualObjectives) {
+        this.individualObjectives = individualObjectives;
     }
 
     public Utilisateur getEvalue() {
@@ -160,19 +134,27 @@ public class Evaluation {
         this.evalue = evalue;
     }
 
-    public Equipe getEquipe() {
-        return equipe;
+    public Utilisateur getEvaluateur() {
+        return evaluateur;
     }
 
-    public void setEquipe(Equipe equipe) {
-        this.equipe = equipe;
+    public void setEvaluateur(Utilisateur evaluateur) {
+        this.evaluateur = evaluateur;
     }
 
-    public LocalDate getDateCreation() {
-        return dateCreation;
+    public Long getEvalueId() {
+        return evalueId;
     }
 
-    public void setDateCreation(LocalDate dateCreation) {
-        this.dateCreation = dateCreation;
+    public void setEvalueId(Long evalueId) {
+        this.evalueId = evalueId;
+    }
+
+    public Long getEvaluateurId() {
+        return evaluateurId;
+    }
+
+    public void setEvaluateurId(Long evaluateurId) {
+        this.evaluateurId = evaluateurId;
     }
 }

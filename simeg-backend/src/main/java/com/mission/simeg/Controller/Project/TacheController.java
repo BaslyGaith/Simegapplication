@@ -149,6 +149,13 @@ public class TacheController {
                     newSousTaches.add(st);
                 }
                 tachein.setSousTaches(newSousTaches);
+
+                // Calculate initial progress
+                if (!newSousTaches.isEmpty()) {
+                    long checkedCount = newSousTaches.stream().filter(SousTache::isChecked).count();
+                    int progress = (int) ((checkedCount * 100.0) / newSousTaches.size());
+                    tachein.setProgress(progress);
+                }
             }
 
             // Set Created By (Fix for "System" issue)
@@ -196,7 +203,8 @@ public class TacheController {
             if (task.getMembres() != null && !task.getMembres().isEmpty()) {
                 com.mission.simeg.Entites.Equipe team = projet.getTeam();
                 if (team == null) {
-                    throw new RuntimeException("Project is not assigned to any team.");
+                    throw new RuntimeException(
+                            "Project is not assigned to any active team. Please assign the project to a team before creating tasks.");
                 }
                 // Collect all valid IDs: Members + Chef + Director
                 java.util.List<Long> teamMemberIds = new java.util.ArrayList<>(
@@ -351,8 +359,6 @@ public class TacheController {
                 existingTask.setStatus(todo.getStatus());
             if (todo.getPriority() != null)
                 existingTask.setPriority(todo.getPriority());
-            if (todo.getProgress() >= 0)
-                existingTask.setProgress(todo.getProgress());
             if (todo.getDateFin() != null)
                 existingTask.setDateFin(todo.getDateFin());
 
@@ -362,8 +368,7 @@ public class TacheController {
             // 1. Global Roles - These roles have permission to update any task's financial
             // fields
             if (currentUser.getType() == com.mission.simeg.Entites.Enum.TypeUser.ADMINISTRATEUR ||
-                    currentUser.getType() == com.mission.simeg.Entites.Enum.TypeUser.FINANCIAL ||
-                    currentUser.getType() == com.mission.simeg.Entites.Enum.TypeUser.RH) {
+                    currentUser.getType() == com.mission.simeg.Entites.Enum.TypeUser.FINANCIAL) {
                 canUpdateFinancials = true;
             }
 
@@ -444,6 +449,15 @@ public class TacheController {
                 }
                 existingTask.getSousTaches().clear();
                 existingTask.getSousTaches().addAll(updatedSubtasks);
+                
+                // Automatic progress calculation based on subtasks
+                if (!updatedSubtasks.isEmpty()) {
+                    long checkedCount = updatedSubtasks.stream().filter(SousTache::isChecked).count();
+                    int progress = (int) ((checkedCount * 100.0) / updatedSubtasks.size());
+                    existingTask.setProgress(progress);
+                } else {
+                    existingTask.setProgress(0);
+                }
             }
 
             // --- Enforce Team Membership for Assignees (Membres) ---
@@ -715,6 +729,24 @@ public class TacheController {
                             .map(com.mission.simeg.Entites.Utilisateur::getId)
                             .collect(java.util.stream.Collectors.toSet())
                     : new java.util.HashSet<>();
+                    
+            // Check Removals
+            for (Long oldId : oldIds) {
+                if (updatedTask.getMembres().stream().noneMatch(um -> um.getId() == oldId)) {
+                    com.mission.simeg.Entites.Utilisateur oldU = utilisateurRepository.findById(oldId).orElse(null);
+                    if (oldU != null) {
+                        String desc = "Task '" + existingTask.getNom() + "' unassigned from " + oldU.getPrenom() + " " + oldU.getNom();
+                        saveProjectHistory(existingTask.getProjet(),
+                                com.mission.simeg.Entites.Enum.TypeHistoriqueProjet.T_ASSIGN, desc, actorName);
+                        saveTacheHistory(existingTask, "Unassigned", desc, actorUser);
+                        
+                        // NOTIFICATION
+                        notificationService.createNotification(oldId,
+                                        "Task '" + existingTask.getNom() + "' has been reassigned to another team member", "TASK");
+                    }
+                }
+            }
+
             for (com.mission.simeg.Entites.Utilisateur u : updatedTask.getMembres()) {
                 if (!oldIds.contains(u.getId())) {
                     String assignedTo = u.getPrenom() != null ? u.getPrenom() + " " + u.getNom() : "User " + u.getId();
@@ -729,6 +761,10 @@ public class TacheController {
                     saveProjectHistory(existingTask.getProjet(),
                             com.mission.simeg.Entites.Enum.TypeHistoriqueProjet.T_ASSIGN, desc, actorName);
                     saveTacheHistory(existingTask, "Assignment", desc, actorUser);
+                    
+                    // NOTIFICATION
+                    notificationService.createNotification(u.getId(),
+                                    "You have been assigned to task '" + existingTask.getNom() + "'", "TASK");
                 }
             }
         }
@@ -754,6 +790,10 @@ public class TacheController {
                     saveProjectHistory(existingTask.getProjet(),
                             com.mission.simeg.Entites.Enum.TypeHistoriqueProjet.T_PARTICI, desc, actorName);
                     saveTacheHistory(existingTask, "Participant Added", desc, actorUser);
+                    
+                    // NOTIFICATION
+                    notificationService.createNotification(u.getId(),
+                                    "You are added as a participant to task '" + existingTask.getNom() + "'", "TASK");
                 }
             }
         }
@@ -805,7 +845,12 @@ public class TacheController {
                 .modifiedBy(actor)
                 .modifiedAt(LocalDateTime.now())
                 .build();
-        tacheHistoryRepository.save(history);
+        history = tacheHistoryRepository.save(history);
+        
+        // Ensure the history shows up immediately in the response 
+        if (tache.getHistorique() != null) {
+            tache.getHistorique().add(history);
+        }
     }
 
     @GetMapping(path = "/participant/{userId}")

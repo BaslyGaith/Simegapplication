@@ -5,7 +5,6 @@ import com.mission.simeg.Entites.Tache;
 import com.mission.simeg.Repositories.TacheRepository;
 import com.mission.simeg.Services.Projet.TacheService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -31,24 +30,22 @@ public class TacheServiceImpl implements TacheService {
                 // Set createdBy if provided in the object or inferred from security context
                 if (tache.getProjet() != null) {
                         com.mission.simeg.Entites.Projet project = tache.getProjet();
-                        java.time.LocalDate projectStartDate = project.getStartDate() != null
-                                        ? project.getStartDate().toLocalDate()
-                                        : null;
-                        java.util.Date projectEndDateUtil = project.getEndDate();
-                        java.time.LocalDate projectEndDate = projectEndDateUtil != null
-                                        ? new java.sql.Date(projectEndDateUtil.getTime()).toLocalDate()
-                                        : null;
+                        java.time.LocalDate projectStartDate = project.getStartDate();
+                        java.time.LocalDate projectEndDate = project.getEndDate();
 
                         // Check Project Status - Project must be ACTIVE to create tasks
+                        // We also allow OPEN if a team is assigned
                         String projectStatus = project.getStatus() != null ? project.getStatus() : "";
-                        if (!"ACTIVE".equalsIgnoreCase(projectStatus)) {
+                        boolean hasTeam = project.getTeam() != null;
+
+                        if (!"ACTIVE".equalsIgnoreCase(projectStatus)
+                                        && !("OPEN".equalsIgnoreCase(projectStatus) && hasTeam)) {
                                 String statusMessage;
                                 if ("ON_HOLD".equalsIgnoreCase(projectStatus)) {
                                         statusMessage = "The project is currently on hold and not active. Tasks cannot be created at this time.";
                                 } else if ("OPEN".equalsIgnoreCase(projectStatus)) {
                                         statusMessage = "The project is not assigned to any active team. Please assign the project to a team before creating tasks.";
-                                } else if ("DONE".equalsIgnoreCase(projectStatus)
-                                                || "CLOSED".equalsIgnoreCase(projectStatus)) {
+                                } else if ("CLOSED".equalsIgnoreCase(projectStatus)) {
                                         statusMessage = "The project is completed. No new tasks can be created.";
                                 } else {
                                         statusMessage = "The project is not active. Current status: " + projectStatus;
@@ -85,8 +82,16 @@ public class TacheServiceImpl implements TacheService {
                                         throw new RuntimeException("Task End Date cannot be before Task Start Date");
                                 }
                         }
+                }
+
+
+                // Automatic progress calculation based on subtasks
+                if (tache.getSousTaches() != null && !tache.getSousTaches().isEmpty()) {
+                        long checkedCount = tache.getSousTaches().stream().filter(SousTache::isChecked).count();
+                        int progress = (int) ((checkedCount * 100.0) / tache.getSousTaches().size());
+                        tache.setProgress(progress);
                 } else {
-                        tache.setDateDebut(java.time.LocalDate.now());
+                        tache.setProgress(0);
                 }
 
                 Tache savedTask = tacheRepository.save(tache);
@@ -97,7 +102,7 @@ public class TacheServiceImpl implements TacheService {
                 // Notify Assignees (Members)
                 if (savedTask.getMembres() != null && !savedTask.getMembres().isEmpty()) {
                         for (com.mission.simeg.Entites.Utilisateur member : savedTask.getMembres()) {
-                                if (member.getId() == null)
+                                if (member == null || member.getId() == null)
                                         continue;
                                 com.mission.simeg.Entites.Utilisateur fullMember = utilisateurRepository
                                                 .findById(member.getId())
@@ -122,6 +127,8 @@ public class TacheServiceImpl implements TacheService {
                 // Notify Participants (different from assignees)
                 if (savedTask.getParticipants() != null && !savedTask.getParticipants().isEmpty()) {
                         for (com.mission.simeg.Entites.Utilisateur participant : savedTask.getParticipants()) {
+                                if (participant == null || participant.getId() == null)
+                                        continue;
                                 com.mission.simeg.Entites.Utilisateur fullParticipant = utilisateurRepository
                                                 .findById(participant.getId())
                                                 .orElse(participant);
@@ -167,6 +174,8 @@ public class TacheServiceImpl implements TacheService {
                 if (savedTask.getMembres() != null && !savedTask.getMembres().isEmpty()
                                 && savedTask.getProjet() != null) {
                         for (com.mission.simeg.Entites.Utilisateur member : savedTask.getMembres()) {
+                                if (member == null || member.getId() == null)
+                                        continue;
                                 com.mission.simeg.Entites.Utilisateur fullMember = utilisateurRepository
                                                 .findById(member.getId()).orElse(null);
                                 if (fullMember != null) {
@@ -183,15 +192,19 @@ public class TacheServiceImpl implements TacheService {
 
         @Override
         public void updateTache(Tache tache) {
-                System.out.println(">>> SERVICE DEBUG [START]: updateTache - ID: "
-                                + (tache != null ? tache.getId() : "null"));
+                if (tache == null) {
+                        throw new IllegalArgumentException("Task object cannot be null");
+                }
+                System.out.println(">>> SERVICE DEBUG [START]: updateTache - ID: " + tache.getId());
                 try {
                         // Fetch the existing task to compare changes
                         Tache existingTask = tacheRepository.findById(tache.getId())
                                         .orElseThrow(() -> new RuntimeException("Task not found"));
 
-                        String projectName = tache.getProjet() != null ? tache.getProjet().getProjectName()
+                        String projectName = existingTask.getProjet() != null
+                                        ? existingTask.getProjet().getProjectName()
                                         : "Unknown Project";
+
 
                         // Detect assignee changes (handle null collections)
                         java.util.Set<Long> oldAssigneeIds = existingTask.getMembres() != null
@@ -309,6 +322,15 @@ public class TacheServiceImpl implements TacheService {
                                 }
                         }
 
+                        // Automatic progress calculation based on subtasks
+                        if (tache.getSousTaches() != null && !tache.getSousTaches().isEmpty()) {
+                                long checkedCount = tache.getSousTaches().stream().filter(SousTache::isChecked).count();
+                                int progress = (int) ((checkedCount * 100.0) / tache.getSousTaches().size());
+                                tache.setProgress(progress);
+                        } else {
+                                tache.setProgress(0);
+                        }
+
                         // Save the updated task
                         Tache updatedTask = tacheRepository.save(tache);
 
@@ -371,7 +393,9 @@ public class TacheServiceImpl implements TacheService {
                                 }
                         }
                         System.out.println(">>> SERVICE DEBUG [SUCCESS]: updateTache completed.");
-                } catch (Exception e) {
+                } catch (
+
+                Exception e) {
                         System.err.println(">>> SERVICE DEBUG [ERROR]: updateTache failed: " + e.getMessage());
                         e.printStackTrace();
                         throw e;

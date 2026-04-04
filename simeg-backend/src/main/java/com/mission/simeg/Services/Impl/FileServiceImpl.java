@@ -29,8 +29,9 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public FileEntity storeFile(MultipartFile file, long userId) {
-        Optional<FileEntity> fileUser = dbFileRepository.findByUserId(userId);
-        fileUser.ifPresent(dbFileRepository::delete);
+        // Delete previous profile picture if exists
+        dbFileRepository.findByUserIdAndCategory(userId, "PROFILE")
+                .ifPresent(dbFileRepository::delete);
         String fileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
         try {
             if (fileName.contains("..")) {
@@ -44,6 +45,7 @@ public class FileServiceImpl implements FileService {
             dbFile.setFileName(fileName);
             dbFile.setFileType(file.getContentType());
             dbFile.setData(file.getBytes());
+            dbFile.setCategory("PROFILE");
             return dbFileRepository.save(dbFile);
         } catch (IOException ex) {
             throw new FileStorageException("Could not store file " + fileName + ". Please try again!", ex);
@@ -63,6 +65,7 @@ public class FileServiceImpl implements FileService {
             dbFile.setFileName(fileName);
             dbFile.setFileType(file.getContentType());
             dbFile.setData(file.getBytes());
+            dbFile.setCategory("LEAVE");
             return dbFileRepository.save(dbFile);
         } catch (IOException ex) {
             throw new FileStorageException("Could not store file " + fileName + ". Please try again!", ex);
@@ -71,11 +74,19 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public FileEntity getFile(long userId) {
-        return dbFileRepository.findByUserId(userId)
+        return dbFileRepository.findByUserIdAndCategory(userId, "PROFILE")
+                .or(() -> {
+                    // Fallback to searching all files for this user if no specific profile category
+                    // found
+                    // (for backward compatibility with files stored before category was added)
+                    List<FileEntity> userFiles = dbFileRepository.findByUserId(userId);
+                    return userFiles.stream().filter(f -> f.getCategory() == null || "PROFILE".equals(f.getCategory()))
+                            .findFirst();
+                })
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,
-                        "Oops! We couldn't find your profile picture, but we're working to bring it back soon! Stay tuned!",
-                        new FileNotFoundException("File not found with id " + userId)));
+                        "Oops! We couldn't find your profile picture!",
+                        new FileNotFoundException("File not found for user " + userId)));
     }
 
     @Override
@@ -83,4 +94,8 @@ public class FileServiceImpl implements FileService {
         return dbFileRepository.findAll();
     }
 
+    @Override
+    public FileEntity getFileById(Long id) {
+        return dbFileRepository.findById(id).orElseThrow(() -> new RuntimeException("File not found with id " + id));
+    }
 }

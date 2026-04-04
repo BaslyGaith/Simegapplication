@@ -17,25 +17,19 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final UtilisateurRepository utilisateurRepository;
     private final com.mission.simeg.Repositories.NotificationSettingsRepository notificationSettingsRepository;
-    // Inject WebSocket template if present, or keep as is if handled elsewhere
 
     public void createNotification(Long userId, String message, String type) {
-        System.out.println("DEBUG: Processing notification for user: " + userId + " Type: " + type);
-
         // 1. Check Preferences
         if (!isNotificationEnabled(userId, type)) {
-            System.out.println("DEBUG: Notification suppressed by user preference.");
             return;
         }
 
         // 2. Check for Duplicates (Spam Prevention)
-        // Check if identical notification exists in last 2 minutes
         Date timeWindow = new Date(System.currentTimeMillis() - (2 * 60 * 1000));
         List<Notification> duplicates = notificationRepository.findByUserIdAndMessageAndCreatedAtAfter(userId, message,
                 timeWindow);
 
         if (!duplicates.isEmpty()) {
-            System.out.println("DEBUG: Duplicate notification suppressed (Spam Prevention).");
             return;
         }
 
@@ -51,7 +45,6 @@ public class NotificationService {
                 .build();
 
         notificationRepository.save(notification);
-        System.out.println("DEBUG: Notification saved with ID: " + notification.getId());
     }
 
     private boolean isNotificationEnabled(Long userId, String type) {

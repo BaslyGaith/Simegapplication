@@ -32,6 +32,7 @@ public class UtilisateurController {
     private final EmailService emailService;
     private final FileService dbFileStorageService;
     private final com.mission.simeg.Services.NotificationService notificationService;
+    private final com.mission.simeg.Repositories.PresenceRepository presenceRepository;
 
     @PostMapping
     public ResponseEntity<Utilisateur> createUtilisateur(@RequestBody Utilisateur utilisateur) {
@@ -56,19 +57,40 @@ public class UtilisateurController {
     }
 
     public UtilisateurResponse convert(Utilisateur user) {
+        // Logic for REAL-TIME Online status: Check if user has a Presence record for
+        // today
+        boolean isOnline = false;
+        try {
+            java.time.LocalDate today = java.time.LocalDate.now();
+            List<com.mission.simeg.Entites.Presence> todayPresences = presenceRepository.findByDate(today);
+            isOnline = todayPresences.stream()
+                    .anyMatch(p -> p.getUtilisateur() != null &&
+                            p.getUtilisateur().getId().equals(user.getId()) &&
+                            p.isPresence());
+        } catch (Exception e) {
+            System.err.println("Error checking online status: " + e.getMessage());
+        }
+
         return new UtilisateurResponse(
                 user.getId(), user.getNom(), user.getPrenom(), user.getEmail(), user.getPassword(), user.getPoste(),
                 user.getDepartement(), user.getPhone(),
                 user.isStatus(), user.getType(), user.getProfileImage(), user.getAnnualLeaveBalance(),
-                user.getSickLeaveBalance());
+                user.getSickLeaveBalance(), user.getSupervisor(), isOnline);
     }
 
     @GetMapping
     public ResponseEntity<List<UtilisateurResponse>> getAllUtilisateurs() {
+        System.out.println("DEBUG: [UtilisateurController] getAllUtilisateurs called");
         List<Utilisateur> utilisateurs = utilisateurService.getAllUtilisateurs();
         List<UtilisateurResponse> utilisateursres = new ArrayList<>();
         for (Utilisateur user : utilisateurs) {
-            utilisateursres.add(convert(user));
+            UtilisateurResponse res = convert(user);
+            utilisateursres.add(res);
+            if (user.getSupervisor() != null) {
+                System.out.println(
+                        "DEBUG: User " + user.getEmail() + " has supervisor: " + user.getSupervisor().getEmail()
+                                + " (Mapped in Response: " + (res.supervisor() != null) + ")");
+            }
         }
         return new ResponseEntity<>(utilisateursres, HttpStatus.OK);
     }
@@ -124,8 +146,17 @@ public class UtilisateurController {
     @PostMapping("/mail/{userId}")
     public ResponseEntity<String> sendMail(@PathVariable long userId) {
         Utilisateur user = utilisateurService.getUtilisateurById(userId);
-        emailService.sendEmailWithTemplate(user);
+        emailService.sendWelcomeEmail(user);
         return new ResponseEntity<String>("Mail sent", HttpStatus.OK);
+    }
+
+    @GetMapping("/supervisor/{id}")
+    public ResponseEntity<List<UtilisateurResponse>> getUtilisateursBySupervisor(@PathVariable Long id) {
+        List<Utilisateur> users = utilisateurService.getUtilisateursBySupervisor(id);
+        List<UtilisateurResponse> response = users.stream()
+                .map(this::convert)
+                .collect(Collectors.toList());
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("count")

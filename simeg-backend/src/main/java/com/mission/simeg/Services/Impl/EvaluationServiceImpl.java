@@ -2,6 +2,7 @@ package com.mission.simeg.Services.Impl;
 
 import com.mission.simeg.Entites.Enum.EvaluationStatus;
 import com.mission.simeg.Entites.Evaluation;
+import com.mission.simeg.Entites.Utilisateur;
 import com.mission.simeg.Repositories.EvaluationRepository;
 import com.mission.simeg.Services.EvaluationService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import java.util.List;
 public class EvaluationServiceImpl implements EvaluationService {
 
     private final EvaluationRepository evaluationRepository;
+    private final com.mission.simeg.Repositories.UtilisateurRepository utilisateurRepository;
     private final com.mission.simeg.Services.NotificationService notificationService;
 
     @Override
@@ -31,8 +33,16 @@ public class EvaluationServiceImpl implements EvaluationService {
         existing.setDateEvaluation(evaluation.getDateEvaluation());
         existing.setScoreGlobal(evaluation.getScoreGlobal());
         existing.setCommentaires(evaluation.getCommentaires());
-        existing.setObjectifsAtteints(evaluation.getObjectifsAtteints());
-        existing.setPointsAmeliorer(evaluation.getPointsAmeliorer());
+
+        // Update objectives
+        existing.getIndividualObjectives().clear();
+        if (evaluation.getIndividualObjectives() != null) {
+            evaluation.getIndividualObjectives().forEach(obj -> {
+                obj.setEvaluation(existing);
+                existing.getIndividualObjectives().add(obj);
+            });
+        }
+
         return evaluationRepository.save(existing);
     }
 
@@ -55,11 +65,6 @@ public class EvaluationServiceImpl implements EvaluationService {
     @Override
     public List<Evaluation> getByEvaluator(Long evaluateurId) {
         return evaluationRepository.findByEvaluateurId(evaluateurId);
-    }
-
-    @Override
-    public List<Evaluation> getByTeam(Long equipeId) {
-        return evaluationRepository.findByEquipeIdOrderByDateEvaluationDesc(equipeId);
     }
 
     @Override
@@ -96,23 +101,82 @@ public class EvaluationServiceImpl implements EvaluationService {
 
     @Override
     public Evaluation submitEvaluation(Long id) {
-        Evaluation evaluation = getById(id);
-        if (evaluation.getStatus() != EvaluationStatus.DRAFT && evaluation.getStatus() != EvaluationStatus.REJECTED) {
-            throw new IllegalStateException("Only DRAFT or REJECTED evaluations can be submitted.");
+        System.out.println("DEBUG: [EvaluationServiceImpl] START submit for ID: " + id);
+        try {
+            // 1. Fetch the evaluation with full details
+            Evaluation evaluation = evaluationRepository.findByIdWithUserAndSupervisor(id)
+                    .orElseThrow(() -> new RuntimeException("Evaluation not found with id: " + id));
+
+            Utilisateur evalue = evaluation.getEvalue();
+            if (evalue == null) {
+                System.err.println(
+                        "DEBUG: [EvaluationServiceImpl] CRITICAL: Evaluation " + id + " has no employee (evalue)!");
+                throw new IllegalStateException("This performance sheet is not linked to any employee.");
+            }
+
+            System.out.println("DEBUG: [EvaluationServiceImpl] Submitting sheet for: " + evalue.getNom() + " "
+                    + evalue.getPrenom() + " (" + evalue.getEmail() + ")");
+
+            // 2. Identify the Evaluator (N+1 -> vermeghelp -> self)
+            Utilisateur evaluator = null;
+
+            if (evalue.getSupervisor() != null) {
+                evaluator = evalue.getSupervisor();
+                System.out.println("DEBUG: [EvaluationServiceImpl] Strategy: N+1 -> " + evaluator.getEmail());
+            } else {
+                // Check if admin user exists as fallback
+                java.util.Optional<Utilisateur> fallbackAdmin = utilisateurRepository
+                        .findByEmail("vermeghelp@vermeg.com");
+                if (fallbackAdmin.isPresent()) {
+                    evaluator = fallbackAdmin.get();
+                    System.out.println(
+                            "DEBUG: [EvaluationServiceImpl] Strategy: Fallback Admin -> " + evaluator.getEmail());
+                } else {
+                    // Self-eval as absolute fallback
+                    evaluator = evalue;
+                    System.out.println("DEBUG: [EvaluationServiceImpl] Strategy: Self (No supervisor/admin found) -> "
+                            + evaluator.getEmail());
+                }
+            }
+
+            // 3. Update status and Conductory
+            evaluation.setEvaluateur(evaluator);
+            evaluation.setStatus(EvaluationStatus.SUBMITTED);
+
+            Evaluation saved = evaluationRepository.save(evaluation);
+            evaluationRepository.flush();
+
+            System.out.println("DEBUG: [EvaluationServiceImpl] DB Update Successful. Status set to SUBMITTED.");
+
+            // 4. Send Notification (Silent Fail)
+            try {
+                if (evaluator != null && !evaluator.getId().equals(evalue.getId())) {
+                    String msg = evalue.getPrenom() + " " + evalue.getNom()
+                            + " has submitted their performance evaluation for your review.";
+                    notificationService.createNotification(evaluator.getId(), msg, "TEAM");
+                }
+            } catch (Exception notifEx) {
+                System.err.println(
+                        "DEBUG: [EvaluationServiceImpl] Notification Warning (Non-Fatal): " + notifEx.getMessage());
+            }
+
+            return saved;
+        } catch (Exception e) {
+            System.err.println("DEBUG: [EvaluationServiceImpl] SUBMIT ERROR GLOBAL: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
         }
-        evaluation.setStatus(EvaluationStatus.PENDING);
-        return evaluationRepository.save(evaluation);
     }
 
     @Override
     public Evaluation completeEvaluation(Long id) {
         Evaluation evaluation = getById(id);
-        evaluation.setStatus(EvaluationStatus.COMPLETED);
+        evaluation.setStatus(EvaluationStatus.VALIDATED_BY_N1);
         Evaluation saved = evaluationRepository.save(evaluation);
 
         // Notify HR that a new evaluation is ready for validation
         String msg = "A new evaluation for " + saved.getEvalue().getPrenom() + " " + saved.getEvalue().getNom()
-                + " has been completed and is pending HR validation.";
+                + " has been validated by N+1 and is pending final HR validation.";
         notificationService.notifyRH(msg, "RH");
 
         return saved;
@@ -121,18 +185,18 @@ public class EvaluationServiceImpl implements EvaluationService {
     @Override
     public Evaluation validateByHR(Long id) {
         Evaluation evaluation = getById(id);
-        evaluation.setStatus(EvaluationStatus.VALIDATED_BY_HR);
+        evaluation.setStatus(EvaluationStatus.COMPLETED);
         Evaluation saved = evaluationRepository.save(evaluation);
 
         // Notify the employee
-        String employeeMsg = "YOUR SCORE IS OK! Your performance evaluation '" + saved.getTitre()
-                + "' has been VALIDATED by HR.";
+        String employeeMsg = "YOUR PERFORMANCE SHEET IS FINALIZED! Your evaluation '" + saved.getTitre()
+                + "' has received final validation by RH/Admin.";
         notificationService.createNotification(saved.getEvalue().getId(), employeeMsg, "RH");
 
         // Notify the evaluator (Manager)
         if (saved.getEvaluateur() != null) {
             String managerMsg = "The evaluation you submitted for " + saved.getEvalue().getPrenom() + " "
-                    + saved.getEvalue().getNom() + " has been VALIDATED by HR. Score is finalized.";
+                    + saved.getEvalue().getNom() + " has received global validation by RH. Score is finalized.";
             notificationService.createNotification(saved.getEvaluateur().getId(), managerMsg, "RH");
         }
 
@@ -142,20 +206,20 @@ public class EvaluationServiceImpl implements EvaluationService {
     @Override
     public Evaluation rejectByHR(Long id, String reason) {
         Evaluation evaluation = getById(id);
-        evaluation.setStatus(EvaluationStatus.REJECTED);
+        evaluation.setStatus(EvaluationStatus.MODIFICATION_REQUESTED);
         // We could store the reason in comments or a new field, but let's just use it
         // in the notification for now
         Evaluation saved = evaluationRepository.save(evaluation);
 
         // Notify the employee
-        String employeeMsg = "Your evaluation '" + saved.getTitre() + "' has been REJECTED by HR. Reason: " + reason
-                + ". Please revise it.";
+        String employeeMsg = "Your evaluation '" + saved.getTitre()
+                + "' has been returned for MODIFICATION by HR. Reason: " + reason;
         notificationService.createNotification(saved.getEvalue().getId(), employeeMsg, "RH");
 
         // Notify the evaluator (Manager)
         if (saved.getEvaluateur() != null) {
             String managerMsg = "The evaluation for " + saved.getEvalue().getPrenom() + " "
-                    + saved.getEvalue().getNom() + " was REJECTED by HR. Reason: " + reason;
+                    + saved.getEvalue().getNom() + " was returned for MODIFICATION by HR. Reason: " + reason;
             notificationService.createNotification(saved.getEvaluateur().getId(), managerMsg, "RH");
         }
 

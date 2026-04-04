@@ -68,10 +68,15 @@ public class ProjetController {
     }
 
     @PutMapping(path = "/{projectId}")
-    public Projet updateProject(@PathVariable long projectId, @RequestBody Projet project) {
-        Projet p = projetService.updateProjet(projectId, project);
-
-        return p;
+    public ResponseEntity<?> updateProject(@PathVariable long projectId, @RequestBody Projet project) {
+        try {
+            Projet p = projetService.updateProjet(projectId, project);
+            return ResponseEntity.ok(p);
+        } catch (com.mission.simeg.Exceptions.UnauthorizedAccessException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
     }
 
     @GetMapping(path = "/history/{id}")
@@ -98,14 +103,5 @@ public class ProjetController {
     @GetMapping(path = "/superviser/{id}")
     public List<Projet> getProjectsBySuperviserrId(@PathVariable long id) {
         return projetService.getProjectsBySupervisorId(id);
-    }
-
-    // Get project progress overview for leadership roles
-    @GetMapping(path = "/progress-overview/{userId}")
-    public ResponseEntity<List<com.mission.simeg.DTO.ProjectProgressDTO>> getProjectProgressOverview(
-            @PathVariable long userId) {
-        List<com.mission.simeg.DTO.ProjectProgressDTO> progressData = projetService
-                .getProjectProgressOverview(userId);
-        return new ResponseEntity<>(progressData, HttpStatus.OK);
     }
 }

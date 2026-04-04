@@ -18,11 +18,17 @@ public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {
 
     List<Evaluation> findByEvaluateurId(Long evaluateurId);
 
-    List<Evaluation> findByEquipeId(Long equipeId);
-
     List<Evaluation> findByStatus(EvaluationStatus status);
 
     List<Evaluation> findByEvalueIdAndStatus(Long userId, EvaluationStatus status);
 
-    List<Evaluation> findByEquipeIdOrderByDateEvaluationDesc(Long equipeId);
+    @Query("SELECT e FROM Evaluation e " +
+            "LEFT JOIN FETCH e.evalue u " +
+            "LEFT JOIN FETCH u.supervisor " +
+            "LEFT JOIN FETCH e.individualObjectives " +
+            "LEFT JOIN FETCH e.evaluateur " +
+            "LEFT JOIN FETCH e.campaign " +
+            "WHERE e.id = :id")
+    java.util.Optional<Evaluation> findByIdWithUserAndSupervisor(
+            @org.springframework.data.repository.query.Param("id") Long id);
 }

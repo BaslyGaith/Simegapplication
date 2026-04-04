@@ -43,27 +43,26 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendEmailWithTemplate(Utilisateur user) {
-        // Créer une instance de MimeMessage à l'aide de la fonction JavaMailSender
+    public void sendWelcomeEmail(Utilisateur user) {
+        if (emailSender == null) {
+            System.err.println("Email service disabled: JavaMailSender not configured.");
+            return;
+        }
+
         MimeMessage message = emailSender.createMimeMessage();
 
         try {
             MimeMessageHelper helper = new MimeMessageHelper(message, MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED,
                     "UTF-8");
 
-            // Définir l'adresse électronique du destinataire
             helper.setTo(user.getEmail());
+            helper.setSubject("Welcome to SIMEG - Your Account is Ready");
 
-            // Définir l'objet de l'e-mail
-            helper.setSubject("Subscription Alert");
-
-            // Charger le modèle de courrier électronique à partir d'un fichier ou d'une
-            // chaîne de caractères
             String emailTemplate = "<!DOCTYPE html>\n" +
                     "<html lang=\"en\">\n" +
                     "<head>\n" +
                     "    <meta charset=\"UTF-8\">\n" +
-                    "    <title>Welcome to HR Manager Portal</title>\n" +
+                    "    <title>Welcome to SIMEG Portal</title>\n" +
                     "    <style>\n" +
                     "        .container {\n" +
                     "            font-family: Arial, sans-serif;\n" +
@@ -76,7 +75,7 @@ public class EmailServiceImpl implements EmailService {
                     "            margin: auto;\n" +
                     "        }\n" +
                     "        h2 {\n" +
-                    "            color: #4CAF50;\n" + // Changed to a more neutral, welcoming color
+                    "            color: #E21F26;\n" + // Vermeg Red
                     "        }\n" +
                     "        .info {\n" +
                     "            font-size: 14px;\n" +
@@ -84,16 +83,16 @@ public class EmailServiceImpl implements EmailService {
                     "        }\n" +
                     "        .highlight {\n" +
                     "            font-weight: bold;\n" +
-                    "            color: #4CAF50;\n" + // Matched the color with the header
+                    "            color: #E21F26;\n" +
                     "        }\n" +
                     "    </style>\n" +
                     "</head>\n" +
                     "<body>\n" +
                     "    <div class=\"container\">\n" +
-                    "        <h2>Welcome to HR Manager Portal!</h2>\n" +
+                    "        <h2>Welcome to SIMEG!</h2>\n" +
                     "        <p>Hello {{username}},</p>\n" +
                     "        <p class=\"info\">\n" +
-                    "            Your HR Manager account has been successfully created. We're excited to have you onboard and look forward to helping you manage your HR tasks effectively.\n"
+                    "            Your SIMEG account has been successfully created. We're excited to have you onboard and look forward to helping you manage your tasks and evaluations effectively.\n"
                     +
                     "        </p>\n" +
                     "        <p class=\"info\">\n" +
@@ -102,34 +101,29 @@ public class EmailServiceImpl implements EmailService {
                     "            <strong>Registration Date:</strong> {{date}}\n" +
                     "        </p>\n" +
                     "        <p class=\"info\">\n" +
-                    "            Start by visiting your Dashboard to customize your profile and explore the features available to you.\n"
+                    "            Start by visiting your Dashboard to explore the features available to you.\n"
                     +
                     "        </p>\n" +
-                    "        <p>Best regards,<br>Your HR Portal Team</p>\n" +
+                    "        <p>Best regards,<br>The SIMEG Team</p>\n" +
                     "    </div>\n" +
                     "</body>\n" +
                     "</html>";
 
-            // Remplacer les espaces réservés par des valeurs réelles
-            // Get current date
             Date currentDate = new Date();
-
-            // Format the date as a string
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
             String formattedDate = dateFormat.format(currentDate);
 
-            emailTemplate = emailTemplate.replace("{{date}}", currentDate.toString());
+            emailTemplate = emailTemplate.replace("{{date}}", formattedDate);
             emailTemplate = emailTemplate.replace("{{email}}", user.getEmail());
             emailTemplate = emailTemplate.replace("{{username}}", user.getPrenom() + " " + user.getNom());
 
-            // Définir le contenu de l'e-mail en HTML
             helper.setText(emailTemplate, true);
-
-            // Envoyer l'email
             emailSender.send(message);
+            System.out.println("Welcome email sent to: " + user.getEmail());
         } catch (MessagingException e) {
-            // Handle messaging exceptions
-            throw new RuntimeException(e);
+            System.err.println("Failed to send welcome email to " + user.getEmail() + ": " + e.getMessage());
+        } catch (Exception e) {
+            System.err.println("Internal error sending email: " + e.getMessage());
         }
     }
 

@@ -20,22 +20,15 @@ public class ProjectScheduler {
     public void checkProjectDeadlines() {
         List<Projet> projects = projetRepository.findAllWithTaches();
 
-        // Create a Calendar instance to get today at 00:00:00
-        java.util.Calendar calendar = java.util.Calendar.getInstance();
-        calendar.set(java.util.Calendar.HOUR_OF_DAY, 0);
-        calendar.set(java.util.Calendar.MINUTE, 0);
-        calendar.set(java.util.Calendar.SECOND, 0);
-        calendar.set(java.util.Calendar.MILLISECOND, 0);
-        java.util.Date todayMidnight = calendar.getTime();
-
+        java.time.LocalDate today = java.time.LocalDate.now();
         for (Projet project : projects) {
             // Check if end date is strictly before today
-            if (project.getEndDate() != null && project.getEndDate().before(todayMidnight)) {
+            if (project.getEndDate() != null && project.getEndDate().isBefore(today)) {
 
                 String status = project.getStatus() != null ? project.getStatus().toUpperCase() : "";
 
                 // Skip if already completed/closed
-                if ("COMPLETED".equals(status) || "CLOSED".equals(status) || "DONE".equals(status)) {
+                if ("CLOSED".equals(status)) {
                     continue;
                 }
 
@@ -56,7 +49,7 @@ public class ProjectScheduler {
 
                 if (!hasPendingTasks) {
                     // Auto-complete project
-                    project.setStatus("COMPLETED");
+                    project.setStatus("CLOSED");
                     projetRepository.save(project);
                     System.out.println("Project " + project.getProjectName() + " has been auto-completed.");
 

@@ -34,5 +34,11 @@ public interface TacheRepository extends JpaRepository<Tache, Long> {
     @Query("SELECT t FROM Tache t WHERE t.isSupportRequest = true ORDER BY t.createdAt DESC")
     List<Tache> findAllSupportRequests();
 
+    @Query("SELECT t FROM Tache t JOIN t.membres m WHERE m.id = :userId " +
+            "AND ((t.dateDebut <= :end AND t.dateFin >= :start))")
+    List<Tache> findOverlappingTasksForUser(@Param("userId") Long userId,
+            @Param("start") java.time.LocalDate start,
+            @Param("end") java.time.LocalDate end);
+
     // List<List<SousTache>> findvalidatedChecklistsByUser(long userId);
 }

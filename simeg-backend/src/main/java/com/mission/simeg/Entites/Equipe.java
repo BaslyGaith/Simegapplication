@@ -31,8 +31,10 @@ public class Equipe {
     Departement departement;
     LocalDate creationDate;
     @Builder.Default
+    @com.fasterxml.jackson.annotation.JsonProperty("deleted")
     boolean deleted = false;
     @Builder.Default
+    @com.fasterxml.jackson.annotation.JsonProperty("nonRemovable")
     boolean nonRemovable = false;
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
@@ -125,18 +127,22 @@ public class Equipe {
         this.creationDate = creationDate;
     }
 
+    @com.fasterxml.jackson.annotation.JsonProperty("deleted")
     public boolean isDeleted() {
         return deleted;
     }
 
+    @com.fasterxml.jackson.annotation.JsonProperty("deleted")
     public void setDeleted(boolean deleted) {
         this.deleted = deleted;
     }
 
+    @com.fasterxml.jackson.annotation.JsonProperty("nonRemovable")
     public boolean isNonRemovable() {
         return nonRemovable;
     }
 
+    @com.fasterxml.jackson.annotation.JsonProperty("nonRemovable")
     public void setNonRemovable(boolean nonRemovable) {
         this.nonRemovable = nonRemovable;
     }

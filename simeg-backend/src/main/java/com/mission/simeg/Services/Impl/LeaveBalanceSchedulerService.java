@@ -1,6 +1,10 @@
 package com.mission.simeg.Services.Impl;
 
 import com.mission.simeg.Entites.Utilisateur;
+import com.mission.simeg.Entites.Enum.LeaveType;
+import com.mission.simeg.Entites.LeaveRequest;
+import com.mission.simeg.Entites.Enum.LeaveRequestStatus;
+import com.mission.simeg.Repositories.LeaveRequestRepository;
 import com.mission.simeg.Repositories.UtilisateurRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -8,23 +12,31 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class LeaveBalanceSchedulerService {
+public class LeaveBalanceSchedulerService implements org.springframework.boot.ApplicationRunner {
 
     private final UtilisateurRepository utilisateurRepository;
+    private final LeaveRequestRepository leaveRequestRepository;
+
+    @Override
+    @Transactional
+    public void run(org.springframework.boot.ApplicationArguments args) throws Exception {
+        initializeBalances();
+    }
 
     /**
      * Runs on the 1st of every month at midnight.
      * Adds 1.83 days to the annual leave balance of every active user.
-     * Capped at 22 days per year (simplified logic: if it's the start of the year,
-     * we reset or just let it accrue).
      */
     @Scheduled(cron = "0 0 0 1 * ?")
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = { "users", "users_list", "org_chart" }, allEntries = true)
     public void addMonthlyLeaveAccrual() {
         log.info("Starting monthly leave accrual...");
         List<Utilisateur> activeUsers = utilisateurRepository.findAll().stream()
@@ -33,7 +45,6 @@ public class LeaveBalanceSchedulerService {
 
         for (Utilisateur user : activeUsers) {
             double currentBalance = user.getAnnualLeaveBalance() != null ? user.getAnnualLeaveBalance() : 0.0;
-            // Incremental accrual: 1.83 per month approx. 22 per year
             double newBalance = Math.min(22.0, currentBalance + 1.83);
             user.setAnnualLeaveBalance(newBalance);
         }
@@ -44,51 +55,81 @@ public class LeaveBalanceSchedulerService {
     /**
      * Runs on the 1st of January every year at midnight.
      * Resets sick leave balance to 10 days.
-     * Optionally resets or caps annual leave balance.
      */
     @Scheduled(cron = "0 0 0 1 1 ?")
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = { "users", "users_list", "org_chart" }, allEntries = true)
     public void resetYearlyBalances() {
         log.info("Starting yearly leave balance reset...");
         List<Utilisateur> allUsers = utilisateurRepository.findAll();
 
         for (Utilisateur user : allUsers) {
-            // Sick leave resets to 10 every year
             user.setSickLeaveBalance(10.0);
-
-            // For Annual leave, the user said "max 22 every years".
-            // If they didn't use it, it might carry over or reset.
-            // Given "re next year", I'll reset it to 0 and let it accrue,
-            // OR set it to 1.83 for January.
-            // Let's set it to 1.83 for January (first accrual of the year).
-            user.setAnnualLeaveBalance(1.83);
+            user.setAnnualLeaveBalance(1.83); // Reset to Jan month accrual
         }
         utilisateurRepository.saveAll(allUsers);
         log.info("Yearly leave balance reset completed.");
     }
 
     /**
-     * Initialize balances for existing users if they are null.
-     * Runs once on application startup.
+     * Initialize/Sync balances based on monthly accrual minus taken days.
      */
-    @jakarta.annotation.PostConstruct
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = { "users", "users_list", "org_chart" }, allEntries = true)
     public void initializeBalances() {
+        log.info(">>> [DEBUG] Starting leave balance sync...");
         List<Utilisateur> users = utilisateurRepository.findAll();
-        boolean updated = false;
+        LocalDate now = LocalDate.now();
+        int currentMonth = now.getMonthValue(); // 2 for February
+        int currentYear = now.getYear();
+        double accrualRate = 1.83;
+        double totalAccruedSoFar = currentMonth * accrualRate;
+
+        List<LeaveRequest> allApprovedLeaves = leaveRequestRepository.findByStatus(LeaveRequestStatus.APPROVED);
+
+        StringBuilder debugLog = new StringBuilder();
+        debugLog.append("Leave Balance Sync Log - ").append(now).append("\n");
+        debugLog.append("Accrued so far: ").append(totalAccruedSoFar).append(" (").append(currentMonth)
+                .append(" months)\n\n");
+
         for (Utilisateur user : users) {
-            if (user.getAnnualLeaveBalance() == null) {
-                user.setAnnualLeaveBalance(22.0);
-                updated = true;
-            }
-            if (user.getSickLeaveBalance() == null) {
-                user.setSickLeaveBalance(10.0);
-                updated = true;
-            }
+            final String userEmail = user.getEmail();
+
+            // Calculate taken annual leave days for THIS YEAR (2026)
+            double takenAnnual = allApprovedLeaves.stream()
+                    .filter(lr -> lr.getRequester() != null && userEmail.equalsIgnoreCase(lr.getRequester().getEmail()))
+                    .filter(lr -> lr.getLeaveType() == LeaveType.ANNUAL)
+                    .filter(lr -> lr.getStartDate() != null && lr.getStartDate().getYear() == currentYear)
+                    .mapToDouble(LeaveRequest::getTotalDays)
+                    .sum();
+
+            // Calculate taken sick leave days for THIS YEAR
+            double takenSick = allApprovedLeaves.stream()
+                    .filter(lr -> lr.getRequester() != null && userEmail.equalsIgnoreCase(lr.getRequester().getEmail()))
+                    .filter(lr -> lr.getLeaveType() == LeaveType.SICK)
+                    .filter(lr -> lr.getStartDate() != null && lr.getStartDate().getYear() == currentYear)
+                    .mapToDouble(LeaveRequest::getTotalDays)
+                    .sum();
+
+            double newAnnualBalance = Math.round((totalAccruedSoFar - takenAnnual) * 100.0) / 100.0;
+            double newSickBalance = Math.round((10.0 - takenSick) * 100.0) / 100.0;
+
+            user.setAnnualLeaveBalance(newAnnualBalance);
+            user.setSickLeaveBalance(newSickBalance);
+
+            debugLog.append("User: ").append(userEmail)
+                    .append(" | Taken Annual: ").append(takenAnnual)
+                    .append(" | New Balance: ").append(newAnnualBalance).append("\n");
         }
-        if (updated) {
-            utilisateurRepository.saveAll(users);
-            log.info("Initialized leave balances for existing users.");
+
+        utilisateurRepository.saveAll(users);
+
+        try {
+            java.nio.file.Files.writeString(java.nio.file.Paths.get("debug_leave_sync.txt"), debugLog.toString());
+        } catch (Exception e) {
+            log.error("Failed to write debug log: {}", e.getMessage());
         }
+
+        log.info(">>> [DEBUG] Leave balance sync completed. See debug_leave_sync.txt");
     }
 }

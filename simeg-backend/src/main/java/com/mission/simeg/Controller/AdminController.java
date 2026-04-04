@@ -30,9 +30,6 @@ public class AdminController {
                                          // default or exact name
                     "equipe_membres", // Join table for Equipe-Utilisateur if exists
                     "evaluation",
-                    "feed_back", // Check mapping
-                    "feedback360",
-                    "feedback_response",
                     "file_entity",
                     "groupe",
                     "leave_request",

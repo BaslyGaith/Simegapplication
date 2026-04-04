@@ -19,6 +19,9 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
         // Find all pending requests for an approver
         List<LeaveRequest> findByApproverIdAndStatus(Long approverId, LeaveRequestStatus status);
 
+        // Find all requests for an approver (history)
+        List<LeaveRequest> findByApproverId(Long approverId);
+
         // Find all requests by status
         List<LeaveRequest> findByStatus(LeaveRequestStatus status);
 
@@ -51,4 +54,43 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
         @Query("SELECT lr FROM LeaveRequest lr WHERE lr.status = 'APPROVED' " +
                         "AND :targetDate BETWEEN lr.startDate AND lr.endDate")
         List<LeaveRequest> findApprovedLeavesOnDate(@Param("targetDate") LocalDate targetDate);
+
+        @Query("SELECT lr FROM LeaveRequest lr WHERE " +
+                        "(lr.requester.id IN (SELECT u.id FROM Utilisateur u JOIN u.equipes e WHERE e.chef.id = :managerId OR e.director.id = :managerId) "
+                        +
+                        "OR lr.requester.supervisor.id = :managerId) "
+                        +
+                        "AND ((MONTH(lr.startDate) = :month AND YEAR(lr.startDate) = :year) " +
+                        "OR (MONTH(lr.endDate) = :month AND YEAR(lr.endDate) = :year) " +
+                        "OR (lr.startDate < :startOfMonth AND lr.endDate > :endOfMonth))")
+        List<LeaveRequest> findTeamLeavesForMonth(@Param("managerId") Long managerId,
+                        @Param("month") int month,
+                        @Param("year") int year,
+                        @Param("startOfMonth") LocalDate startOfMonth,
+                        @Param("endOfMonth") LocalDate endOfMonth);
+
+        @Query("SELECT lr FROM LeaveRequest lr WHERE lr.requester.id <> :userId " +
+                        "AND (lr.status = 'APPROVED' OR lr.status = 'PENDING') " +
+                        "AND (" +
+                        "     lr.requester.id IN (SELECT m.id FROM Utilisateur u JOIN u.equipes eq JOIN eq.membres m WHERE u.id = :userId) "
+                        +
+                        "     OR lr.requester.id IN (SELECT eq.chef.id FROM Utilisateur u JOIN u.equipes eq WHERE u.id = :userId) "
+                        +
+                        "     OR lr.requester.id IN (SELECT eq.director.id FROM Utilisateur u JOIN u.equipes eq WHERE u.id = :userId) "
+                        +
+                        "     OR lr.requester.supervisor.id = (SELECT u.supervisor.id FROM Utilisateur u WHERE u.id = :userId AND u.supervisor IS NOT NULL) "
+                        +
+                        "     OR lr.requester.id = (SELECT u.supervisor.id FROM Utilisateur u WHERE u.id = :userId) " +
+                        ") " +
+                        "AND ((lr.startDate <= :endDate AND lr.endDate >= :startDate))")
+        List<LeaveRequest> findTeamOverlappingLeaves(@Param("userId") Long userId,
+                        @Param("startDate") LocalDate startDate,
+                        @Param("endDate") LocalDate endDate);
+
+        @Query("SELECT lr FROM LeaveRequest lr WHERE lr.requester.id = :userId " +
+                        "AND (lr.status = 'APPROVED' OR lr.status = 'PENDING') " +
+                        "AND (lr.startDate <= :endDate AND lr.endDate >= :startDate)")
+        List<LeaveRequest> findOverlappingLeavesForUser(@Param("userId") Long userId,
+                        @Param("startDate") LocalDate startDate,
+                        @Param("endDate") LocalDate endDate);
 }

@@ -66,19 +66,22 @@ public class LeaveRequestController {
     }
 
     @GetMapping("/attachment/{fileId}")
-    public ResponseEntity<Resource> downloadAttachment(@PathVariable Long fileId) {
+    public ResponseEntity<Resource> downloadAttachment(
+            @PathVariable Long fileId,
+            @RequestParam(required = false, defaultValue = "false") boolean download) {
         try {
-            // Using existing FileService's getAllFiles for now or better create getFileById
-            // Since FileService.getFile(userId) is for profile pic.
-            // I'll add getFileById to FileService
-            FileEntity dbFile = fileService.getAllFiles().stream()
-                    .filter(f -> f.getId() == fileId)
-                    .findFirst()
-                    .orElseThrow(() -> new RuntimeException("File not found"));
+            FileEntity dbFile = fileService.getFileById(fileId);
+
+            HttpHeaders headers = new HttpHeaders();
+            if (download) {
+                headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + dbFile.getFileName() + "\"");
+            } else {
+                headers.add(HttpHeaders.CONTENT_DISPOSITION, "inline");
+            }
 
             return ResponseEntity.ok()
+                    .headers(headers)
                     .contentType(MediaType.parseMediaType(dbFile.getFileType()))
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + dbFile.getFileName() + "\"")
                     .body(new ByteArrayResource(dbFile.getData()));
         } catch (Exception e) {
             return ResponseEntity.notFound().build();
@@ -109,6 +112,11 @@ public class LeaveRequestController {
     @GetMapping("/pending/{approverId}")
     public ResponseEntity<List<LeaveRequest>> getPendingForApproval(@PathVariable Long approverId) {
         return ResponseEntity.ok(leaveRequestService.getPendingRequestsForApprover(approverId));
+    }
+
+    @GetMapping("/history/{approverId}")
+    public ResponseEntity<List<LeaveRequest>> getHistoryForApprover(@PathVariable Long approverId) {
+        return ResponseEntity.ok(leaveRequestService.getHistoryByApprover(approverId));
     }
 
     // Count pending requests for an approver
@@ -199,5 +207,24 @@ public class LeaveRequestController {
     @GetMapping("/today/manager/{managerId}")
     public ResponseEntity<List<LeaveRequest>> getTodayLeavesForManager(@PathVariable Long managerId) {
         return ResponseEntity.ok(leaveRequestService.getEmployeesOnLeaveTodayForManager(managerId));
+    }
+
+    // Get team leave calendar for a specific month
+    @GetMapping("/team-calendar/{managerId}")
+    public ResponseEntity<List<LeaveRequest>> getTeamCalendarForMonth(
+            @PathVariable Long managerId,
+            @RequestParam int month,
+            @RequestParam int year) {
+        return ResponseEntity.ok(leaveRequestService.getTeamLeavesForMonth(managerId, month, year));
+    }
+
+    // AI-Driven Risk Analysis endpoint
+    @GetMapping("/{requestId}/analyze-risk")
+    public ResponseEntity<com.mission.simeg.DTO.LeaveRiskAnalysisDTO> analyzeRisk(@PathVariable Long requestId) {
+        try {
+            return ResponseEntity.ok(leaveRequestService.analyzeRisk(requestId));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 }

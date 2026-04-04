@@ -2,8 +2,9 @@ package com.mission.simeg.Entites.Enum;
 
 public enum EvaluationStatus {
     DRAFT,
-    PENDING,
+    SUBMITTED,
+    VALIDATED_BY_N1,
+    MODIFICATION_REQUESTED,
     COMPLETED,
-    VALIDATED_BY_HR,
     REJECTED
 }

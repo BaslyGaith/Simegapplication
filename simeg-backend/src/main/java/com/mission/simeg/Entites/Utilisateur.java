@@ -101,10 +101,11 @@ public class Utilisateur implements UserDetails {
     // Hierarchical Organization Chart relationships
     @ManyToOne
     @JoinColumn(name = "supervisor_id")
-    @JsonIgnore
+    // @JsonIgnore - Removed to allow frontend to read hierarchy
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    @JsonIgnoreProperties("subordinates")
+    @JsonIgnoreProperties({ "subordinates", "password", "roles", "equipes", "equipesGerees", "tachesAssignees",
+            "evaluationsRecues", "evaluationsDonnees", "objectifs", "presences" })
     Utilisateur supervisor;
 
     @OneToMany(mappedBy = "supervisor", fetch = FetchType.EAGER)

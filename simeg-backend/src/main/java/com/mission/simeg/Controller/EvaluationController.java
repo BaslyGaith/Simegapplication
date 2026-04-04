@@ -60,12 +60,6 @@ public class EvaluationController {
         return ResponseEntity.ok(evaluations);
     }
 
-    @GetMapping("/team/{equipeId}")
-    public ResponseEntity<List<Evaluation>> getByTeam(@PathVariable Long equipeId) {
-        List<Evaluation> evaluations = evaluationService.getByTeam(equipeId);
-        return ResponseEntity.ok(evaluations);
-    }
-
     @GetMapping("/status/{status}")
     public ResponseEntity<List<Evaluation>> getByStatus(@PathVariable EvaluationStatus status) {
         List<Evaluation> evaluations = evaluationService.getByStatus(status);
@@ -73,9 +67,30 @@ public class EvaluationController {
     }
 
     @PatchMapping("/{id}/submit")
-    public ResponseEntity<Evaluation> submitEvaluation(@PathVariable Long id) {
-        Evaluation evaluation = evaluationService.submitEvaluation(id);
-        return ResponseEntity.ok(evaluation);
+    public ResponseEntity<?> submitEvaluation(@PathVariable Long id) {
+        try {
+            System.out.println("DEBUG: [EvaluationController] START submit for ID: " + id);
+            Evaluation evaluation = evaluationService.submitEvaluation(id);
+            System.out.println("DEBUG: [EvaluationController] SUCCESS for ID: " + id);
+            return ResponseEntity.ok(evaluation);
+        } catch (IllegalStateException e) {
+            System.err.println("DEBUG: [EvaluationController] IllegalStateException: " + e.getMessage());
+            return ResponseEntity.badRequest().body(java.util.Map.of("error", e.getMessage()));
+        } catch (Exception e) {
+            System.err.println("DEBUG: [EvaluationController] CRITICAL ERROR: " + e.getMessage());
+            e.printStackTrace();
+
+            // Return full error details to the frontend for debugging
+            java.io.StringWriter sw = new java.io.StringWriter();
+            java.io.PrintWriter pw = new java.io.PrintWriter(sw);
+            e.printStackTrace(pw);
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(java.util.Map.of(
+                            "error", e.getMessage() != null ? e.getMessage() : "Unknown error",
+                            "type", e.getClass().getSimpleName(),
+                            "stackTrace", sw.toString()));
+        }
     }
 
     @PatchMapping("/{id}/complete")

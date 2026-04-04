@@ -13,4 +13,5 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     List<Notification> findByUserIdAndIsReadFalse(Long userId);
 
     List<Notification> findByUserIdAndMessageAndCreatedAtAfter(Long userId, String message, java.util.Date date);
+    void deleteByUserId(Long userId);
 }

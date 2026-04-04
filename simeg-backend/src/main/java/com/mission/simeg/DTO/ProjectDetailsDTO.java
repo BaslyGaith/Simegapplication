@@ -18,8 +18,9 @@ public class ProjectDetailsDTO {
     private String projectName;
     private String projectDesc;
     private String status;
-    private LocalDateTime startDate;
-    private Date endDate;
+    private java.time.LocalDate startDate;
+    private java.time.LocalDate endDate;
+
     private TeamDTO team;
     private List<TaskDTO> taches;
 

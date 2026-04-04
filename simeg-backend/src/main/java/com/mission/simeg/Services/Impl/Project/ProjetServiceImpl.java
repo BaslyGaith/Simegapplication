@@ -8,13 +8,11 @@ import com.mission.simeg.Repositories.ProjetRepository;
 import com.mission.simeg.Services.Projet.ProjetService;
 import com.mission.simeg.Exceptions.UnauthorizedAccessException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import com.mission.simeg.Entites.ProjetHistorique;
@@ -59,8 +57,8 @@ public class ProjetServiceImpl implements ProjetService {
                     "You don't have permission to create projects. Only administrators, directors, managers, RH, and financial roles can create projects.");
         }
 
-        logger.info("[PROJECT CREATE] User {} (Role: {}) is creating a new project",
-                currentUser.getEmail(), role);
+        logger.info("[PROJECT CREATE] User {} (Role: {}) is creating a new project: '{}'",
+                currentUser.getEmail(), role, p.getProjectName());
 
         Equipe team = null;
         if (teamId != null) {
@@ -77,8 +75,9 @@ public class ProjetServiceImpl implements ProjetService {
             p.setStatus("OPEN");
         }
 
-        LocalDateTime now = LocalDateTime.now();
-        p.setStartDate(now);
+        if (p.getStartDate() == null) {
+            p.setStartDate(java.time.LocalDate.now());
+        }
 
         Projet project = projectRepository.save(p);
 
@@ -122,12 +121,61 @@ public class ProjetServiceImpl implements ProjetService {
     }
 
     @Override
+    @Transactional
     public Projet updateProjet(Long projectId, Projet project) {
+        if (projectId == null) {
+            throw new IllegalArgumentException("Project ID cannot be null");
+        }
         Projet existingProject = projectRepository.findById(projectId)
                 .orElseThrow(() -> new RuntimeException("Project not found"));
 
+        // Permission check
+        Utilisateur currentUser = getCurrentUserEntity();
+        if (currentUser == null) {
+            throw new UnauthorizedAccessException("Unauthorized: You must be logged in to update a project");
+        }
+
+        TypeUser role = currentUser.getType();
+        boolean isElevated = role == TypeUser.ADMINISTRATEUR || role == TypeUser.RH ||
+                role == TypeUser.DIRECTOR || role == TypeUser.FINANCIAL || role == TypeUser.MANAGER;
+
+        // Special case: check if user is the chef/director of the current project's
+        // team
+        boolean isTeamLead = false;
+        if (existingProject.getTeam() != null) {
+            if (existingProject.getTeam().getChef() != null
+                    && existingProject.getTeam().getChef().getId().equals(currentUser.getId())) {
+                isTeamLead = true;
+            }
+            if (existingProject.getTeam().getDirector() != null
+                    && existingProject.getTeam().getDirector().getId().equals(currentUser.getId())) {
+                isTeamLead = true;
+            }
+        }
+
+        if (!isElevated && !isTeamLead) {
+            throw new UnauthorizedAccessException("You don't have permission to update this project.");
+        }
+
         String oldStatus = existingProject.getStatus();
-        Equipe oldTeam = existingProject.getTeam(); // Store old team to compare later if needed
+        Equipe oldTeam = existingProject.getTeam();
+
+        // Check if dates are changing
+        boolean startDateChanged = (project.getStartDate() != null
+                && !project.getStartDate().equals(existingProject.getStartDate()));
+        boolean endDateChanged = (project.getEndDate() != null
+                && !project.getEndDate().equals(existingProject.getEndDate()));
+
+        if ((startDateChanged || endDateChanged) && existingProject.getTaches() != null
+                && !existingProject.getTaches().isEmpty()) {
+            boolean hasActiveTasks = existingProject.getTaches().stream()
+                    .anyMatch(t -> t.getStatus() == TacheStatus.IN_PROGRESS);
+
+            if (hasActiveTasks) {
+                throw new RuntimeException(
+                        "Cannot change project dates while there are tasks in 'In Progress' status. Please complete or cancel them first.");
+            }
+        }
 
         // Update fields
         existingProject.setProjectName(project.getProjectName());
@@ -135,6 +183,23 @@ public class ProjetServiceImpl implements ProjetService {
         existingProject.setStartDate(project.getStartDate());
         existingProject.setEndDate(project.getEndDate());
         existingProject.setStatus(project.getStatus());
+
+        // Re-open logic: If project was CLOSED/DONE but due date is extended to the
+        // future, move back to ACTIVE
+        java.time.LocalDate newEndDate = existingProject.getEndDate();
+        java.time.LocalDate today = java.time.LocalDate.now();
+        if ("CLOSED".equalsIgnoreCase(oldStatus)
+                && newEndDate != null && newEndDate.isAfter(today)) {
+
+            // Only auto-reopen if the user didn't manually pick a different terminal status
+            if ("CLOSED".equalsIgnoreCase(existingProject.getStatus())) {
+                existingProject.setStatus("ACTIVE");
+                saveHistory(existingProject, TypeHistoriqueProjet.MODIFICATION,
+                        "Project Re-opened (End Date extended to future)", getCurrentUserName());
+                logger.info("[PROJECT RE-OPEN] Project '{}' automatically set to ACTIVE due to date extension",
+                        existingProject.getProjectName());
+            }
+        }
 
         // Update Relationship with Team if team is provided
         if (project.getTeam() != null && project.getTeam().getId() > 0) {
@@ -196,6 +261,9 @@ public class ProjetServiceImpl implements ProjetService {
 
     @Override
     public void deleteProjet(Long projectId) {
+        if (projectId == null) {
+            throw new IllegalArgumentException("Project ID cannot be null");
+        }
         Projet project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new RuntimeException("Project not found"));
 
@@ -214,12 +282,15 @@ public class ProjetServiceImpl implements ProjetService {
         }
 
         List<ProjetHistorique> history = projetHistoriqueRepository.findByProjetIdOrderByDateDesc(projectId);
-        projetHistoriqueRepository.deleteAll(history);
+        if (history != null && !history.isEmpty()) {
+            projetHistoriqueRepository.deleteAll(history);
+        }
 
         projectRepository.delete(project);
     }
 
     @Override
+    @Transactional
     public com.mission.simeg.DTO.ProjectDetailsDTO getProjetById(Long projectId) {
         logger.info("[ACCESS CHECK] User attempting to access project ID: {}", projectId);
 
@@ -281,6 +352,7 @@ public class ProjetServiceImpl implements ProjetService {
             throw new UnauthorizedAccessException("You don't have permission to access this project");
         }
 
+        sanitizeProjectStatus(projet);
         return convertToProjectDetailsDTO(projet);
     }
 
@@ -356,25 +428,72 @@ public class ProjetServiceImpl implements ProjetService {
         boolean statusChanged = false;
         String oldStatus = currentStatus;
 
-        if (project.getTeam() == null) {
-            if (!"OPEN".equalsIgnoreCase(currentStatus) && !"DONE".equalsIgnoreCase(currentStatus)
-                    && !"CLOSED".equalsIgnoreCase(currentStatus)) {
-                project.setStatus("OPEN");
-                statusChanged = true;
+        // Auto-completion logic: Check if all tasks are done and due date has passed
+        List<Tache> tasks = project.getTaches();
+        boolean allTasksDone = false;
+        if (tasks != null && !tasks.isEmpty()) {
+            allTasksDone = tasks.stream()
+                    .allMatch(t -> t.getStatus() == TacheStatus.RESOLVED || t.getStatus() == TacheStatus.REJECTED);
+        }
+
+        java.time.LocalDate today = java.time.LocalDate.now();
+        boolean pastDueDate = project.getEndDate() != null
+                && (project.getEndDate().isBefore(today) || project.getEndDate().isEqual(today));
+
+        // 1. Auto-closure logic: If all tasks are finished AND the due date is
+        // reached/passed, mark as CLOSED
+        if (allTasksDone && pastDueDate && !"CLOSED".equalsIgnoreCase(currentStatus)) {
+            project.setStatus("CLOSED");
+            statusChanged = true;
+        }
+
+        // 2. Overdue Alert Logic: If project is past deadline and tasks are NOT
+        // finished
+        if (!allTasksDone && pastDueDate && !"CLOSED".equalsIgnoreCase(currentStatus)) {
+            // Check history to avoid duplicate alerts
+            boolean alreadyAlerted = projetHistoriqueRepository.findByProjetIdOrderByDateDesc(project.getId()).stream()
+                    .anyMatch(h -> "OVERDUE_ALERT".equals(h.getAction()));
+
+            if (!alreadyAlerted) {
+                String message = "⚠️ Project ALERT: '" + project.getProjectName() + "' passed its deadline ("
+                        + project.getEndDate() + ") with incomplete tasks.";
+                if (project.getTeam() != null) {
+                    Equipe team = project.getTeam();
+                    if (team.getChef() != null) {
+                        notificationService.createNotification(team.getChef().getId(), message, "PROJECT");
+                    }
+                    if (team.getDirector() != null) {
+                        notificationService.createNotification(team.getDirector().getId(), message, "PROJECT");
+                    }
+                }
+                saveHistory(project, TypeHistoriqueProjet.MODIFICATION, "OVERDUE_ALERT", "System Logic");
             }
-        } else {
-            Equipe team = project.getTeam();
-            if ("INACTIVE".equalsIgnoreCase(team.getStatus())
-                    || "Desactivated".equalsIgnoreCase(team.getStatus())) {
-                if (!"ON_HOLD".equalsIgnoreCase(currentStatus) && !"DONE".equalsIgnoreCase(currentStatus)
+        }
+
+        // 3. Fallback Sanitization (Team Status)
+        if (!statusChanged) {
+            if (project.getTeam() == null) {
+                if (!"OPEN".equalsIgnoreCase(currentStatus)
                         && !"CLOSED".equalsIgnoreCase(currentStatus)) {
-                    project.setStatus("ON_HOLD");
+                    project.setStatus("OPEN");
                     statusChanged = true;
                 }
             } else {
-                if ("ON_HOLD".equalsIgnoreCase(currentStatus)) {
-                    project.setStatus("ACTIVE");
-                    statusChanged = true;
+                Equipe team = project.getTeam();
+                if ("INACTIVE".equalsIgnoreCase(team.getStatus())
+                        || "Desactivated".equalsIgnoreCase(team.getStatus())) {
+                    if (!"ON_HOLD".equalsIgnoreCase(currentStatus)
+                            && !"CLOSED".equalsIgnoreCase(currentStatus)) {
+                        project.setStatus("ON_HOLD");
+                        statusChanged = true;
+                    }
+                } else {
+                    // If team is active, project should be ACTIVE unless it is already DONE/CLOSED
+                    if (!"CLOSED".equalsIgnoreCase(currentStatus)
+                            && !"ACTIVE".equalsIgnoreCase(currentStatus)) {
+                        project.setStatus("ACTIVE");
+                        statusChanged = true;
+                    }
                 }
             }
         }
@@ -401,6 +520,7 @@ public class ProjetServiceImpl implements ProjetService {
     }
 
     @Override
+    @Transactional
     public List<Projet> getAllProjet() {
         Utilisateur currentUser = getCurrentUserEntity();
         List<Projet> allProjects = projectRepository.findAllWithTeamAndMembers();
@@ -453,6 +573,7 @@ public class ProjetServiceImpl implements ProjetService {
     }
 
     @Override
+    @Transactional
     public List<Projet> getProjectsByUserId(Long userId) {
         List<Projet> userProjects = new ArrayList<>();
         List<Projet> projects = projectRepository.findAllWithTeamAndMembers(); // Or better query
@@ -475,6 +596,7 @@ public class ProjetServiceImpl implements ProjetService {
     }
 
     @Override
+    @Transactional
     public List<Projet> getProjectsBySupervisorId(Long supervisorId) {
         List<Projet> supervisorProjects = new ArrayList<>();
         List<Projet> projects = projectRepository.findAll();
@@ -500,81 +622,6 @@ public class ProjetServiceImpl implements ProjetService {
     }
 
     @Override
-    public List<com.mission.simeg.DTO.ProjectProgressDTO> getProjectProgressOverview(Long userId) {
-        com.mission.simeg.Entites.Utilisateur user = utilisateurRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        List<Projet> projects = new ArrayList<>();
-
-        // Filter projects based on user role
-        if (user.getType() == com.mission.simeg.Entites.Enum.TypeUser.ADMINISTRATEUR ||
-                user.getType() == com.mission.simeg.Entites.Enum.TypeUser.DIRECTOR ||
-                user.getType() == com.mission.simeg.Entites.Enum.TypeUser.MANAGER ||
-                user.getType() == com.mission.simeg.Entites.Enum.TypeUser.RH ||
-                user.getType() == com.mission.simeg.Entites.Enum.TypeUser.FINANCIAL) {
-            // Elevated roles see all projects
-            projects = projectRepository.findAll();
-        } else {
-            // Employees see only projects of their team
-            final List<Projet> finalProjects = projects;
-            equipeRepository.findAll().stream()
-                    .filter(team -> team.getMembres() != null
-                            && team.getMembres().stream().anyMatch(m -> m.getId().equals(userId)))
-                    .forEach(team -> finalProjects.addAll(team.getProjets()));
-        }
-
-        // Calculate progress for each project
-        return projects.stream().map(project -> {
-            List<Tache> tasks = project.getTaches();
-            int totalTasks = tasks.size();
-            int completedTasks = (int) tasks.stream()
-                    .filter(t -> t.getStatus() == TacheStatus.RESOLVED || t.getStatus() == TacheStatus.REJECTED) // Assuming
-                                                                                                                 // RESOLVED/DONE
-                    .count();
-            int inProgressTasks = (int) tasks.stream()
-                    .filter(t -> t.getStatus() == TacheStatus.IN_PROGRESS)
-                    .count();
-            int openTasks = (int) tasks.stream()
-                    .filter(t -> t.getStatus() == TacheStatus.OPEN)
-                    .count();
-
-            // Calculate overdue tasks (tasks with due date in the past and not completed)
-            java.time.LocalDate today = java.time.LocalDate.now();
-            int overdueTasks = (int) tasks.stream()
-                    .filter(t -> t.getDateFin() != null && t.getDateFin().isBefore(today))
-                    .filter(t -> t.getStatus() != TacheStatus.RESOLVED && t.getStatus() != TacheStatus.REJECTED)
-                    .count();
-
-            double progressPercentage = totalTasks > 0 ? (completedTasks * 100.0 / totalTasks) : 0.0;
-
-            // Determine status
-            String status;
-            if (overdueTasks > 0) {
-                status = "AT_RISK";
-            } else if (progressPercentage >= 75) {
-                status = "ON_TRACK";
-            } else if (inProgressTasks > 0) {
-                status = "ON_TRACK";
-            } else {
-                status = "BEHIND";
-            }
-
-            return com.mission.simeg.DTO.ProjectProgressDTO.builder()
-                    .projectId(project.getId())
-                    .projectName(project.getProjectName())
-                    .teamName(project.getTeam() != null ? project.getTeam().getNom() : "No Team")
-                    .teamId(project.getTeam() != null ? project.getTeam().getId() : null)
-                    .totalTasks(totalTasks)
-                    .completedTasks(completedTasks)
-                    .inProgressTasks(inProgressTasks)
-                    .openTasks(openTasks)
-                    .progressPercentage(Math.round(progressPercentage * 10.0) / 10.0)
-                    .overdueTasks(overdueTasks)
-                    .status(status)
-                    .build();
-        }).toList();
-    }
-
     public List<Projet> getUnassignedProjects() {
         return projectRepository.findByTeamIsNull();
     }

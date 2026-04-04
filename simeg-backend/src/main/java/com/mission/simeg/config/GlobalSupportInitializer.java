@@ -11,7 +11,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Configuration
 @RequiredArgsConstructor
@@ -79,7 +78,7 @@ public class GlobalSupportInitializer {
             project.setStatus("Active"); // Active status as String
             project.setNonRemovable(true);
             // Set Start Date 01-01-1993
-            LocalDateTime startDate = LocalDateTime.of(1993, 1, 1, 0, 0);
+            LocalDate startDate = LocalDate.of(1993, 1, 1);
             project.setStartDate(startDate);
 
             project.setTeam(team);

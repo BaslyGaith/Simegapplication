@@ -23,8 +23,6 @@ public interface ProjetService {
 
     public List<Projet> getProjectsBySupervisorId(Long supervisorId);
 
-    public List<com.mission.simeg.DTO.ProjectProgressDTO> getProjectProgressOverview(Long userId);
-
     public List<Projet> getUnassignedProjects();
 
     public List<com.mission.simeg.Entites.ProjetHistorique> getProjectHistory(Long projectId);

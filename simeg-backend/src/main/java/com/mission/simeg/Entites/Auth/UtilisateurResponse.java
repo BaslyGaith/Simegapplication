@@ -2,6 +2,8 @@ package com.mission.simeg.Entites.Auth;
 
 import com.mission.simeg.Entites.Enum.TypeUser;
 
+import com.mission.simeg.Entites.Utilisateur;
+
 public record UtilisateurResponse(
                 Long id,
                 String nom,
@@ -15,5 +17,7 @@ public record UtilisateurResponse(
                 TypeUser type,
                 String profileImage,
                 Double annualLeaveBalance,
-                Double sickLeaveBalance) {
+                Double sickLeaveBalance,
+                Utilisateur supervisor,
+                boolean isOnline) {
 }

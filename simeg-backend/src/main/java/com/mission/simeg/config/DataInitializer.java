@@ -18,6 +18,11 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
+        System.out.println("--- LISTING USERS ---");
+        utilisateurRepository.findAll().forEach(u -> System.out
+                .println("ID: " + u.getId() + " | " + u.getPrenom() + " " + u.getNom() + " (" + u.getEmail() + ")"));
+        System.out.println("---------------------");
+
         Utilisateur admin = null;
         if (utilisateurRepository.findByEmail("vermeghelp@gmail.com").isEmpty()) {
             admin = new Utilisateur();
@@ -36,23 +41,6 @@ public class DataInitializer implements CommandLineRunner {
             admin.setPassword(passwordEncoder.encode("vermeghelp@26"));
             utilisateurRepository.save(admin);
             System.out.println("Admin account already exists. Password reset to: vermeghelp@26");
-        }
-
-        Utilisateur globalDirector = null;
-        if (utilisateurRepository.findByEmail("diectorprincipal@gmail.com").isEmpty()) {
-            globalDirector = new Utilisateur();
-            globalDirector.setNom("Director");
-            globalDirector.setPrenom("Principal");
-            globalDirector.setEmail("diectorprincipal@gmail.com");
-            globalDirector.setPassword(passwordEncoder.encode("director@26"));
-            globalDirector.setType(TypeUser.ADMINISTRATEUR);
-            globalDirector.setPoste("Global Director");
-            globalDirector.setStatus(true);
-
-            globalDirector = utilisateurRepository.save(globalDirector);
-            System.out.println("Global Director created: diectorprincipal@gmail.com");
-        } else {
-            globalDirector = utilisateurRepository.findByEmail("diectorprincipal@gmail.com").get();
         }
     }
 

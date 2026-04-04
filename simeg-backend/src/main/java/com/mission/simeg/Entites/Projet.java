@@ -33,10 +33,13 @@ public class Projet {
     Equipe team;
 
     String status;
+    @com.fasterxml.jackson.annotation.JsonProperty("nonRemovable")
     @Builder.Default
     boolean nonRemovable = false;
-    LocalDateTime startDate;
-    Date endDate;
+    @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd")
+    LocalDate startDate;
+    @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd")
+    LocalDate endDate;
 
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
@@ -85,27 +88,29 @@ public class Projet {
         this.status = status;
     }
 
+    @com.fasterxml.jackson.annotation.JsonProperty("nonRemovable")
     public boolean isNonRemovable() {
         return nonRemovable;
     }
 
+    @com.fasterxml.jackson.annotation.JsonProperty("nonRemovable")
     public void setNonRemovable(boolean nonRemovable) {
         this.nonRemovable = nonRemovable;
     }
 
-    public LocalDateTime getStartDate() {
+    public LocalDate getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(LocalDateTime startDate) {
+    public void setStartDate(LocalDate startDate) {
         this.startDate = startDate;
     }
 
-    public Date getEndDate() {
+    public LocalDate getEndDate() {
         return endDate;
     }
 
-    public void setEndDate(Date endDate) {
+    public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
     }
 

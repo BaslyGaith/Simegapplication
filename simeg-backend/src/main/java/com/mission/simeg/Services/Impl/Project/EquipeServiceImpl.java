@@ -21,8 +21,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@RequiredArgsConstructor
 @Service
+@RequiredArgsConstructor
+@lombok.extern.slf4j.Slf4j
 public class EquipeServiceImpl implements EquipeService {
 
     private final EquipeRepository teamRepository;
@@ -141,7 +142,7 @@ public class EquipeServiceImpl implements EquipeService {
                         String pStatus = p.getStatus() != null ? p.getStatus().toUpperCase() : "";
 
                         // If project is not already done/resolved/closed
-                        if (!"DONE".equals(pStatus) && !"RESOLVED".equals(pStatus) && !"CLOSED".equals(pStatus)
+                        if (!"RESOLVED".equals(pStatus) && !"CLOSED".equals(pStatus)
                                 && !"ON_HOLD".equals(pStatus)) {
                             System.out.println(
                                     ">>> DEBUG: Project " + p.getProjectName() + " is active. Setting to ON_HOLD.");
@@ -240,7 +241,8 @@ public class EquipeServiceImpl implements EquipeService {
 
     @Override
     public Equipe getEquipe(Long id) {
-        Equipe team = teamRepository.findById(id).get();
+        Equipe team = teamRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Team not found with ID: " + id));
         populateTeamImages(team);
         return team;
     }
@@ -310,7 +312,7 @@ public class EquipeServiceImpl implements EquipeService {
 
     private void populateProfileImage(Utilisateur user) {
         if (user != null && (user.getProfileImage() == null || user.getProfileImage().isEmpty())) {
-            boolean hasFile = fileRepository.findByUserId(user.getId()).isPresent();
+            boolean hasFile = fileRepository.findByUserIdAndCategory(user.getId(), "PROFILE").isPresent();
             if (hasFile) {
                 String downloadUrl = "http://localhost:8082/api/utilisateur/downloadFile/" + user.getId();
                 user.setProfileImage(downloadUrl);
@@ -320,22 +322,33 @@ public class EquipeServiceImpl implements EquipeService {
 
     @Override
     public List<Utilisateur> getMembres(Long teamId) {
-        List<Utilisateur> members = teamRepository.findById(teamId).get().getMembres();
-        members.forEach(this::populateProfileImage);
-        return members;
+        Equipe team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new RuntimeException("Team not found with ID: " + teamId));
+        List<Utilisateur> members = team.getMembres();
+        if (members != null) {
+            members.forEach(this::populateProfileImage);
+        }
+        return members != null ? members : new ArrayList<>();
     }
 
     @Override
     public Utilisateur getManager(Long Id) {
-        Equipe team = teamRepository.findById(Id).get();
-        Utilisateur manager = utilisateurRepository.findById(team.getChef().getId()).get();
+        Equipe team = teamRepository.findById(Id)
+                .orElseThrow(() -> new RuntimeException("Team not found with ID: " + Id));
+        if (team.getChef() == null) {
+            throw new RuntimeException("No Manager (Chef) assigned to this team");
+        }
+        Utilisateur manager = utilisateurRepository.findById(team.getChef().getId())
+                .orElseThrow(() -> new RuntimeException("Chef not found"));
         populateProfileImage(manager);
         return manager;
     }
 
     @Override
     public List<Projet> getProjets(Long teamId) {
-        return teamRepository.findById(teamId).get().getProjets();
+        Equipe team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new RuntimeException("Team not found with ID: " + teamId));
+        return team.getProjets() != null ? team.getProjets() : new ArrayList<>();
     }
 
     @Override
@@ -442,11 +455,12 @@ public class EquipeServiceImpl implements EquipeService {
         }
     }
 
-    // Re-implementing logic for AddProject using the new relation owner
     @Override
     public void AddProject(Long teamId, Long projectId) {
-        Equipe team = teamRepository.findById(teamId).get();
-        Projet project = projectRepository.findById(projectId).get();
+        Equipe team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new RuntimeException("Team not found with ID: " + teamId));
+        Projet project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new RuntimeException("Project not found with ID: " + projectId));
 
         project.setTeam(team); // Update owner side
 
@@ -509,8 +523,7 @@ public class EquipeServiceImpl implements EquipeService {
         if (project.getTaches() != null && !project.getTaches().isEmpty()) {
             long incompleteTasks = project.getTaches().stream()
                     .filter(t -> t.getStatus() != null)
-                    .filter(t -> !"RESOLVED".equalsIgnoreCase(t.getStatus().toString())
-                            && !"DONE".equalsIgnoreCase(t.getStatus().toString()))
+                    .filter(t -> !"RESOLVED".equalsIgnoreCase(t.getStatus().toString()))
                     .count();
 
             if (incompleteTasks > 0) {
@@ -522,10 +535,7 @@ public class EquipeServiceImpl implements EquipeService {
 
         // === VALIDATION 2: Check if project is completed ===
         // A project is completed when: due date < today AND all tasks are done
-        java.util.Date projectEndDateUtil = project.getEndDate();
-        java.time.LocalDate projectEndDate = projectEndDateUtil != null
-                ? new java.sql.Date(projectEndDateUtil.getTime()).toLocalDate()
-                : null;
+        java.time.LocalDate projectEndDate = project.getEndDate();
         java.time.LocalDate today = java.time.LocalDate.now();
 
         boolean isOverdue = projectEndDate != null && projectEndDate.isBefore(today);
@@ -534,8 +544,7 @@ public class EquipeServiceImpl implements EquipeService {
         if (project.getTaches() != null && !project.getTaches().isEmpty()) {
             allTasksCompleted = project.getTaches().stream()
                     .filter(t -> t.getStatus() != null)
-                    .allMatch(t -> "RESOLVED".equalsIgnoreCase(t.getStatus().toString())
-                            || "DONE".equalsIgnoreCase(t.getStatus().toString()));
+                    .allMatch(t -> "RESOLVED".equalsIgnoreCase(t.getStatus().toString()));
         }
 
         // If project is completed (overdue + all tasks done), prevent removal
@@ -549,7 +558,7 @@ public class EquipeServiceImpl implements EquipeService {
 
         // If unassigned, set status to OPEN (unless it was already completed/closed)
         String pStatus = project.getStatus() != null ? project.getStatus() : "";
-        if (!"DONE".equalsIgnoreCase(pStatus) && !"CLOSED".equalsIgnoreCase(pStatus)) {
+        if (!"CLOSED".equalsIgnoreCase(pStatus)) {
             project.setStatus("OPEN");
         }
 
@@ -577,19 +586,23 @@ public class EquipeServiceImpl implements EquipeService {
 
     @Override
     public void addEquipeHistorique(Long teamId, EquipeHistorique equipeHestorique) {
-        equipeHestorique.setEquipe(teamRepository.findById(teamId).get());
+        Equipe team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new RuntimeException("Team not found"));
+        equipeHestorique.setEquipe(team);
         equipeHistoriqueRepository.save(equipeHestorique);
     }
 
     @Override
     public List<EquipeHistorique> getAllTeamHistory(Long teamId) {
-        Equipe team = teamRepository.findById(teamId).get();
+        Equipe team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new RuntimeException("Team not found"));
         return equipeHistoriqueRepository.findByEquipe(team);
     }
 
     @Override
     public List<TaskDetailsDTO> getTeamTasksDetails(Long teamId) {
-        Equipe team = teamRepository.findById(teamId).get();
+        Equipe team = teamRepository.findById(teamId)
+                .orElseThrow(() -> new RuntimeException("Team not found"));
         List<TaskDetailsDTO> taskDetails = new ArrayList<>();
 
         team.getProjets().forEach(project -> {
@@ -692,24 +705,19 @@ public class EquipeServiceImpl implements EquipeService {
             }
         }
 
-        // Everyone sees tasks assigned to them personally, tasks they created, and
-        // tasks where they are participants
+        // Everyone sees tasks assigned to them personally.
+        // We exclude tasks where they are only participants or creators but not
+        // assignees,
+        // as those have dedicated views (Task Requests) or are project-level.
         List<com.mission.simeg.Entites.Tache> personalTasks = tacheRepository.findTacheByMembresId(userId);
-        List<com.mission.simeg.Entites.Tache> createdTasks = tacheRepository.findByCreatedById(userId);
-        List<com.mission.simeg.Entites.Tache> participantTasks = tacheRepository.findTacheByParticipantsId(userId);
 
-        System.out.println("Personal tasks assigned to user: " + personalTasks.size());
-        System.out.println("Tasks created by user: " + createdTasks.size());
-        System.out.println("Tasks user is participant in: " + participantTasks.size());
+        log.debug("Personal tasks assigned to user: {}", personalTasks.size());
 
         tasks.addAll(personalTasks);
-        tasks.addAll(createdTasks);
-        tasks.addAll(participantTasks);
 
-        System.out.println("Total tasks returned: " + tasks.size());
-        System.out.println("==============================");
+        log.debug("Total tasks returned: {}", tasks.size());
+        log.debug("==============================");
 
         return tasks.stream().distinct().collect(Collectors.toList());
     }
-
 }

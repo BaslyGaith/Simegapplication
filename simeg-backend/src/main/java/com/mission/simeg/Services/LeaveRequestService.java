@@ -1,7 +1,6 @@
 package com.mission.simeg.Services;
 
 import com.mission.simeg.Entites.LeaveRequest;
-import com.mission.simeg.Entites.Enum.LeaveRequestStatus;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,6 +22,9 @@ public interface LeaveRequestService {
 
     // Get pending requests for an approver
     List<LeaveRequest> getPendingRequestsForApprover(Long approverId);
+
+    // Get all requests for an approver (history)
+    List<LeaveRequest> getHistoryByApprover(Long approverId);
 
     // Approve a request
     LeaveRequest approveRequest(Long requestId, Long approverId);
@@ -53,4 +55,10 @@ public interface LeaveRequestService {
 
     // Get employees on leave TODAY for all manager's teams
     List<LeaveRequest> getEmployeesOnLeaveTodayForManager(Long managerId);
+
+    // Get all team leaves (requests/approved) for manager view calendar
+    List<LeaveRequest> getTeamLeavesForMonth(Long managerId, int month, int year);
+
+    // AI-Driven Risk Analysis
+    com.mission.simeg.DTO.LeaveRiskAnalysisDTO analyzeRisk(Long requestId);
 }

@@ -27,7 +27,7 @@ public class SecurityConfiguration {
 
         private static final String[] WHITE_LIST_URL = {
                         "/v1/auth/**",
-                        "/ws/**", // WebSocket endpoint
+                        "/api/debug-eval/**",
                         "/error"
         };
 
@@ -39,6 +39,10 @@ public class SecurityConfiguration {
                 http
                                 .csrf(AbstractHttpConfigurer::disable)
                                 .cors(cors -> cors.configurationSource(request -> {
+                                        // CONFIGURATION AZURE AD (OPTIONNEL POUR PFE)
+                                        // Pour intégrer Azure AD pleinement, on ajouterait ici :
+                                        // .oauth2Login(oauth2 -> oauth2.userInfoEndpoint(info ->
+                                        // info.userService(customAzureService)))
                                         org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
                                         config.setAllowedOrigins(java.util.Arrays.asList("http://localhost:4200",
                                                         "http://localhost:4201"));
@@ -107,16 +111,15 @@ public class SecurityConfiguration {
                                                 .authenticated()
 
                                                 .requestMatchers(POST, "/evaluations/**")
-                                                .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name(),
-                                                                TypeUser.DIRECTOR.name(), TypeUser.MANAGER.name())
+                                                .authenticated() // All authenticated users can create their own
+                                                                 // evaluation
                                                 .requestMatchers(PUT, "/evaluations/**")
-                                                .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name(),
-                                                                TypeUser.DIRECTOR.name(), TypeUser.MANAGER.name())
+                                                .authenticated() // All authenticated users can update their own
+                                                                 // evaluation
                                                 .requestMatchers(DELETE, "/evaluations/**")
                                                 .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name())
                                                 .requestMatchers(PATCH, "/evaluations/**")
-                                                .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name(),
-                                                                TypeUser.DIRECTOR.name(), TypeUser.MANAGER.name())
+                                                .authenticated() // All authenticated users can submit their evaluation
                                                 .requestMatchers(GET, "/evaluations/**")
                                                 .authenticated()
 
@@ -132,20 +135,16 @@ public class SecurityConfiguration {
                                                 .requestMatchers(GET, "/objectifs/**")
                                                 .authenticated()
 
-                                                .requestMatchers(POST, "/depenses/**")
-                                                .hasAnyAuthority(TypeUser.EMPLOYE.name(), TypeUser.FINANCIAL.name(),
-                                                                TypeUser.ADMINISTRATEUR.name())
-                                                .requestMatchers(PUT, "/depenses/**")
-                                                .hasAnyAuthority(TypeUser.FINANCIAL.name(),
-                                                                TypeUser.ADMINISTRATEUR.name())
-                                                .requestMatchers(GET, "/depenses/**")
-                                                .hasAnyAuthority(TypeUser.EMPLOYE.name(), TypeUser.FINANCIAL.name(),
-                                                                TypeUser.ADMINISTRATEUR.name())
-                                                .requestMatchers(DELETE, "/depenses/**")
-                                                .hasAnyAuthority(TypeUser.FINANCIAL.name(),
-                                                                TypeUser.ADMINISTRATEUR.name())
+                                                .requestMatchers(GET, "/performance-campaign/**")
+                                                .authenticated()
+                                                .requestMatchers(POST, "/performance-campaign/**")
+                                                .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name())
+                                                .requestMatchers(PATCH, "/performance-campaign/**")
+                                                .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name())
 
                                                 // Leave Request API - All authenticated users can create and view
+                                                .requestMatchers(GET, "/leave-requests/attachment/**")
+                                                .permitAll() // Allow viewing in new tab
                                                 .requestMatchers(POST, "/leave-requests/**")
                                                 .authenticated()
                                                 .requestMatchers(GET, "/leave-requests/**")
@@ -154,18 +153,6 @@ public class SecurityConfiguration {
                                                 .authenticated()
                                                 .requestMatchers(DELETE, "/leave-requests/**")
                                                 .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name())
-
-                                                // 360 Feedback API - HR and Admin can create cycles
-                                                .requestMatchers(POST, "/feedback360")
-                                                .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name())
-                                                .requestMatchers(PATCH, "/feedback360/*/close",
-                                                                "/feedback360/*/status")
-                                                .hasAnyAuthority(TypeUser.ADMINISTRATEUR.name(), TypeUser.RH.name())
-                                                // All authenticated users can view and respond to feedback
-                                                .requestMatchers(GET, "/feedback360/**")
-                                                .authenticated()
-                                                .requestMatchers(POST, "/feedback360/*/respond")
-                                                .authenticated()
 
                                                 // Admin cleanup
                                                 .requestMatchers(DELETE, "/admin/**")
