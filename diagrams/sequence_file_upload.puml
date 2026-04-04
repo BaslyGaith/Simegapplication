@@ -1,0 +1,113 @@
+@startuml Sequence_File_Upload
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Upload/Download de Fichiers\nSIMEG Platform
+
+actor "Utilisateur" as User
+participant "Frontend\n(Angular)" as FE
+participant "FileController" as FC
+participant "FileService" as FS
+database "MySQL" as DB
+
+== Upload de Fichier ==
+
+User -> FE: Sélectionner fichier
+activate FE
+
+FE -> FE: validateFile(file)
+note right: Vérifications:\n- Taille max: 10MB\n- Types autorisés: PDF, JPG, PNG, DOC
+
+alt Fichier invalide
+    FE --> User: Erreur "Fichier non valide"
+else Fichier valide
+    FE -> FE: createFormData(file)
+    
+    FE -> FC: POST /api/files/upload\n{multipart: file}
+    activate FC
+    
+    FC -> FS: uploadFile(file, uploadedBy)
+    activate FS
+    
+    FS -> FS: extractMetadata(file)
+    note right: fileName, fileType, fileSize
+    
+    FS -> FS: convertToBytes(file)
+    
+    FS -> DB: save(FileEntity)\n{fileName, fileType, fileData, uploadedBy}
+    activate DB
+    DB --> FS: FileEntity (with id)
+    deactivate DB
+    
+    FS --> FC: {fileId, fileName, downloadUrl}
+    deactivate FS
+    
+    FC --> FE: 201 Created\n{fileId, fileName, url}
+    deactivate FC
+    
+    FE -> FE: storeFileId(fileId)
+    FE --> User: "Fichier uploadé ✓"
+end
+
+deactivate FE
+
+== Download de Fichier ==
+
+User -> FE: Click "Télécharger"
+activate FE
+
+FE -> FC: GET /api/files/{fileId}/download
+activate FC
+
+FC -> FS: getFile(fileId)
+activate FS
+
+FS -> DB: findById(fileId)
+activate DB
+DB --> FS: FileEntity
+deactivate DB
+
+FS --> FC: FileEntity
+deactivate FS
+
+FC -> FC: setHeaders()\n{Content-Type, Content-Disposition}
+
+FC --> FE: 200 OK\n{binary data}
+deactivate FC
+
+FE -> FE: triggerDownload(blob, fileName)
+FE --> User: Fichier téléchargé
+
+deactivate FE
+
+== Prévisualisation (Images/PDF) ==
+
+User -> FE: Click "Prévisualiser"
+activate FE
+
+FE -> FC: GET /api/files/{fileId}/preview
+activate FC
+
+FC -> FS: getFilePreview(fileId)
+activate FS
+FS -> DB: findById(fileId)
+DB --> FS: FileEntity
+
+alt Type = Image
+    FS -> FS: generateBase64(imageData)
+    FS --> FC: {base64, mimeType}
+else Type = PDF
+    FS --> FC: {pdfUrl}
+end
+deactivate FS
+
+FC --> FE: previewData
+deactivate FC
+
+FE -> FE: showPreviewModal(data)
+FE --> User: Afficher prévisualisation
+
+deactivate FE
+
+@enduml

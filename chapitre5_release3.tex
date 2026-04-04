@@ -1,0 +1,152 @@
+% ============================================
+% CHAPITRE 5 : RELEASE 3 - CAPITAL HUMAIN ET INTELLIGENCE MÉTIER
+% ============================================
+
+\chapter{Release 3 : Capital Humain et Intelligence Métier}
+
+\section{Introduction}
+La Release 3 finalise l'intelligence métier de SIMEG en intégrant la gestion du capital humain et le développement des talents. Son ambition est de transformer l'activité quotidienne des collaborateurs en indicateurs de performance (KPI) objectifs, tout en automatisant les processus RH critiques comme la gestion des absences et les cycles d'évaluation annuels. Cette release introduit également la première couche d'intelligence artificielle prédictive via l'analyse de risque des congés.
+
+\section{Backlog de la Release 3}
+Ce jalon se concentre sur la valorisation du capital humain et l'aide à la décision managériale.
+
+\begin{table}[H]
+    \centering
+    \caption{Backlog de la Release 3 - Capital Humain \& Performance}
+    \label{tab:backlog_r3}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|c|p{8.5cm}|c|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorité}} & \textbf{\textcolor{white}{Sprint}} \\
+        \hline
+        US11 & Soumettre une demande de congé avec calcul automatique des soldes & Haute & S7 \\
+        \hline
+        US12 & Valider les congés avec aide à la décision (Analyse de Risque IA) & Haute & S7--S8 \\
+        \hline
+        US13 & Créer et piloter des campagnes de performance annuelles & Haute & S8 \\
+        \hline
+        US14 & Noter les collaborateurs selon des objectifs SMART & Haute & S9 \\
+        \hline
+        US19 & Administration RH avancée : pilotage des carrières \& configs & Haute & S9 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Conception RH \& Performance}
+
+\subsection{Architecture de l'Analyse de Risque (IA)}
+L'innovation majeure de ce module réside dans le service \texttt{LeaveRiskAnalysis}. Ce moteur corrèle en temps réel le planning des congés avec le backlog des tâches opérationnelles (Release 2) pour générer un \textit{Impact Score}.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.65\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\scriptsize,
+            class/.style={rectangle, draw=vermegred, fill=white, line width=1.3pt, minimum width=3.5cm, minimum height=1cm, rounded corners=5pt, align=center}
+        ]
+            \node[class] (Leave) at (0, 0) {Demande de \\ Congé};
+            \node[class] (Engine) at (4, -2) {Moteur d'Analyse \\ de Risque (IA)};
+            \node[class] (Tasks) at (0, -4) {Tâches en Cours \\ (Backlog)};
+            
+            \draw[->, >=stealth, line width=1.5pt] (Leave) -- (Engine);
+            \draw[->, >=stealth, line width=1.5pt] (Tasks) -- (Engine);
+            \node[circle, draw=vermegblue, fill=vermegblue!10, line width=1.5pt] (Score) at (8, -2) {\textbf{Risk Score}};
+            \draw[->, >=stealth, line width=1.5pt, color=vermegblue] (Engine) -- (Score);
+        \end{tikzpicture}
+    }
+    \caption{Fonctionnement logique du moteur de risque congés}
+\end{figure}
+
+\subsection{Modèle de Données - Performance}
+Le module de performance lie les \texttt{Campagnes} à des \texttt{Objectifs} spécifiques, chacun portant une pondération influençant la note finale globale.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.75\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\tiny,
+            class/.style={rectangle split, rectangle split parts=2, draw=simegpurple, fill=white, line width=1pt, minimum width=3.5cm, text width=3.3cm, rounded corners=4pt}
+        ]
+            \node[class] (Campaign) at (-5, 0) {
+                \nodepart{one} \textbf{CampagnePerf}
+                \nodepart{two} - annee: Integer \\ - status: Status
+            };
+            \node[class] (Objective) at (0, 0) {
+                \nodepart{one} \textbf{ObjectifSMART}
+                \nodepart{two} - titre: String \\ - poids: Double \\ - note: Integer
+            };
+            \node[class] (Leave) at (5, 0) {
+                \nodepart{one} \textbf{LeaveRequest}
+                \nodepart{two} - type: LeaveType \\ - duration: Integer
+            };
+
+            \draw[latex-latex, thick] (Campaign) -- (Objective) node[midway, above] {1..*};
+            \draw[latex-latex, thick] (Objective) -- (Leave) node[midway, right] {---};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de classe - Module RH \& Performance}
+\end{figure}
+
+\section{Réalisation des Interfaces}
+
+\subsection{Sprint 7 : Gestion Moderne des Congés}
+L'interface des congés permet une gestion fluide et sans papier. L'employé visualise son calendrier et ses soldes restants, tandis que le manager reçoit une analyse d'impact instantanée lors de la demande de validation, évitant ainsi les retards de livraison projets dus à un manque de ressources.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\includegraphics[width=0.9\textwidth]{screenshots/leave_management.png}}
+    \caption{Interface de gestion des absences et solde automatique --- US11}
+\end{figure}
+
+\subsection{Sprint 8 : Analyse de Risque et Aide à la Décision}
+Lors de l'approbation, SIMEG affiche un score de risque. Si l'employé a des tâches critiques dont la date de fin tombe durant son absence, le score devient rouge, alertant le manager sur la nécessité de réassigner ces tâches avant d'accepter le congé.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\includegraphics[width=0.85\textwidth]{screenshots/leave_risk_analysis.png}}
+    \caption{Cockpit d'approbation et analyse d'impact IA --- US12}
+\end{figure}
+
+\subsection{Sprint 9 : Campagnes de Performance SMART}
+La RH lance les campagnes annuelles. Les managers notent leurs collaborateurs sur des critères objectifs et pondérés. Le dashboard de performance centralise ces résultats, offrant une vision claire de l'évolution des talents au sein de VERMEG.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{simegpurple}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/performance_kpi.png}}
+    \caption{Cockpit de performance et KPIs par rôle --- US14}
+\end{figure}
+
+\subsection{Sprint 9 : HR Administration Avancée}
+Le module \textbf{HR Administration} permet aux administrateurs RH de piloter les configurations transverses du système : types de congés, soldes par défaut, et paramétrage des campagnes d'évaluation. C'est le centre de contrôle pour tout le déploiement RH de VERMEG.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.95\textwidth]{screenshots/hr_administration.png}}
+    \caption{Module Administration RH — Pilotage stratégique --- US19}
+\end{figure}
+
+\section{Tests Métiers}
+La validation de la Release 3 a porté sur l'exactitude des moteurs de calcul (soldes et notes).
+
+\begin{table}[H]
+    \centering
+    \caption{Matrice de tests - Release 3}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{|l|p{8.5cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Test}} & \textbf{\textcolor{white}{Action}} & \textbf{\textcolor{white}{Résultat}} \\
+        \hline
+        Leave Balance & Déduction automatique des jours après approbation & ✅ Pass \\
+        \hline
+        Risk Score & Détection d'un conflit entre une tâche critique et un congé & ✅ Pass \\
+        \hline
+        Perf Weighting & Calcul de la note globale selon les pondérations & ✅ Pass \\
+        \hline
+        WS HR Notification & Alerte RH lors de la clôture d'une campagne & ✅ Pass \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Conclusion}
+La Release 3 dote SIMEG de sa "conscience humaine". En corrélant la disponibilité (Congés) et la compétence (Performance) avec les besoins opérationnels, la plateforme devient un outil décisionnel stratégique. Le chapitre final introduira l'ultime couche d'innovation : l'Executive Command Center basé sur l'IA conversationnelle et la Business Intelligence Power BI.

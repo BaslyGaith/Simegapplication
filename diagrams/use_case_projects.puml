@@ -1,0 +1,47 @@
+@startuml Use_Case_Projects_Tasks
+!theme plain
+left to right direction
+
+title Diagramme de Cas d'Utilisation - Gestion Projets & Tâches
+
+actor "Employé" as Emp
+actor "Manager / Directeur" as Mgr
+
+rectangle "Module Projets & Kanban" {
+    usecase "Consulter ses projets assignés" as UC1
+    usecase "Gérer ses tâches (Kanban)" as UC2
+    usecase "Mettre à jour la progression (%)" as UC3
+    usecase "Gérer des sous-tâches" as UC4
+    usecase "Ajouter des commentaires" as UC5
+    usecase "Consulter le calendrier des tâches" as UC6
+    
+    usecase "Créer une nouvelle équipe" as UC7
+    usecase "Créer un nouveau projet" as UC8
+    usecase "Assigner une équipe à un projet" as UC9
+    usecase "Créer & Assigner une tâche" as UC10
+    usecase "Surveiller les deadlines (Alertes)" as UC11
+    usecase "Analyser le Dashboard BI Projets" as UC12
+    usecase "Gérer l'historique des projets" as UC13
+
+    UC2 <.. UC3 : <<include>>
+    UC2 <.. UC4 : <<include>>
+    UC8 ..> UC9 : <<include>>
+    UC10 ..> UC11 : <<extend>>
+}
+
+Emp --> UC1
+Emp --> UC2
+Emp --> UC3
+Emp --> UC4
+Emp --> UC5
+Emp --> UC6
+
+Mgr --> UC7
+Mgr --> UC8
+Mgr --> UC9
+Mgr --> UC10
+Mgr --> UC11
+Mgr --> UC12
+Mgr --> UC13
+
+@enduml

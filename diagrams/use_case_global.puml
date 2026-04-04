@@ -1,0 +1,94 @@
+@startuml SIMEG_Use_Case_Global
+!theme plain
+left to right direction
+skinparam packageStyle rectangle
+
+title Diagramme de Cas d'Utilisation Global - SIMEG Platform
+
+actor "Utilisateur" as U
+actor "Employé" as Emp
+actor "Manager" as Mgr
+actor "RH" as RH
+actor "Admin" as Admin
+actor "Financier" as Fin
+
+' Héritage des acteurs
+U <|-- Emp
+Emp <|-- Mgr
+Mgr <|-- RH
+Admin --|> Mgr
+
+rectangle "SIMEG Platform" {
+    
+    package "Authentification & Profil" {
+        usecase "S'authentifier (JWT/SSO)" as UC_Login
+        usecase "Gérer son profil & Avatar" as UC_Profile
+        usecase "Récupérer mot de passe" as UC_Reset
+    }
+
+    package "Communication & Aide" {
+        usecase "Chatter en temps réel" as UC_Chat
+        usecase "Interagir avec l'Assistant IA" as UC_AI
+        usecase "Gérer ses notifications" as UC_Notif
+        usecase "Soumettre une réclamation" as UC_Support
+    }
+
+    package "Gestion des Congés" {
+        usecase "Demander un congé" as UC_Leave_Req
+        usecase "Valider/Refuser congés (N+1)" as UC_Leave_App
+        usecase "Gérer soldes de congés" as UC_Leave_Bal
+    }
+
+    package "Projets & Tâches" {
+        usecase "Gérer ses tâches (Kanban)" as UC_Task_Emp
+        usecase "Créer & Gérer Projets" as UC_Proj_Mgr
+        usecase "Assigner des tâches" as UC_Task_Mgr
+        usecase "Suivre l'avancement global" as UC_Progress
+    }
+
+    package "Performance" {
+        usecase "Faire son auto-évaluation" as UC_Perf_Self
+        usecase "Définir objectifs & Évaluer" as UC_Perf_Eval
+        usecase "Lancer campagne performance" as UC_Perf_Camp
+    }
+
+    package "Administration & BI" {
+        usecase "Gérer les utilisateurs (CRUD)" as UC_Admin_Users
+        usecase "Gérer l'Organigramme" as UC_Admin_Org
+        usecase "Consulter les logs d'audit" as UC_Admin_Audit
+        usecase "Analyser les Dashboards BI" as UC_BI
+        usecase "Extraire rapports financiers" as UC_Finance
+    }
+}
+
+' Relations
+U --> UC_Login
+U --> UC_Profile
+U --> UC_Reset
+U --> UC_Chat
+U --> UC_AI
+U --> UC_Notif
+
+Emp --> UC_Support
+Emp --> UC_Leave_Req
+Emp --> UC_Task_Emp
+Emp --> UC_Perf_Self
+
+Mgr --> UC_Leave_App
+Mgr --> UC_Proj_Mgr
+Mgr --> UC_Task_Mgr
+Mgr --> UC_Progress
+Mgr --> UC_Perf_Eval
+Mgr --> UC_BI
+
+RH --> UC_Perf_Camp
+RH --> UC_Leave_Bal
+
+Admin --> UC_Admin_Users
+Admin --> UC_Admin_Org
+Admin --> UC_Admin_Audit
+
+Fin --> UC_Finance
+Fin --> UC_BI
+
+@enduml

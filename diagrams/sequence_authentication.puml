@@ -1,0 +1,55 @@
+@startuml Sequence_Authentication
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Authentification JWT\nSIMEG Platform
+
+actor "Utilisateur" as User
+participant "Frontend\n(Angular)" as FE
+participant "AuthController" as Auth
+participant "JwtService" as JWT
+database "MySQL" as DB
+
+== Connexion Classique ==
+
+User -> FE: Saisie email/password
+activate FE
+
+FE -> Auth: POST /api/auth/login\n{email, password}
+activate Auth
+
+Auth -> DB: findByEmail(email)
+activate DB
+DB --> Auth: Utilisateur
+deactivate DB
+
+alt Utilisateur non trouvé
+    Auth --> FE: 401 Unauthorized\n"Email invalide"
+    FE --> User: Afficher erreur
+else Utilisateur trouvé
+    Auth -> Auth: verifyPassword(password, hash)
+    
+    alt Mot de passe incorrect
+        Auth --> FE: 401 Unauthorized\n"Mot de passe incorrect"
+        FE --> User: Afficher erreur
+    else Mot de passe correct
+        Auth -> JWT: generateToken(utilisateur)
+        activate JWT
+        JWT --> Auth: JWT Token
+        deactivate JWT
+        
+        Auth -> DB: saveLoginHistory(userId, IP, userAgent)
+        
+        Auth --> FE: 200 OK\n{token, user, role}
+        deactivate Auth
+        
+        FE -> FE: localStorage.setItem('token', jwt)
+        FE -> FE: Navigate to /Dashboard
+        FE --> User: Afficher Dashboard
+    end
+end
+
+deactivate FE
+
+@enduml

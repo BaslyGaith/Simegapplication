@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organigramme VERMEG - 3D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .org-chart {
+            perspective: 1500px;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .level {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 50px;
+            gap: 30px;
+        }
+
+        .box {
+            position: relative;
+            padding: 20px 35px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: white;
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: inherit;
+            border-radius: inherit;
+            transform: translateZ(-10px);
+            filter: brightness(0.7);
+            z-index: -1;
+        }
+
+        .box::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: -5px;
+            bottom: -5px;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: inherit;
+            z-index: -2;
+            filter: blur(10px);
+        }
+
+        .box:hover {
+            transform: translateY(-5px) rotateX(5deg);
+        }
+
+        /* Direction Générale */
+        .direction {
+            background: linear-gradient(145deg, #E6004C, #C00040);
+            font-size: 38px;
+            padding: 35px 80px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 0 15px 40px rgba(230, 0, 76, 0.4);
+        }
+
+        /* Business Units */
+        .bu {
+            background: linear-gradient(145deg, #FF1654, #E6004C);
+            font-size: 26px;
+            padding: 25px 50px;
+            min-width: 260px;
+            box-shadow: 0 10px 30px rgba(230, 0, 76, 0.3);
+        }
+
+        /* Teams */
+        .team-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            width: 100%;
+        }
+
+        .team {
+            background: linear-gradient(145deg, #2C3E50, #1a252f);
+            font-size: 18px;
+            padding: 16px 26px;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border-left: 4px solid #E6004C;
+        }
+
+        .team:hover {
+            background: linear-gradient(145deg, #34495E, #2C3E50);
+            border-left-color: #FF1654;
+        }
+
+        /* Connecting Lines */
+        .connector {
+            width: 2px;
+            height: 40px;
+            background: linear-gradient(to bottom, #E6004C, rgba(230, 0, 76, 0.3));
+            margin: 0 auto;
+        }
+
+        .horizontal-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .horizontal-connector::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 25%;
+            right: 25%;
+            height: 2px;
+            background: linear-gradient(to right, rgba(230, 0, 76, 0.3), #E6004C, rgba(230, 0, 76, 0.3));
+        }
+
+        /* BU Sections */
+        .bu-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        h3 {
+            color: #2C3E50;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .logo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 34px;
+            font-weight: bold;
+            color: #2C3E50;
+        }
+
+        .logo span {
+            color: #E6004C;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="logo"><span>/</span>vermeg</div>
+
+    <div class="org-chart">
+
+        <!-- Niveau 1: Direction Générale -->
+        <div class="level">
+            <div class="box direction">DIRECTION GÉNÉRALE</div>
+        </div>
+
+        <div class="connector"></div>
+
+        <!-- Niveau 2: Business Units -->
+        <div class="horizontal-connector">
+            <div class="connector" style="height: 30px;"></div>
+        </div>
+
+        <div class="level">
+            <div class="box bu">Business Units<br><span
+                    style="font-size: 18px; opacity: 0.95; font-weight: 400;">Solutions Sectorielles</span></div>
+            <div class="box bu">Pôles Fonctionnels<br><span
+                    style="font-size: 18px; opacity: 0.95; font-weight: 400;">Expertise Métier</span></div>
+            <div class="box bu">Équipes Transverses<br><span
+                    style="font-size: 18px; opacity: 0.95; font-weight: 400;">Support Global</span></div>
+        </div>
+
+        <!-- Niveau 3: Domaines fonctionnels -->
+        <div class="level" style="align-items: flex-start;">
+
+            <!-- Business Units -->
+            <div class="bu-section">
+                <div class="connector"></div>
+                <div class="teams-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="box team">Développement</div>
+                    <div class="box team">R&D</div>
+                    <div class="box team">Innovation</div>
+                    <div class="box team">Delivery</div>
+                </div>
+            </div>
+
+            <!-- Pôles Fonctionnels -->
+            <div class="bu-section">
+                <div class="connector"></div>
+                <div class="teams-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="box team">Finance</div>
+                    <div class="box team">Conformité</div>
+                    <div class="box team">Consulting</div>
+                    <div class="box team">Relation Client</div>
+                </div>
+            </div>
+
+            <!-- Équipes Transverses -->
+            <div class="bu-section">
+                <div class="connector"></div>
+                <div class="teams-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="box team">Infrastructure IT</div>
+                    <div class="box team">Sécurité</div>
+                    <div class="box team">RH</div>
+                    <div class="box team">Marketing</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

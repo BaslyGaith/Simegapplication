@@ -1,0 +1,92 @@
+@startuml Sequence_AI_Chatbot
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Assistant IA (Chatbot)\nSIMEG Platform
+
+actor "Utilisateur" as User
+participant "Frontend\n(Angular)" as FE
+participant "AiChatComponent" as AIC
+participant "AIChatController" as ACC
+participant "AIChatService" as ACS
+participant "OpenAI API" as AI
+database "MySQL" as DB
+
+User -> FE: Ouvrir assistant IA
+activate FE
+
+FE -> AIC: init()
+activate AIC
+AIC -> AIC: loadChatHistory()
+AIC -> ACC: GET /api/ai/history?limit=10
+ACC -> DB: findRecentByUserId()
+DB --> ACC: List<AiChatHistory>
+ACC --> AIC: history
+AIC --> User: Afficher historique conversation
+deactivate AIC
+
+== Nouvelle Question ==
+
+User -> FE: Saisir question
+note right of User: "Comment créer un nouveau projet?"
+
+FE -> AIC: sendMessage(query)
+activate AIC
+
+AIC -> AIC: showTypingIndicator()
+
+AIC -> ACC: POST /api/ai/chat\n{query, sessionId}
+activate ACC
+
+ACC -> ACS: processQuery(userId, query, sessionId)
+activate ACS
+
+ACS -> ACS: buildContext()
+note right: Ajouter contexte:\n- Rôle utilisateur\n- Fonctionnalités disponibles\n- Historique récent
+
+ACS -> ACS: buildPrompt(context, query)
+note right
+  System: "Tu es l'assistant SIMEG..."
+  + context métier
+  + question utilisateur
+end note
+
+ACS -> AI: POST /v1/chat/completions\n{model: "gpt-4", messages: [...]}
+activate AI
+
+AI -> AI: Process NLP
+AI --> ACS: {response, usage: {tokens}}
+deactivate AI
+
+ACS -> ACS: parseResponse()
+ACS -> ACS: formatForDisplay()
+
+ACS -> DB: save(AiChatHistory)\n{query, response, tokensUsed, sessionId}
+
+ACS --> ACC: {response, tokensUsed}
+deactivate ACS
+
+ACC --> AIC: 200 OK\n{aiResponse}
+deactivate ACC
+
+AIC -> AIC: hideTypingIndicator()
+AIC -> AIC: displayResponse(response)
+note right: Affichage progressif\n(effet machine à écrire)
+
+AIC --> User: Réponse IA affichée
+deactivate AIC
+
+== Suggestion de Suivi ==
+
+AIC -> AIC: generateSuggestions(response)
+AIC --> User: Boutons suggestions:\n"Comment assigner une tâche?"\n"Voir mes projets"
+
+User -> FE: Click suggestion
+FE -> AIC: sendMessage("Comment assigner une tâche?")
+
+note over AIC, AI: Même flux que ci-dessus...
+
+deactivate FE
+
+@enduml

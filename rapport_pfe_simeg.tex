@@ -1,0 +1,226 @@
+% ============================================
+% RAPPORT PFE - SIMEG
+% Gaith Basly - VERMEG 2025/2026
+% ============================================
+
+\documentclass[12pt,a4paper]{report}
+
+% ===== PACKAGES =====
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{geometry}
+% ===== PACKAGES =====
+\usepackage[table]{xcolor} % Load BEFORE tikz to avoid option clash and enable table colors
+% ===== PERSONNALISATION DU DESIGN (GÉOMÉTRIE) =====
+\usepackage{tikz}
+\usetikzlibrary{shapes,shapes.symbols,shapes.geometric,shapes.multipart,arrows,arrows.meta,positioning,fit,backgrounds,shadows}
+\usepackage{eso-pic}
+
+% ===== COLORS =====
+\definecolor{vermegblue}{RGB}{0, 82, 204}
+\definecolor{simegpurple}{RGB}{102, 126, 234}
+\definecolor{vermegred}{RGB}{237, 28, 36}
+\definecolor{vermegblack}{RGB}{0, 0, 0}
+\definecolor{vermeggray}{gray}{0.6} % Darker gray for background triangles
+\definecolor{vermegtablegray}{gray}{0.9} % Light gray (gray!10) for tables
+\definecolor{vermegdarkgray}{RGB}{64, 64, 64}
+
+% Commande pour le background géométrique (Triangles)
+\newcommand\BackgroundPic{%
+    \AddToShipoutPictureBG{%
+        \begin{tikzpicture}[remember picture, overlay]
+            % --- Triangles Haut Droit ---
+            \fill[vermegred] (current page.north east) -- ++(-2,0) -- ++(2,-2) -- cycle;
+            \fill[vermeggray!50] (current page.north east) -- ++(-3,-1.5) -- ++(1,2) -- cycle;
+            \fill[vermegdarkgray] (current page.north east) -- ++(0,-3) -- ++(-1.5,1) -- cycle;
+            
+            % --- Triangles Bas Gauche ---
+            \fill[vermegred] (current page.south west) -- ++(2,0) -- ++(-2,2) -- cycle;
+            \fill[vermeggray!50] (current page.south west) -- ++(3,1.5) -- ++(-1,-2) -- cycle;
+            
+             % --- Triangles Bas Droit (Numéro de page) ---
+             \fill[vermegred!80] (current page.south east) -- ++(-1.5,0) -- ++(1.5,1.5) -- cycle;
+             
+             % --- Logo Esprit (Haut Gauche) - Placeholder ou Vermeg si absent ---
+             % \node[anchor=north west, xshift=1cm, yshift=-1cm] at (current page.north west) {\includegraphics[height=1.5cm]{screenshots/Vermeg_Logo.jpg}};
+        \end{tikzpicture}%
+    }%
+}
+
+% ===== EN-TÊTE ET PIED DE PAGE =====
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\usepackage{listings}
+\usepackage{float}
+\usepackage{array}
+\usepackage{multirow} % Ajout nécessaire pour les tableaux complexes
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amssymb}
+\usepackage{pdflscape} % Pour les pages en mode paysage (horizontal)
+
+% ===== GEOMETRY =====
+\geometry{left=2.5cm, right=2.5cm, top=3.5cm, bottom=2.5cm, headheight=2cm, headsep=1cm}
+
+% ===== HYPERLINKS =====
+\hypersetup{
+    colorlinks=true,
+    linkcolor=vermegblue,
+    urlcolor=vermegblue,
+    citecolor=vermegblue
+}
+
+% ===== HEADERS =====
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{vermegred}\leaders\hrule height \headrulewidth\hfill}}
+
+% Header Gauche: Logo Esprit (Securisé)
+\fancyhead[L]{%
+    \raisebox{-0.3\height}{%
+        \IfFileExists{screenshots/esprit.png}%
+            {\safeincludegraphics[height=1cm]{screenshots/esprit.png}}%
+            {\IfFileExists{esprit.png}{\includegraphics[height=1cm]{esprit.png}}{\textbf{Esprit}}}%
+    }%
+} 
+
+% Redéfinition de l'affichage du chapitre dans l'en-tête (plus court)
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+
+% Header Centre: Titre du chapitre (Police plus petite pour éviter le chevauchement)
+\fancyhead[C]{\slshape \small \leftmark}
+
+% Header Droit: Logo Vermeg (Securisé)
+\fancyhead[R]{%
+    \raisebox{-0.4\height}{%
+        \IfFileExists{screenshots/Vermeg_Logo.jpg}%
+            {\safeincludegraphics[height=1.8cm]{screenshots/Vermeg_Logo.jpg}}%
+            {\IfFileExists{Vermeg_Logo.jpg}{\includegraphics[height=1.8cm]{Vermeg_Logo.jpg}}{\textbf{Vermeg}}}%
+    }%
+}
+
+% Footer: Numéro de page
+\fancyfoot[R]{\textbf{\thepage}}
+
+% Activer le background géométrique
+\BackgroundPic
+
+% --- GESTION DES IMAGES SÉCURISÉE ---
+\usepackage{tcolorbox}
+\newcommand{\safeincludegraphics}[2][]{%
+    \expandafter\IfFileExists\expandafter{\detokenize{#2}}{%
+        \includegraphics[#1]{#2}%
+    }{%
+        \begin{tcolorbox}[colback=red!5!white,colframe=vermegred,width=0.8\textwidth,halign=center]
+            \textcolor{vermegred}{\textbf{Image : \detokenize{#2}}} \\
+            \small (Fichier non disponible ou format invalide)
+        \end{tcolorbox}
+    }%
+}
+
+% Chemins des images
+\graphicspath{{images/}{figures/}{screenshots/}{logos/}}
+
+% ===== DOCUMENT =====
+\begin{document}
+
+% Page de garde
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+        % Logo Esprit (Haut Gauche)
+        \node[anchor=north west, xshift=2cm, yshift=-2cm] at (current page.north west) {
+            \IfFileExists{screenshots/esprit.png}
+                {\safeincludegraphics[height=2.5cm]{screenshots/esprit.png}}
+                {\IfFileExists{esprit.png}{\includegraphics[height=2.5cm]{esprit.png}}{\textbf{[Logo Esprit]}}}
+        };
+        % Logo Vermeg (Haut Droit)
+        \node[anchor=north east, xshift=-2cm, yshift=-2cm] at (current page.north east) {
+             \IfFileExists{screenshots/vermeg.png}
+                {\safeincludegraphics[height=2.5cm]{screenshots/vermeg.png}}
+                {\IfFileExists{vermeg.png}{\includegraphics[height=2.5cm]{vermeg.png}}{\textbf{[Logo Vermeg]}}}
+        };
+    \end{tikzpicture}
+
+    \centering
+    \vspace*{4cm}
+    {\Huge\bfseries SIMEG\par}
+    \vspace{0.5cm}
+    {\Large Système Intégré de Management et d'Évaluation Globale\par}
+    \vspace{2cm}
+    {\large Rapport de Projet de Fin d'Études\par}
+    \vspace{1cm}
+    {\large Présenté par : \textbf{Gaith Basly}\par}
+    \vspace{0.5cm}
+    {\large Encadré par : \textbf{Mme. Imen Labidi (VERMEG)}\par}
+    \vspace{2cm}
+    \vfill
+    {\large Année Universitaire 2025/2026\par}
+\end{titlepage}
+
+% Table des matières
+\tableofcontents
+\newpage
+
+% Liste des figures
+\listoffigures
+\newpage
+
+% Liste des tableaux
+\listoftables
+\newpage
+
+% Liste des Abréviations
+\section*{Liste des Abréviations}
+\addcontentsline{toc}{section}{Liste des Abréviations}
+
+\begin{description}[style=multiline, leftmargin=3cm, font=\bfseries]
+    \item[API] Application Programming Interface
+    \item[BI] Business Intelligence
+    \item[CRUD] Create, Read, Update, Delete
+    \item[DAX] Data Analysis Expressions
+    \item[DTO] Data Transfer Object
+    \item[ERP] Enterprise Resource Planning
+    \item[HTTP] HyperText Transfer Protocol
+    \item[IAM] Identity and Access Management
+    \item[JWT] JSON Web Token
+    \item[KPI] Key Performance Indicator
+    \item[LLM] Large Language Model
+    \item[MVC] Model-View-Controller
+    \item[RAG] Retrieval-Augmented Generation
+    \item[RBAC] Role-Based Access Control
+    \item[REST] Representational State Transfer
+    \item[RH] Ressources Humaines
+    \item[SIMEG] Système Intégré de Management et d'Évaluation Globale
+    \item[SIRH] Système d'Information des Ressources Humaines
+    \item[SPA] Single Page Application
+    \item[SQL] Structured Query Language
+    \item[SSO] Single Sign-On
+    \item[STOMP] Simple Text Oriented Messaging Protocol
+    \item[TJM] Taux Journalier Moyen
+    \item[UML] Unified Modeling Language
+\end{description}
+\newpage
+
+% ===== CHAPITRES =====
+\input{./introduction_generale}
+\input{./chapitre1_etude_generale}
+\input{./chapitre2_analyse_preliminaire}
+\input{./chapitre3_release1}
+\input{./chapitre4_release2}
+\input{./chapitre5_release3}
+\input{./chapitre6_release4}
+\input{./conclusion_generale}
+
+% Bibliographie
+\bibliographystyle{plain}
+% \bibliography{references}
+
+\end{document}

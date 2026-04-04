@@ -1,0 +1,61 @@
+<div class="ai-chat-wrapper">
+    <!-- Floating Button -->
+    <button class="chat-toggle-btn" (click)="toggleChat()" [class.open]="isOpen">
+        <mat-icon *ngIf="!isOpen">smart_toy</mat-icon>
+        <mat-icon *ngIf="isOpen">close</mat-icon>
+    </button>
+
+    <!-- Chat Window -->
+    <div class="chat-window" *ngIf="isOpen" @inOutAnimation>
+        <div class="chat-header">
+            <div class="header-info">
+                <div class="ai-avatar">
+                    <mat-icon>auto_awesome</mat-icon>
+                </div>
+                <div class="header-text">
+                    <span class="ai-name">SIMEG AI</span>
+                    <span class="ai-status">En ligne • Assistant Management</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-body" #scrollMe>
+            <div *ngFor="let msg of messages" [class]="'message-row ' + msg.role">
+                <div class="message-bubble">
+                    <div class="content">{{msg.content}}</div>
+                </div>
+            </div>
+
+            <!-- Suggested Actions -->
+            <div class="actions-container" *ngIf="suggestedActions.length > 0">
+                <button *ngFor="let action of suggestedActions" class="action-pill" (click)="handleAction(action)">
+                    <mat-icon>bolt</mat-icon>
+                    {{action.label}}
+                </button>
+            </div>
+
+            <!-- Loading / Retrieval Indicators -->
+            <div class="message-row model" *ngIf="isLoading || isRetrieving">
+                <div class="message-bubble loading">
+                    <div class="retrieval-status" *ngIf="isRetrieving">
+                        <mat-icon class="spin-icon">find_in_page</mat-icon>
+                        <span>Recherche dans la base de connaissance...</span>
+                    </div>
+                    <div class="typing-indicator" *ngIf="isLoading && !isRetrieving">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <div class="input-wrapper">
+                <input type="text" [(ngModel)]="userInput" (keyup.enter)="sendMessage()"
+                    placeholder="Posez une question à l'IA..." [disabled]="isLoading">
+                <button (click)="sendMessage()" [disabled]="!userInput.trim() || isLoading">
+                    <mat-icon>send</mat-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

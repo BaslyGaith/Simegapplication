@@ -1,0 +1,167 @@
+<a (click)="toggleChat()" class="float" matTooltip="Member Chat">
+  <mat-icon style="font-size: 28px; width: 28px; height: 28px;">chat</mat-icon>
+  <!-- Badge Notification -->
+  <span class="badge-notify" *ngIf="hasUnread">{{ unreadCount > 0 ? unreadCount : 'New' }}</span>
+</a>
+
+<div [class]="isVisible ? 'container' : 'hide'">
+  <!-- Sidebar (Left) -->
+  <div class="sidenav">
+    <div class="sidebar-header">
+      <div class="header-main">
+        <h3>Contacts</h3>
+        <mat-icon class="header-icon">chat_bubble</mat-icon>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar-container">
+      <div class="search-wrapper">
+        <mat-icon>search</mat-icon>
+        <input type="text" [(ngModel)]="searchTerm" placeholder="Search team members..." class="search-input">
+      </div>
+    </div>
+
+    <div class="contact-list custom-scrollbar">
+      <!-- User List -->
+      <div class="list-label">All Members</div>
+      <ng-container *ngFor="let contact of filteredUsers">
+        <div class="contact-item" [class.selected-contact]="contact.id === reciverIde"
+          (click)="getMessagesBetweenUsers(contact.id)">
+
+          <div class="contact-avatar">
+            <img *ngIf="contact.profileImage" [src]="getSafeUrl(contact.profileImage)" class="avatar-img" alt="">
+            <div *ngIf="!contact.profileImage" class="avatar-init">
+              {{ contact.prenom?.charAt(0)?.toUpperCase() || '?' }}
+            </div>
+          </div>
+
+          <div class="contact-info">
+            <div class="contact-top">
+              <span class="contact-name">{{ contact.prenom }} {{ contact.nom }}</span>
+              <span class="contact-badge" *ngIf="getUnreadCount(contact.id || 0) > 0">
+                {{ getUnreadCount(contact.id || 0) }}
+              </span>
+            </div>
+            <div class="contact-msg-snippet" [class.unread-msg]="getUnreadCount(contact.id || 0) > 0">
+              {{ getLastMessage(contact.id) }}
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Chat Area (Right) -->
+  <div class="chat-area">
+    <!-- Header -->
+    <div class="chat-header" *ngIf="reciverIde">
+      <div class="header-user-info">
+        <div class="header-avatar">
+          <img *ngIf="getRecipientImage()" [src]="getRecipientImage()" class="header-img" alt="Header Avatar">
+          <span *ngIf="!getRecipientImage() && getRecipientName() !== 'Chat'" class="header-initial">
+            {{ getRecipientName().charAt(0).toUpperCase() }}
+          </span>
+          <mat-icon *ngIf="!getRecipientImage() && getRecipientName() === 'Chat'">person</mat-icon>
+        </div>
+        <div class="header-text">
+          <h4>{{ getRecipientName() }}</h4>
+          <span class="active-status" style="opacity: 0.7;">Chat Messenger</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="action-btn" (click)="startAudioCall()" title="Audio Call">
+          <mat-icon>call</mat-icon>
+        </button>
+        <button class="action-btn" (click)="startVideoCall()" title="Video Call">
+          <mat-icon>videocam</mat-icon>
+        </button>
+        <div class="close-btn" (click)="closeChat()">
+          <mat-icon>close</mat-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header Fallback (No selection) -->
+    <div class="chat-header" *ngIf="!reciverIde">
+      <div class="header-user-info">
+        <h3 class="welcome-text">Messenger</h3>
+      </div>
+      <div class="header-actions">
+        <div class="close-btn" (click)="closeChat()">
+          <mat-icon>close</mat-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-area custom-scrollbar" #messagesArea>
+      <ng-container *ngIf="reciverIde">
+        <div *ngFor="let message of disc" class="message-wrapper" [class.my-wrapper]="isMyMessage(message)"
+          [class.their-wrapper]="!isMyMessage(message)">
+
+          <!-- Avatar for incoming messages -->
+          <div class="message-avatar" *ngIf="!isMyMessage(message)">
+            <img *ngIf="getUserProfileImage(getMessageSenderId(message))"
+              [src]="getUserProfileImage(getMessageSenderId(message))" class="chat-avatar-img" alt="">
+            <div *ngIf="!getUserProfileImage(getMessageSenderId(message))" class="chat-avatar-placeholder">
+              {{ getSenderInitials(getMessageSenderId(message)) }}
+            </div>
+          </div>
+
+          <div class="message-row" [class.my-message-row]="isMyMessage(message)"
+            [class.their-message-row]="!isMyMessage(message)">
+            <div class="message-bubble" [class.my-bubble]="isMyMessage(message)"
+              [class.their-bubble]="!isMyMessage(message)">
+              {{ message.content }}
+            </div>
+            <div class="message-meta">
+              <span class="message-time">{{ message.timestamp | date:'shortTime' }}</span>
+              <span class="read-status" *ngIf="isMyMessage(message)">
+                <mat-icon class="tiny-icon" [style.color]="message.read ? '#3b82f6' : '#94a3b8'">
+                  {{ message.read ? 'done_all' : 'check' }}
+                </mat-icon>
+              </span>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Empty State -->
+      <div class="select-prompt" *ngIf="!reciverIde">
+        <div class="prompt-visual">
+          <mat-icon class="prompt-icon">forum</mat-icon>
+          <div class="pulse-ring"></div>
+        </div>
+        <h3>Welcome to SIMEG Messenger</h3>
+        <p>Select a team member from the left to start collaborating in real-time.</p>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="sender-area">
+      <div class="input-wrapper">
+        <button class="icon-btn" mat-button [matMenuTriggerFor]="emojiMenu">
+          <mat-icon>sentiment_satisfied_alt</mat-icon>
+        </button>
+        <mat-menu #emojiMenu="matMenu" class="emoji-menu">
+          <div class="emoji-grid">
+            <span *ngFor="let emoji of emojis" (click)="addEmoji(emoji)" class="emoji-item">{{emoji}}</span>
+          </div>
+        </mat-menu>
+
+        <input [(ngModel)]="text" (keyup.enter)="sendMessageBetweenUsers()" placeholder="Type a message..."
+          class="chat-input" type="text">
+
+        <button class="icon-btn" (click)="startVoiceMessage()" title="Voice Message" *ngIf="!text.trim()">
+          <mat-icon>mic</mat-icon>
+        </button>
+
+        <button class="send-btn" (click)="sendMessageBetweenUsers()" *ngIf="text.trim()">
+          <mat-icon>send</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

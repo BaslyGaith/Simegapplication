@@ -1,0 +1,167 @@
+@startuml SIMEG_Class_Diagram_Communication_Module
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam linetype ortho
+
+title Diagramme de Classes - Module Communication & Support\nSIMEG Platform
+
+' ===========================================
+' ENUMERATIONS
+' ===========================================
+enum NotificationType <<enumeration>> {
+    LEAVE_REQUEST
+    LEAVE_APPROVED
+    LEAVE_REJECTED
+    TASK_ASSIGNED
+    TASK_UPDATED
+    PERFORMANCE_CAMPAIGN
+    CHAT_MESSAGE
+    SYSTEM_ALERT
+}
+
+enum SupportRequestType <<enumeration>> {
+    BUG
+    FEATURE_REQUEST
+    QUESTION
+    OTHER
+}
+
+enum MessageType <<enumeration>> {
+    TEXT
+    FILE
+    IMAGE
+    SYSTEM
+}
+
+' ===========================================
+' CLASSES - MESSAGING
+' ===========================================
+class Message {
+    - id: Long <<PK>>
+    - content: String
+    - conversationId: String
+    - timestamp: DateTime
+    - isRead: Boolean
+    - messageType: MessageType
+    - attachmentUrl: String
+    ==
+    + markAsRead(): void
+    + getFormattedTime(): String
+}
+
+class Notification {
+    - id: Long <<PK>>
+    - message: String
+    - type: NotificationType
+    - read: Boolean
+    - createdAt: DateTime
+    - relatedEntityId: Long
+    - entityType: String
+    - actionUrl: String
+    ==
+    + markAsRead(): void
+    + getIcon(): String
+    + getColor(): String
+}
+
+class NotificationSettings {
+    - id: Long <<PK>>
+    - emailEnabled: Boolean
+    - pushEnabled: Boolean
+    - leaveAlerts: Boolean
+    - taskAlerts: Boolean
+    - chatAlerts: Boolean
+    - performanceAlerts: Boolean
+    - dailyDigest: Boolean
+    ==
+    + enableAll(): void
+    + disableAll(): void
+    + shouldNotify(type: NotificationType): Boolean
+}
+
+' ===========================================
+' CLASSES - SUPPORT
+' ===========================================
+class Reclamation {
+    - id: Long <<PK>>
+    - title: String
+    - description: String
+    - status: String
+    - type: SupportRequestType
+    - priority: String
+    - createdAt: DateTime
+    - resolvedAt: DateTime
+    - resolution: String
+    ==
+    + assign(userId: Long): void
+    + resolve(resolution: String): void
+    + reopen(): void
+}
+
+' ===========================================
+' CLASSES - AI CHAT
+' ===========================================
+class AiChatHistory {
+    - id: Long <<PK>>
+    - userQuery: String
+    - aiResponse: String
+    - timestamp: DateTime
+    - sessionId: String
+    - tokensUsed: Integer
+    - responseTime: Long (ms)
+    ==
+    + formatForDisplay(): String
+}
+
+class Utilisateur {
+    - id: Long <<PK>>
+    - nom: String
+    - prenom: String
+    - email: String
+    ==
+    + getUnreadNotificationCount(): int
+    + getUnreadMessageCount(): int
+}
+
+' ===========================================
+' RELATIONSHIPS
+' ===========================================
+Message "1" --> "1" Utilisateur : sender_id
+Message "1" --> "1" Utilisateur : receiver_id
+Message --> MessageType
+
+Notification "1" --> "1" Utilisateur : user_id
+Notification --> NotificationType
+
+NotificationSettings "1" --> "1" Utilisateur : user_id
+
+Reclamation "1" --> "1" Utilisateur : reporter_id
+Reclamation "1" --> "0..1" Utilisateur : assignedTo
+Reclamation --> SupportRequestType
+
+AiChatHistory "1" --> "1" Utilisateur : user_id
+
+note right of Message
+  <b>Real-time via WebSocket:</b>
+  - SockJS + STOMP
+  - Instant delivery
+  - Read receipts
+  - Typing indicators
+end note
+
+note bottom of Notification
+  <b>Push Notifications:</b>
+  - In-app toast
+  - Email (configurable)
+  - Mobile push (future)
+end note
+
+note left of AiChatHistory
+  <b>OpenAI Integration:</b>
+  - Context-aware responses
+  - Platform guidance
+  - Task recommendations
+end note
+
+@enduml

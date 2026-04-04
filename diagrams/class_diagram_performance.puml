@@ -1,0 +1,158 @@
+@startuml SIMEG_Class_Diagram_Performance_Module
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam linetype ortho
+
+title Diagramme de Classes - Module Gestion Performance\nSIMEG Platform
+
+' ===========================================
+' ENUMERATIONS
+' ===========================================
+enum EvaluationStatus <<enumeration>> {
+    DRAFT
+    IN_PROGRESS
+    SUBMITTED
+    VALIDATED
+    REJECTED
+}
+
+enum ObjectifPriorite <<enumeration>> {
+    HIGH
+    MEDIUM
+    LOW
+}
+
+enum ObjectifStatus <<enumeration>> {
+    NOT_STARTED
+    IN_PROGRESS
+    COMPLETED
+    CANCELLED
+}
+
+enum CampaignStatus <<enumeration>> {
+    DRAFT
+    ACTIVE
+    CLOSED
+    ARCHIVED
+}
+
+' ===========================================
+' CLASSES
+' ===========================================
+class PerformanceCampaign {
+    - id: Long <<PK>>
+    - title: String
+    - description: String
+    - status: CampaignStatus
+    - startDate: Date
+    - endDate: Date
+    - isActive: Boolean
+    - createdAt: DateTime
+    - closedAt: DateTime
+    ==
+    + launch(): void
+    + close(): void
+    + archive(): void
+    + getParticipantCount(): int
+    + getCompletionRate(): Double
+}
+
+class Evaluation {
+    - id: Long <<PK>>
+    - noteFinale: Double (0-20)
+    - status: EvaluationStatus
+    - commentaires: String
+    - autoEvalComments: String
+    - managerComments: String
+    - submittedAt: DateTime
+    - validatedAt: DateTime
+    ==
+    + submit(): void
+    + validate(): void
+    + reject(reason: String): void
+    + calculateFinalScore(): Double
+    + isEditable(): Boolean
+}
+
+class Objectif {
+    - id: Long <<PK>>
+    - titre: String
+    - description: String
+    - priorite: ObjectifPriorite
+    - status: ObjectifStatus
+    - poids: Double (%)
+    - score: Double (0-20)
+    - commentaire: String
+    ==
+    + updateScore(score: Double): void
+    + getWeightedScore(): Double
+}
+
+class PerformanceObjective {
+    - id: Long <<PK>>
+    - title: String
+    - description: String
+    - targetValue: Double
+    - actualValue: Double
+    - unit: String
+    - deadline: Date
+    ==
+    + getCompletionPercentage(): Double
+    + isAchieved(): Boolean
+}
+
+class Utilisateur {
+    - id: Long <<PK>>
+    - nom: String
+    - prenom: String
+    - type: TypeUser
+    ==
+    + getSubordinates(): List<Utilisateur>
+    + getEvaluationsAsEvaluator(): List<Evaluation>
+    + getMyEvaluations(): List<Evaluation>
+}
+
+' ===========================================
+' RELATIONSHIPS
+' ===========================================
+PerformanceCampaign "1" --> "0..1" Utilisateur : createdBy
+PerformanceCampaign "1" --> "*" Evaluation : evaluations
+PerformanceCampaign "1" --> "*" PerformanceObjective : globalObjectives
+
+Evaluation "1" --> "1" PerformanceCampaign : campaign_id
+Evaluation "1" --> "1" Utilisateur : employee_id
+Evaluation "1" --> "1" Utilisateur : evaluator_id
+Evaluation "1" --> "*" Objectif : objectifs
+Evaluation --> EvaluationStatus
+
+Objectif "1" --> "1" Evaluation : evaluation_id
+Objectif --> ObjectifPriorite
+Objectif --> ObjectifStatus
+
+PerformanceObjective "1" --> "1" PerformanceCampaign : campaign_id
+PerformanceObjective "1" --> "1" Utilisateur : employee_id
+
+note right of PerformanceCampaign
+  <b>Cycle de Performance:</b>
+  1. RH lance une campagne
+  2. Managers définissent objectifs
+  3. Employés font auto-évaluation
+  4. Managers évaluent
+  5. Note finale calculée
+end note
+
+note bottom of Evaluation
+  <b>Calcul Note Finale:</b>
+  Moyenne pondérée des objectifs
+  noteFinale = Σ(score × poids) / Σpoids
+end note
+
+note left of Objectif
+  <b>Système de Scoring:</b>
+  - Score sur 20
+  - Poids en pourcentage
+  - Priorité: HIGH/MEDIUM/LOW
+end note
+
+@enduml

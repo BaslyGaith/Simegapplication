@@ -1,0 +1,222 @@
+<div class="dialog-container dark-theme">
+
+    <!-- Header Section -->
+    <div class="modal-header">
+        <div class="header-profile">
+            <div class="header-avatar">
+                <img *ngIf="currentUser.profileImage" [src]="currentUser.profileImage" alt="">
+                <span *ngIf="!currentUser.profileImage">{{ getInitials(currentUser) }}</span>
+                <!-- Removed status dot as requested -->
+            </div>
+            <div class="header-details">
+                <h2>{{ getDisplayName(currentUser) }}</h2>
+                <p>{{ currentUser.poste || currentUser.type }}</p>
+                <button class="message-btn" (click)="sendMessage()">
+                    <mat-icon>chat</mat-icon>
+                    Message
+                </button>
+            </div>
+        </div>
+
+        <button class="close-icon" [mat-dialog-close]="true">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <!-- Tabs -->
+    <mat-tab-group [(selectedIndex)]="activeTab" animationDuration="0ms" class="custom-tabs">
+
+        <!-- Overview Tab -->
+        <mat-tab label="Overview">
+            <div class="tab-content overview-content">
+                <div class="info-group">
+                    <label>Email</label>
+                    <div class="info-value">
+                        <mat-icon>email</mat-icon>
+                        <a [href]="'mailto:' + currentUser.email">{{ currentUser.email }}</a>
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <label>Department</label>
+                    <div class="info-value">
+                        <mat-icon>business</mat-icon>
+                        <!-- Admin View/Edit Logic -->
+                        <ng-container *ngIf="isAdmin">
+                            <!-- Edit Mode -->
+                            <div class="edit-wrapper" *ngIf="isEditingDepartment">
+                                <input class="dept-input" [(ngModel)]="currentUser.departement" placeholder="Department"
+                                    (keydown.enter)="saveDepartment()">
+                                <button class="save-btn-icon" (click)="saveDepartment()" matTooltip="Save">
+                                    <mat-icon>check</mat-icon>
+                                </button>
+                                <button class="cancel-btn-icon" (click)="toggleEditDepartment()" matTooltip="Cancel">
+                                    <mat-icon>close</mat-icon>
+                                </button>
+                            </div>
+                            <!-- View Mode -->
+                            <div *ngIf="!isEditingDepartment" style="display: flex; align-items: center;">
+                                <span>{{ currentUser.departement || 'VERMEG Group' }}</span>
+                                <button class="edit-icon-btn" (click)="toggleEditDepartment()" matTooltip="Edit">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                            </div>
+                        </ng-container>
+
+                        <!-- Non-Admin View Mode -->
+                        <span *ngIf="!isAdmin">{{ currentUser.departement || 'VERMEG Group' }}</span>
+                    </div>
+                </div>
+
+                <div class="info-group">
+                    <label>Availability</label>
+                    <div class="info-value">
+                        <mat-icon>schedule</mat-icon>
+                        <!-- Availability Logic -->
+                        <span class="status-text" [class.available]="getPresenceStatus(currentUser) === 'online'"
+                            [class.away]="getPresenceStatus(currentUser) === 'away'"
+                            [class.offline]="getPresenceStatus(currentUser) === 'offline'">
+                            {{ getPresenceStatus(currentUser) === 'online' ? 'Available' :
+                            (getPresenceStatus(currentUser) === 'away' ? 'Away' : 'Not Connected') }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="info-group" *ngIf="getSupervisor()">
+                    <label>Reports to</label>
+                    <div class="info-value clickable" (click)="loadHierarchyData(getSupervisor()!.id)">
+                        <!-- Avatar mini -->
+                        <img *ngIf="getSupervisor()!.profileImage" [src]="getSupervisor()!.profileImage"
+                            style="width: 24px; height: 24px; border-radius: 50%; margin-right: 8px; object-fit: cover;">
+                        <mat-icon *ngIf="!getSupervisor()!.profileImage">account_circle</mat-icon>
+
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-weight: 500;">
+                                {{ getSupervisor()!.prenom }} {{ getSupervisor()!.nom }}
+                            </span>
+                            <span style="font-size: 12px; color: #aaa;">
+                                {{ getSupervisor()!.email }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </mat-tab>
+
+        <!-- Organization Tab -->
+        <mat-tab label="Organization">
+            <div class="tab-content org-content" *ngIf="!loading; else loader">
+
+                <!-- Reporting Chain (Ancestors) -->
+                <div class="hierarchy-chain">
+                    <div class="chain-item" *ngFor="let node of ancestors; let last = last" (click)="selectUser(node)">
+                        <div class="chain-card" [class.current-user]="node.id === currentUser.id">
+                            <div class="chain-avatar">
+                                <img *ngIf="node.profileImage" [src]="node.profileImage" alt="">
+                                <span *ngIf="!node.profileImage">{{ getInitials(node) }}</span>
+                            </div>
+                            <div class="chain-info">
+                                <h4>{{ getDisplayName(node) }}</h4>
+                                <p>{{ node.poste || node.type }}</p>
+                            </div>
+                            <mat-icon *ngIf="node.id === currentUser.id" class="current-arrow">chevron_right</mat-icon>
+                        </div>
+                        <!-- Connecting Line -->
+                        <div class="chain-connector" *ngIf="!last || (subordinates.length > 0)"></div>
+                    </div>
+                </div>
+
+                <!-- Subordinates Section -->
+                <div class="subordinates-section">
+                    <div class="subordinates-header">
+                        <h3>People reporting to {{currentUser.prenom}} ({{subordinates.length}})</h3>
+                    </div>
+
+                    <div class="subordinates-list">
+                        <!-- Existing Subordinates -->
+                        <div class="sub-card" *ngFor="let sub of subordinates" (click)="selectUser(sub)">
+                            <div class="sub-avatar">
+                                <img *ngIf="sub.profileImage" [src]="sub.profileImage" alt="">
+                                <span *ngIf="!sub.profileImage">{{ getInitials(sub) }}</span>
+                            </div>
+                            <div class="sub-info">
+                                <h4>{{ getDisplayName(sub) }}</h4>
+                                <p>{{ sub.poste || sub.type }}</p>
+                            </div>
+                            <button class="drill-btn">
+                                <mat-icon>chevron_right</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Add Button -->
+                    <button class="add-sub-btn" (click)="openAddSubordinate()">
+                        <mat-icon>add</mat-icon>
+                        Add person
+                    </button>
+                </div>
+
+            </div>
+
+            <ng-template #loader>
+                <div class="loading-state">
+                    <mat-icon class="spin">autorenew</mat-icon>
+                    <p>Loading hierarchy...</p>
+                </div>
+            </ng-template>
+        </mat-tab>
+
+        <!-- History Tab -->
+        <mat-tab label="History">
+            <div class="tab-content history-content">
+                <div class="timeline" *ngIf="hierarchyHistory.length > 0; else noHistory">
+                    <div class="timeline-item" *ngFor="let entry of hierarchyHistory">
+                        <div class="timeline-marker"
+                            [class.assigned]="entry.actionType === 'ASSIGNED' || entry.actionType === 'INITIAL_MIGRATED'"
+                            [class.unassigned]="entry.actionType === 'UNASSIGNED'"
+                            [class.created]="entry.actionType === 'CREATED'">
+                            <mat-icon
+                                *ngIf="entry.actionType === 'ASSIGNED' || entry.actionType === 'INITIAL_MIGRATED'">group_add</mat-icon>
+                            <mat-icon *ngIf="entry.actionType === 'UNASSIGNED'">person_remove</mat-icon>
+                            <mat-icon *ngIf="entry.actionType === 'CREATED'">person_add</mat-icon>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <span class="action-badge"
+                                    [class.assigned]="entry.actionType === 'ASSIGNED' || entry.actionType === 'INITIAL_MIGRATED'"
+                                    [class.unassigned]="entry.actionType === 'UNASSIGNED'"
+                                    [class.created]="entry.actionType === 'CREATED'">
+                                    {{ entry.actionType === 'INITIAL_MIGRATED' ? 'CURRENT PLACEMENT' : entry.actionType
+                                    }}
+                                </span>
+                                <span class="date-range">
+                                    {{ entry.startDate | date:'MMM d, y h:mm a' }}
+                                    <span *ngIf="entry.endDate"> — {{ entry.endDate | date:'MMM d, y h:mm a' }}</span>
+                                    <span *ngIf="!entry.endDate" class="label-current"> (Current)</span>
+                                </span>
+                            </div>
+                            <div class="timeline-details">
+                                <p *ngIf="entry.actionType === 'ASSIGNED' || entry.actionType === 'INITIAL_MIGRATED'">
+                                    Joined the team of <b>{{ entry.supervisorName }}</b> as <i>{{ entry.userPoste ||
+                                        'Team Member' }}</i>.
+                                </p>
+                                <p *ngIf="entry.actionType === 'UNASSIGNED'">
+                                    Became unassigned from any team.
+                                </p>
+                                <p *ngIf="entry.actionType === 'CREATED'">
+                                    Account created in the system (Unassigned).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <ng-template #noHistory>
+                    <div class="empty-history-state">
+                        <mat-icon>history_toggle_off</mat-icon>
+                        <p>No historical records found for this user.</p>
+                    </div>
+                </ng-template>
+            </div>
+        </mat-tab>
+    </mat-tab-group>
+</div>

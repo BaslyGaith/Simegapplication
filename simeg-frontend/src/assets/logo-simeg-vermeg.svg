@@ -1,0 +1,13 @@
+<svg width="300" height="80" viewBox="0 0 300 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Red Slash -->
+  <path d="M35 15 L55 15 L25 65 L5 65 Z" fill="#e63946"/>
+  
+  <!-- simeg text (black for light backgrounds) -->
+  <text x="60" y="60" fill="#1a1f36" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-size="54" font-weight="800" style="letter-spacing: -2px; text-transform: lowercase;">simeg</text>
+  
+  <!-- TM Symbol -->
+  <g transform="translate(235, 20)">
+    <circle cx="10" cy="10" r="9" stroke="#1a1f36" stroke-width="1.2" opacity="0.5"/>
+    <text x="5" y="13" fill="#1a1f36" font-family="sans-serif" font-size="8" font-weight="700" opacity="0.5">TM</text>
+  </g>
+</svg>

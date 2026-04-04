@@ -1,0 +1,190 @@
+<div class="page-main-container">
+    <div class="head-title">
+        <div class="left">
+            <h1><mat-icon>event</mat-icon> Company Calendar</h1>
+            <p class="subtitle" *ngIf="!selectedUser">Viewing your personal schedule and deadlines.</p>
+            <p class="subtitle" *ngIf="selectedUser">Viewing schedule for: <strong>{{selectedUser.prenom}}
+                    {{selectedUser.nom}}</strong></p>
+        </div>
+
+        <div class="actions">
+            <button class="btn-refresh" (click)="refresh()" title="Refresh Calendar">
+                <mat-icon>refresh</mat-icon>
+                <span>Refresh</span>
+            </button>
+
+            <button mat-flat-button color="primary" *ngIf="selectedUser" (click)='resetToMyCalendar()'>
+                <mat-icon>person</mat-icon> Back to My Calendar
+            </button>
+
+            <!-- Export Button - Only for Financial, Admin, RH -->
+            <button class="btn-export" *ngIf="canExport()" (click)="toggleExportPanel()">
+                <mat-icon>download</mat-icon>
+                <span>Export Calendar</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Management Search Filter -->
+    <div class="filter-section" *ngIf="canViewTeam()">
+        <mat-form-field appearance="outline" class="user-search">
+            <mat-label>Search Employee Calendar</mat-label>
+            <input type="text" aria-label="User" matInput [formControl]="userControl" [matAutocomplete]="auto">
+            <mat-icon matPrefix>search</mat-icon>
+            <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayUser"
+                (optionSelected)="onUserSelected($event)">
+                <mat-option *ngFor="let user of filteredUsers | async" [value]="user">
+                    <div class="user-option">
+                        <div class="initials">{{(user.prenom?.charAt(0) || '')}}{{(user.nom?.charAt(0) || '')}}</div>
+                        <div class="user-details">
+                            <span class="name">{{user.prenom || ''}} {{user.nom || ''}}</span>
+                            <span class="role">{{user.type || ''}}</span>
+                        </div>
+                    </div>
+                </mat-option>
+            </mat-autocomplete>
+        </mat-form-field>
+    </div>
+
+    <!-- Export Panel -->
+    <div class="export-panel card-glass" *ngIf="showExportPanel && canExport()">
+        <div class="export-header">
+            <h3><mat-icon>file_download</mat-icon> Export Calendar Data</h3>
+            <button mat-icon-button (click)="closeExportPanel()">
+                <mat-icon>close</mat-icon>
+            </button>
+        </div>
+
+        <div class="export-content">
+            <!-- Export Type Selection -->
+            <div class="export-section">
+                <label class="section-label">Export Type</label>
+                <div class="export-type-buttons">
+                    <button mat-stroked-button [class.active]="exportType === 'user'" (click)="exportType = 'user'">
+                        <mat-icon>person</mat-icon> Single User
+                    </button>
+                    <button mat-stroked-button [class.active]="exportType === 'team'" (click)="exportType = 'team'">
+                        <mat-icon>group</mat-icon> Team
+                    </button>
+                    <button mat-stroked-button [class.active]="exportType === 'all'" (click)="exportType = 'all'">
+                        <mat-icon>groups</mat-icon> All Users
+                    </button>
+                </div>
+            </div>
+
+            <!-- User Selection -->
+            <div class="export-section" *ngIf="exportType === 'user'">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Select User</mat-label>
+                    <mat-select [(value)]="selectedExportUserId">
+                        <mat-option *ngFor="let user of exportUsers" [value]="user.id">
+                            {{user.name}} - {{user.role}}
+                        </mat-option>
+                    </mat-select>
+                    <mat-icon matPrefix>person_search</mat-icon>
+                </mat-form-field>
+            </div>
+
+            <!-- Team Selection -->
+            <div class="export-section" *ngIf="exportType === 'team'">
+                <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Select Team</mat-label>
+                    <mat-select [(value)]="selectedExportTeamId">
+                        <mat-option *ngFor="let team of exportTeams" [value]="team.id">
+                            {{team.name}} ({{team.memberCount}} members)
+                        </mat-option>
+                    </mat-select>
+                    <mat-icon matPrefix>group_work</mat-icon>
+                </mat-form-field>
+            </div>
+
+            <!-- All Users Info -->
+            <div class="export-section info-box" *ngIf="exportType === 'all'">
+                <mat-icon>info</mat-icon>
+                <span>This will export calendar data for all {{exportUsers.length}} users in the system.</span>
+            </div>
+
+            <!-- Date Range -->
+            <div class="export-section date-range">
+                <label class="section-label">Date Range (Optional)</label>
+                <div class="date-inputs">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Start Date</mat-label>
+                        <input matInput [matDatepicker]="startPicker" [(ngModel)]="exportStartDate">
+                        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #startPicker></mat-datepicker>
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>End Date</mat-label>
+                        <input matInput [matDatepicker]="endPicker" [(ngModel)]="exportEndDate">
+                        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                        <mat-datepicker #endPicker></mat-datepicker>
+                    </mat-form-field>
+                </div>
+            </div>
+
+            <!-- Export Format -->
+            <div class="export-section">
+                <label class="section-label">Export Format</label>
+                <div class="format-buttons">
+                    <button mat-stroked-button [class.active]="exportFormat === 'csv'" (click)="exportFormat = 'csv'">
+                        <mat-icon>description</mat-icon> CSV
+                    </button>
+                    <button mat-stroked-button [class.active]="exportFormat === 'excel'"
+                        (click)="exportFormat = 'excel'">
+                        <mat-icon>table_chart</mat-icon> Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="export-actions">
+            <button mat-button (click)="closeExportPanel()">Cancel</button>
+            <button mat-flat-button color="primary" [disabled]="!isExportValid() || isExporting"
+                (click)="executeExport()">
+                <mat-icon *ngIf="!isExporting">download</mat-icon>
+                <mat-icon *ngIf="isExporting" class="spin">sync</mat-icon>
+                {{isExporting ? 'Exporting...' : 'Export'}}
+            </button>
+        </div>
+    </div>
+
+    <div class="calendar-wrapper card-glass">
+        <mat-progress-bar mode="indeterminate" *ngIf="isLoading"></mat-progress-bar>
+        <div class="calendar-inner">
+            <full-calendar [options]="calendarOptions"></full-calendar>
+        </div>
+    </div>
+
+    <!-- Quick Export Buttons (for current view) -->
+    <div class="quick-export" *ngIf="canExport()">
+        <span class="quick-label">Quick Export Current View:</span>
+        <button mat-stroked-button (click)="quickExportCurrentUser('csv')">
+            <mat-icon>description</mat-icon> CSV
+        </button>
+        <button mat-stroked-button (click)="quickExportCurrentUser('excel')">
+            <mat-icon>table_chart</mat-icon> Excel
+        </button>
+    </div>
+
+    <!-- Legend -->
+    <div class="calendar-legend">
+        <div class="legend-item">
+            <span class="dot leave"></span>
+            <span>Leave / Vacation</span>
+        </div>
+        <div class="legend-item">
+            <span class="dot task-high"></span>
+            <span>High Priority Task</span>
+        </div>
+        <div class="legend-item">
+            <span class="dot task-med"></span>
+            <span>Medium Priority Task</span>
+        </div>
+        <div class="legend-item">
+            <span class="dot task-low"></span>
+            <span>Low Priority Task</span>
+        </div>
+    </div>
+</div>

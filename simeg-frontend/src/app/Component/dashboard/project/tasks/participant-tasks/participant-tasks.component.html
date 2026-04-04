@@ -1,0 +1,85 @@
+<div class="page-main-container">
+    <div class="head-title">
+        <div class="left">
+            <h1><mat-icon>low_priority</mat-icon> Participation Requests</h1>
+            <p class="subtitle">Tasks where you are requested as a participant</p>
+        </div>
+        <div class="actions">
+            <button class="btn-refresh" (click)="loadTasks()" title="Refresh">
+                <mat-icon [class.spinning]="isLoading">refresh</mat-icon>
+                <span>Refresh</span>
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="isLoading" class="d-flex justify-content-center my-5">
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && tasks.length === 0" class="empty-state">
+        <div class="empty-icon-wrap">
+            <mat-icon>assignment_late</mat-icon>
+        </div>
+        <h3>No requests yet</h3>
+        <p>You haven't been added as a participant to any tasks yet.</p>
+    </div>
+
+    <!-- Tasks List Grouped by Project -->
+    <div *ngIf="!isLoading && tasks.length > 0">
+        <div class="project-group" *ngFor="let group of tasks | keyvalue">
+            <!-- Project Header (Optional if you want to group, for now let's use a flat modern list as users usually prefer dense lists for requests) -->
+            <div class="requests-list">
+                <div class="task-list-item" *ngFor="let task of tasks" [routerLink]="['/Tasks', task.id]">
+                    <!-- Column 1: Task Name & Priority -->
+                    <div class="task-main-info" [title]="task.nom">
+                        <h3 class="task-name">{{task.nom}}</h3>
+                        <span class="priority-badge" *ngIf="task.priority"
+                            [ngClass]="'priority-' + task.priority.toLowerCase()">
+                            {{task.priority}}
+                        </span>
+                    </div>
+
+                    <!-- Column 2: Project -->
+                    <div class="project-tag" *ngIf="task.projet" [title]="'Project: ' + task.projet.projectName">
+                        <mat-icon style="font-size: 16px; width: 16px; height: 16px;">business_center</mat-icon>
+                        <span>{{task.projet.projectName}}</span>
+                    </div>
+
+                    <!-- Column 3: Status -->
+                    <div class="status-column">
+                        <span class="status-pill" [ngClass]="{
+                            'status-open': task.status === 'Open' || task.status === 'OPEN',
+                            'status-progress': task.status === 'In Progress' || task.status === 'IN_PROGRESS',
+                            'status-done': task.status === 'Resolved' || task.status === 'RESOLVED'
+                        }">
+                            {{ task.status === 'Resolved' ? 'Resolved' : (task.status === 'IN_PROGRESS' || task.status
+                            ===
+                            'In Progress' ? 'Progress' : task.status) }}
+                        </span>
+                    </div>
+
+                    <!-- Column 2: Supervisor -->
+                    <div class="info-column" *ngIf="task.superviser">
+                        <mat-icon>account_circle</mat-icon>
+                        <span>{{task.superviser.prenom}} {{task.superviser.nom}}</span>
+                    </div>
+
+                    <!-- Column 3: Due Date -->
+                    <div class="info-column" *ngIf="task.dateFin">
+                        <mat-icon>calendar_today</mat-icon>
+                        <span>{{task.dateFin | date:'MMM d, y'}}</span>
+                    </div>
+
+
+
+                    <!-- Column 5: Checklist -->
+                    <div class="checklist-badge">
+                        <mat-icon>playlist_add_check</mat-icon>
+                        <span>{{countCheckList(task)}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

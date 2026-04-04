@@ -1,0 +1,139 @@
+@startuml Sequence_Subtask_Management
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Gestion des Sous-Tâches\nSIMEG Platform
+
+actor "Utilisateur" as User
+participant "Frontend\n(Angular)" as FE
+participant "TacheController" as TC
+participant "TacheService" as TS
+database "MySQL" as DB
+
+User -> FE: Ouvrir détails tâche
+activate FE
+
+FE -> TC: GET /api/taches/{tacheId}
+activate TC
+TC -> DB: findByIdWithSubtasks(tacheId)
+DB --> TC: Tache + SousTaches
+TC --> FE: tacheDetails
+deactivate TC
+
+FE --> User: Afficher tâche avec sous-tâches
+
+== Ajout de Sous-Tâche ==
+
+User -> FE: Ajouter sous-tâche\n{name}
+
+FE -> TC: POST /api/taches/{tacheId}/subtasks\n{name}
+activate TC
+
+TC -> TS: addSubtask(tacheId, name)
+activate TS
+
+TS -> DB: getMaxOrdinal(tacheId)
+DB --> TS: maxOrdinal
+
+TS -> DB: save(SousTache)\n{name, completed: false, ordinal: max+1}
+DB --> TS: SousTache created
+
+TS --> TC: SousTache
+deactivate TS
+
+TC --> FE: 201 Created
+deactivate TC
+
+FE -> FE: addToList(subtask)
+FE --> User: Sous-tâche ajoutée
+
+== Complétion de Sous-Tâche ==
+
+User -> FE: Cocher sous-tâche ☑
+
+FE -> TC: PUT /api/taches/{tacheId}/subtasks/{subtaskId}/toggle
+activate TC
+
+TC -> TS: toggleSubtask(tacheId, subtaskId)
+activate TS
+
+TS -> DB: findById(subtaskId)
+DB --> TS: SousTache
+
+TS -> TS: toggle completed
+TS -> DB: update(SousTache)\n{completed: !completed}
+
+TS -> TS: recalculateProgress(tacheId)
+note right
+  progress = (completedCount / totalCount) * 100
+  Arrondi à l'entier
+end note
+
+TS -> DB: update(Tache)\n{progress: newProgress}
+
+TS --> TC: {subtask, newProgress}
+deactivate TS
+
+TC --> FE: 200 OK\n{subtask, progress}
+deactivate TC
+
+FE -> FE: updateProgressBar(progress)
+FE -> FE: updateCheckbox(subtask)
+FE --> User: Progression mise à jour
+
+== Réordonnancement (Drag & Drop) ==
+
+User -> FE: Drag sous-tâche vers nouvelle position
+
+FE -> TC: PUT /api/taches/{tacheId}/subtasks/reorder\n{subtaskId, newPosition}
+activate TC
+
+TC -> TS: reorderSubtasks(tacheId, subtaskId, newPos)
+activate TS
+
+TS -> DB: findAllByTacheId(tacheId)
+DB --> TS: List<SousTache>
+
+TS -> TS: recalculateOrdinals()
+
+loop Pour chaque sous-tâche affectée
+    TS -> DB: update(SousTache)\n{ordinal: newOrdinal}
+end
+
+TS --> TC: List<SousTache> reordered
+deactivate TS
+
+TC --> FE: 200 OK
+deactivate TC
+
+FE --> User: Ordre mis à jour
+
+== Suppression de Sous-Tâche ==
+
+User -> FE: Supprimer sous-tâche
+
+FE -> TC: DELETE /api/taches/{tacheId}/subtasks/{subtaskId}
+activate TC
+
+TC -> TS: deleteSubtask(tacheId, subtaskId)
+activate TS
+
+TS -> DB: delete(subtaskId)
+
+TS -> TS: recalculateProgress(tacheId)
+TS -> DB: update(Tache)\n{progress: newProgress}
+
+TS --> TC: OK
+deactivate TS
+
+TC --> FE: 200 OK
+deactivate TC
+
+FE -> FE: removeFromList(subtaskId)
+FE -> FE: updateProgressBar()
+FE --> User: Sous-tâche supprimée
+
+deactivate FE
+
+@enduml

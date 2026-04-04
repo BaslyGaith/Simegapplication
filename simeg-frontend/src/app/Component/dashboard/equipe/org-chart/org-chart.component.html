@@ -1,0 +1,172 @@
+<div class="page-main-container">
+  <div class="head-title">
+    <div class="left">
+      <h1><mat-icon>account_tree</mat-icon> Organization</h1>
+      <p class="subtitle">Visual representation of the company hierarchy and reporting lines.</p>
+    </div>
+    <div class="actions">
+      <button class="btn-refresh" (click)="loadOrgTree()" title="Refresh Organization">
+        <mat-icon>refresh</mat-icon>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="org-chart-container">
+    <!-- Search Bar -->
+    <div class="search-section" *ngIf="!loading && !error">
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <mat-icon class="search-icon">search</mat-icon>
+          <input type="text" class="search-input" placeholder="Search people..." [(ngModel)]="searchQuery"
+            (ngModelChange)="onSearch()">
+        </div>
+
+        <!-- Search Results Dropdown -->
+        <div class="search-results" *ngIf="showSearchResults && searchResults.length > 0">
+          <div class="search-result-item" *ngFor="let result of searchResults" (click)="selectSearchResult(result)">
+            <div class="result-avatar">
+              <img *ngIf="result.profileImage" [src]="result.profileImage" alt="">
+              <span *ngIf="!result.profileImage">{{ getInitials(result) }}</span>
+              <span class="status-dot" [class.online]="getPresenceStatus(result) === 'online'"
+                [class.away]="getPresenceStatus(result) === 'away'"
+                [class.offline]="getPresenceStatus(result) === 'offline'"
+                [matTooltip]="getStatusTooltip(result)"></span>
+            </div>
+            <div class="result-info">
+              <h4>{{ getDisplayName(result) }}</h4>
+              <p>{{ result.poste || result.type }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Refresh Button icon only -->
+      <button class="refresh-btn" (click)="loadOrgTree()" matTooltip="Refresh Organization">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Loading organization chart...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" *ngIf="error && !loading">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="loadOrgTree()">Retry</button>
+    </div>
+
+    <!-- Org Chart Content -->
+    <div class="org-chart-content" *ngIf="!loading && !error && currentNode">
+
+      <!-- Hierarchy Breadcrumb Path -->
+      <div class="hierarchy-path">
+        <div class="path-node" *ngFor="let node of hierarchyPath; let i = index; let last = last">
+          <div class="path-card" [class.current]="last" (click)="!last && navigateToPath(i)">
+            <div class="path-avatar">
+              <img *ngIf="node.profileImage" [src]="node.profileImage" alt="" class="avatar-img">
+              <span *ngIf="!node.profileImage" class="avatar-initials">{{ getInitials(node) }}</span>
+              <span class="status-dot" [class.online]="getPresenceStatus(node) === 'online'"
+                [class.away]="getPresenceStatus(node) === 'away'"
+                [class.offline]="getPresenceStatus(node) === 'offline'" [matTooltip]="getStatusTooltip(node)"></span>
+            </div>
+            <div class="path-info">
+              <h4 class="path-name">{{ getDisplayName(node) }}</h4>
+              <span class="path-title">{{ node.poste || node.type }}</span>
+            </div>
+            <mat-icon *ngIf="!last" class="path-arrow">chevron_right</mat-icon>
+          </div>
+          <div class="vertical-line" *ngIf="!last"></div>
+        </div>
+      </div>
+
+      <!-- People Reporting Section -->
+      <div class="subordinates-section" *ngIf="currentNode.subordinates && currentNode.subordinates.length > 0">
+        <div class="section-header">
+          <div class="header-left">
+            <h3>Team Members of {{ getDisplayName(currentNode) }} ({{ currentNode.subordinateCount }})</h3>
+            <span class="branch-summary" *ngIf="currentNode.subordinateCount > 0">
+              <span class="dot-count online"></span> {{ getBranchPresence(currentNode).online }} Online
+            </span>
+          </div>
+          <button class="add-btn" (click)="openAddSubordinateDialog(currentNode, 'ASSIGNED_ONLY')"
+            matTooltip="Reassign member from another team" *ngIf="isAdmin">
+            <mat-icon>swap_horiz</mat-icon>
+            Reassign Member
+          </button>
+        </div>
+
+        <div class="subordinates-grid">
+          <!-- Add Member Placeholder Card -->
+          <div class="person-card add-card" (click)="openAddSubordinateDialog(currentNode, 'UNASSIGNED_ONLY')"
+            *ngIf="isAdmin" matTooltip="Add New Member">
+            <div class="card-content">
+              <div class="add-icon-wrapper">
+                <mat-icon>person_add</mat-icon>
+              </div>
+              <div class="person-info">
+                <h4 class="person-name">Add Member</h4>
+                <span class="person-title">Invite to team</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="person-card" *ngFor="let sub of currentNode.subordinates">
+            <!-- Main click opens profile details -->
+            <div class="card-content" (click)="openProfileDetails(sub)">
+              <div class="person-avatar">
+                <img *ngIf="sub.profileImage" [src]="sub.profileImage" alt="" class="avatar-img">
+                <span *ngIf="!sub.profileImage" class="avatar-initials">{{ getInitials(sub) }}</span>
+                <span class="status-dot" [class.online]="getPresenceStatus(sub) === 'online'"
+                  [class.away]="getPresenceStatus(sub) === 'away'"
+                  [class.offline]="getPresenceStatus(sub) === 'offline'" [matTooltip]="getStatusTooltip(sub)"></span>
+                <div class="chat-shortcut" (click)="openChat(sub); $event.stopPropagation()"
+                  matTooltip="Envoyer un message direct">
+                  <mat-icon>chat_bubble</mat-icon>
+                </div>
+              </div>
+              <div class="person-info">
+                <h4 class="person-name">{{ getDisplayName(sub) }}</h4>
+                <span class="person-title">{{ sub.poste || sub.type }}</span>
+                <span class="leave-badge" *ngIf="isOnLeave(sub)">
+                  <mat-icon>beach_access</mat-icon> Retour: {{ getLeaveReturnDate(sub) }}
+                </span>
+              </div>
+
+              <!-- Branch Count for Managers -->
+              <div class="branch-stats" *ngIf="sub.subordinateCount > 0" matTooltip="Disponibilité de l'équipe">
+                <mat-icon>groups</mat-icon>
+                <span>{{ getBranchPresence(sub).online }}/{{ sub.subordinateCount }}</span>
+              </div>
+              <div class="drill-down-area" *ngIf="sub.subordinateCount > 0"
+                (click)="viewSubordinates(sub); $event.stopPropagation()" matTooltip="View Subordinates">
+                <mat-icon>chevron_right</mat-icon>
+              </div>
+            </div>
+
+            <button class="remove-btn" (click)="removeFromHierarchy(sub); $event.stopPropagation()"
+              matTooltip="Remove from hierarchy" *ngIf="isAdmin">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-subordinates" *ngIf="!currentNode.subordinates || currentNode.subordinates.length === 0">
+        <mat-icon>people_outline</mat-icon>
+        <h4>No team members found for {{ getDisplayName(currentNode) }}</h4>
+        <p>Add people to build the organization structure</p>
+        <button class="add-btn primary" (click)="openAddSubordinateDialog(currentNode, 'UNASSIGNED_ONLY')"
+          *ngIf="isAdmin">
+          <mat-icon>person_add</mat-icon>
+          Add First Member
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

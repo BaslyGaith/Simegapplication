@@ -1,0 +1,84 @@
+@startuml Sequence_OrgChart_Reassignment
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Réassignation Hiérarchique (OrgChart)\nSIMEG Platform
+
+actor "Admin" as Admin
+participant "Frontend\n(Angular)" as FE
+participant "OrgChartComponent" as OCC
+participant "OrgChartController" as OC
+participant "OrgChartService" as OCS
+database "MySQL" as DB
+
+Admin -> FE: Ouvrir Organigramme
+activate FE
+
+FE -> OC: GET /api/orgchart/tree
+activate OC
+
+OC -> OCS: buildOrgTree()
+activate OCS
+
+OCS -> DB: findAllWithHierarchy()
+DB --> OCS: List<Utilisateur>
+
+OCS -> OCS: buildTreeStructure()
+note right: Construire arbre récursif\nà partir des relations supervisor_id
+
+OCS --> OC: OrgChartNodeDTO[]
+deactivate OCS
+
+OC --> FE: Tree data
+deactivate OC
+
+FE -> OCC: renderTree(data)
+OCC --> Admin: Afficher organigramme interactif
+deactivate FE
+
+== Réassignation ==
+
+Admin -> FE: Click sur employé
+activate FE
+FE --> Admin: Afficher profil + option réassigner
+
+Admin -> FE: Click "Réassigner"
+FE --> Admin: Modal sélection nouveau supervisor
+
+Admin -> FE: Sélectionner nouveau supervisor et confirmer
+
+FE -> OC: PUT /api/orgchart/reassign\n{userId, newSupervisorId, reason}
+activate OC
+
+OC -> OCS: reassignUser(userId, newSupervisorId, changedBy, reason)
+activate OCS
+
+OCS -> DB: findById(userId)
+activate DB
+DB --> OCS: Utilisateur (avec oldSupervisor)
+deactivate DB
+
+OCS -> OCS: validateReassignment()
+note right: Vérifier pas de cycle\net permissions valides
+
+OCS -> DB: save(HierarchyHistory)\n{userId, oldSupervisorId, newSupervisorId, changedBy, reason}
+
+OCS -> DB: update(Utilisateur)\n{supervisor_id: newSupervisorId}
+
+OCS -> OCS: invalidateCache()
+note right: Invalider cache Redis\npour l'arbre org
+
+OCS --> OC: Utilisateur updated
+deactivate OCS
+
+OC --> FE: 200 OK
+deactivate OC
+
+FE -> OC: GET /api/orgchart/tree
+OC --> FE: Updated tree
+FE -> OCC: renderTree(newData)
+FE --> Admin: Organigramme mis à jour
+deactivate FE
+
+@enduml

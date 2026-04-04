@@ -1,0 +1,57 @@
+services:
+  # --- DATABASE ---
+  simeg-db:
+    image: mysql:8
+    container_name: simeg-db
+    environment:
+      MYSQL_DATABASE: data_simeg
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "3307:3306" # Use 3307 on host if 3306 is taken, internally 3306
+    volumes:
+      - simeg-db-data:/var/lib/mysql
+    networks:
+      - simeg-network
+
+  # --- REDIS (Used by Backend) ---
+  simeg-cache:
+    image: redis:alpine
+    container_name: simeg-cache
+    networks:
+      - simeg-network
+
+  # --- BACKEND (Spring Boot) ---
+  simeg-backend:
+    build: ./simeg-backend
+    container_name: simeg-backend
+    ports:
+      - "8082:8082"
+    depends_on:
+      - simeg-db
+      - simeg-cache
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://simeg-db:3306/data_simeg?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      SPRING_DATA_REDIS_HOST: simeg-cache
+      SPRING_PROFILES_ACTIVE: prod
+    networks:
+      - simeg-network
+
+  # --- FRONTEND (Angular + Nginx) ---
+  simeg-frontend:
+    build: ./simeg-frontend
+    container_name: simeg-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - simeg-backend
+    networks:
+      - simeg-network
+
+networks:
+  simeg-network:
+    driver: bridge
+
+volumes:
+  simeg-db-data:

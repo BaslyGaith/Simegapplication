@@ -1,0 +1,80 @@
+@startuml Sequence_Leave_Submission
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Soumission Demande de Congé\nSIMEG Platform
+
+actor "Employé" as Emp
+participant "Frontend\n(Angular)" as FE
+participant "LeaveController" as LC
+participant "LeaveService" as LS
+participant "FileService" as FS
+participant "NotificationService" as NS
+participant "WebSocket" as WS
+database "MySQL" as DB
+
+Emp -> FE: Ouvrir formulaire congé
+activate FE
+
+FE -> FE: Afficher formulaire\n(type, dates, justificatif)
+
+Emp -> FE: Remplir et soumettre
+
+FE -> FE: calculateDays(startDate, endDate, isHalfDay)
+note right: Exclure weekends\net jours fériés
+
+alt Justificatif fourni
+    FE -> FS: POST /api/files/upload\n{file}
+    activate FS
+    FS -> DB: save(FileEntity)
+    FS --> FE: {fileId, fileName}
+    deactivate FS
+end
+
+FE -> LC: POST /api/leave-requests\n{type, dates, fileId, reason}
+activate LC
+
+LC -> LS: createLeaveRequest(dto)
+activate LS
+
+LS -> DB: findById(requesterId)
+activate DB
+DB --> LS: Utilisateur (avec supervisor)
+deactivate DB
+
+LS -> LS: validateDates()
+LS -> LS: checkBalance(type, days)
+
+alt Solde insuffisant
+    LS --> LC: throw InsufficientBalanceException
+    LC --> FE: 400 Bad Request\n"Solde insuffisant"
+    FE --> Emp: Afficher erreur
+else Solde OK
+    LS -> DB: save(LeaveRequest)\n{status: PENDING}
+    activate DB
+    DB --> LS: LeaveRequest saved
+    deactivate DB
+    
+    LS -> NS: notifySupervisor(supervisorId, leaveRequest)
+    activate NS
+    NS -> DB: save(Notification)
+    NS -> WS: pushNotification(supervisorId)
+    activate WS
+    WS --> NS: delivered
+    deactivate WS
+    NS --> LS: notified
+    deactivate NS
+    
+    LS --> LC: LeaveRequest
+    deactivate LS
+    
+    LC --> FE: 201 Created\n{leaveRequest}
+    deactivate LC
+    
+    FE --> Emp: "Demande soumise avec succès"
+end
+
+deactivate FE
+
+@enduml

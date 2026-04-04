@@ -1,0 +1,47 @@
+@startuml Use_Case_Users_Admin
+!theme plain
+left to right direction
+
+title Diagramme de Cas d'Utilisation - Gestion des Utilisateurs & Admin
+
+actor "Utilisateur" as U
+actor "Administrateur" as Admin
+
+rectangle "Système de Gestion des Identités" {
+    usecase "S'authentifier" as UC1
+    usecase "Se connecter via Azure AD (Entra ID)" as UC1_SSO
+    usecase "Changer mot de passe" as UC2
+    usecase "Réinitialiser mot de passe oublié" as UC3
+    usecase "Modifier photo de profil / Avatar" as UC4
+    usecase "Consulter l'organigraphme" as UC5
+    
+    usecase "Créer un compte employé" as UC6
+    usecase "Désactiver/Activer un compte" as UC7
+    usecase "Assigner des rôles & permissions" as UC8
+    usecase "Réassigner un employé (OrgChart)" as UC9
+    usecase "Consulter les logs d'audit" as UC10
+    usecase "Gérer les paramètres de notification" as UC11
+
+    UC1 <.. UC1_SSO : <<extend>>
+    UC6 ..> UC11 : <<include>>
+}
+
+U --> UC1
+U --> UC2
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC11
+
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Admin --> UC9
+Admin --> UC10
+
+note right of UC9
+  Modification dynamique de la
+  hiérarchie N+1 via Drag&Drop
+end note
+
+@enduml

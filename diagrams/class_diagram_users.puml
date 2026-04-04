@@ -1,0 +1,109 @@
+@startuml SIMEG_Class_Diagram_User_Module
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam linetype ortho
+
+title Diagramme de Classes - Module Gestion Utilisateurs\nSIMEG Platform
+
+' ===========================================
+' ENUMERATIONS
+' ===========================================
+enum TypeUser <<enumeration>> {
+    ADMINISTRATEUR
+    RH
+    DIRECTOR
+    MANAGER
+    FINANCIAL
+    EMPLOYE
+}
+
+' ===========================================
+' CLASSES
+' ===========================================
+class Utilisateur {
+    - id: Long <<PK>>
+    - nom: String
+    - prenom: String
+    - email: String <<unique>>
+    - password: String
+    - type: TypeUser
+    - poste: String
+    - telephone: String
+    - status: Boolean
+    - dateCreation: Date
+    - soldeConge: Double
+    - azureId: String
+    ==
+    + getFullName(): String
+    + isActive(): Boolean
+    + getSupervisor(): Utilisateur
+    + getSubordinates(): List<Utilisateur>
+    + updateSoldeConge(days: Double): void
+}
+
+class ProfileImage {
+    - id: Long <<PK>>
+    - imageData: byte[] <<LOB>>
+    - mimeType: String
+    - uploadedAt: DateTime
+    - isCorporateAvatar: Boolean
+    ==
+    + getBase64(): String
+}
+
+class LoginHistory {
+    - id: Long <<PK>>
+    - loginTime: DateTime
+    - logoutTime: DateTime
+    - ipAddress: String
+    - userAgent: String
+    - success: Boolean
+    ==
+    + getDuration(): Duration
+}
+
+class HierarchyHistory {
+    - id: Long <<PK>>
+    - oldSupervisorId: Long <<FK>>
+    - newSupervisorId: Long <<FK>>
+    - changedAt: DateTime
+    - changedBy: Long <<FK>>
+    - reason: String
+}
+
+class NotificationSettings {
+    - id: Long <<PK>>
+    - emailEnabled: Boolean
+    - pushEnabled: Boolean
+    - leaveAlerts: Boolean
+    - taskAlerts: Boolean
+    - chatAlerts: Boolean
+    - performanceAlerts: Boolean
+    ==
+    + enableAll(): void
+    + disableAll(): void
+}
+
+' ===========================================
+' RELATIONSHIPS
+' ===========================================
+Utilisateur "1" --> "0..1" Utilisateur : supervisor_id
+Utilisateur "1" --> "0..1" ProfileImage : profile
+Utilisateur "1" --> "*" LoginHistory : logins
+Utilisateur "1" --> "*" HierarchyHistory : hierarchyChanges
+Utilisateur "1" --> "0..1" NotificationSettings : settings
+Utilisateur --> TypeUser : uses
+
+note right of Utilisateur
+  <b>Entité centrale du système</b>
+  Gère l'identité, les rôles,
+  et la hiérarchie N+1
+end note
+
+note bottom of HierarchyHistory
+  Audit trail complet
+  des changements hiérarchiques
+end note
+
+@enduml

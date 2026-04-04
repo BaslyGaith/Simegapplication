@@ -1,0 +1,926 @@
+% ============================================
+% CHAPITRE 2 : ANALYSE PRÉLIMINAIRE ET PLANIFICATION
+% ============================================
+
+\chapter{Analyse Préliminaire et Planification}
+
+\section{Introduction}
+Ce chapitre présente l'analyse préliminaire du projet SIMEG (Integrated Management and Global Evaluation System). Nous identifierons les différents acteurs du système avec leurs responsabilités, les besoins fonctionnels détaillés par module, les besoins non-fonctionnels, ainsi que le Backlog Produit global.\\ Nous présenterons également l'architecture technique et l'environnement de développement.
+
+\section{Identification des Acteurs}
+
+Les acteurs du système SIMEG sont les utilisateurs qui interagissent avec la plateforme. Chaque acteur dispose de permissions spécifiques définissant son périmètre d'action.\\ Le système implémente un modèle hiérarchique où les rôles supérieurs héritent de certaines permissions des rôles inférieurs, tout en disposant de privilèges exclusifs.
+\vspace{1cm}
+
+\textbf{Hiérarchie des rôles :} Le système SIMEG définit six rôles principaux organisés selon une structure pyramidale. L'Administrateur occupe le sommet avec un contrôle total, suivi du Directeur RH pour les aspects ressources humaines, puis des Directeurs et Managers pour l'encadrement opérationnel. Le Financier dispose d'un accès transversal aux données économiques, tandis que le Collaborateur représente l'utilisateur standard du système.
+\vspace{1cm}
+
+\textbf{Principe de gouvernance :} Chaque action dans SIMEG est tracée et attribuée à un acteur identifié. Les workflows d'approbation (congés, évaluations) suivent la chaîne hiérarchique N+1, garantissant une validation par le supérieur direct avant toute prise d'effet.
+
+\begin{table}[H]
+    \centering
+    \caption{Identification et description des acteurs du système SIMEG}
+    \label{tab:acteurs}
+    \renewcommand{\arraystretch}{1.3}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|l|p{9cm}|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Acteur}} & \textbf{\textcolor{white}{Description et Responsabilités}} \\
+        \hline
+        \textbf{Administrateur} & Contrôle total du système. Gère utilisateurs, projets et équipes. Configure les paramètres globaux. Responsable du projet « Global Support ». \\
+        \hline
+        \textbf{Directeur RH} & Stratège RH. Lance les campagnes de performance. Valide les congés globalement. Analyse les métriques RH et tendances. \\
+        \hline
+        \textbf{Directeur} & Leader d'un département. Supervise équipes et managers. Crée des projets stratégiques et évalue ses subordonnés. \\
+        \hline
+        \textbf{Manager} & Responsable d'équipe. Assigne les tâches, approuve les congés N+1, évalue les collaborateurs. \\
+        \hline
+        \textbf{Financier} & Accès au module Financials. Crée des projets avec suivi budgétaire, analyse les coûts. \\
+        \hline
+        \textbf{Collaborateur} & Utilisateur standard. Réalise les tâches, soumet des congés, participe aux évaluations, utilise l'IA. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Besoins Fonctionnels}
+
+Les besoins fonctionnels décrivent les fonctionnalités que le système doit implémenter pour répondre aux attentes des utilisateurs. \\Ils sont organisés par module pour faciliter la traçabilité avec l'architecture technique.\\ Chaque besoin est identifié par un code unique (BF##) et classé selon trois niveaux de priorité : Haute (indispensable), Moyenne (importante) et Basse (souhaitable).
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.55\textwidth}{!}{ % Légèrement augmenté pour la lisibilité, mais reste compact
+        \begin{tikzpicture}[
+            node distance=2.2cm,
+            module/.style={
+                rectangle, rounded corners=10pt, 
+                draw=vermegred, fill=white, 
+                line width=1.2pt, 
+                text centered, 
+                minimum width=4cm, minimum height=1.2cm,
+                font=\sffamily\bfseries\small, 
+                inner sep=8pt,
+                drop shadow={shadow xshift=2pt, shadow yshift=-2pt, opacity=0.2}
+            },
+            center_node/.style={
+                circle, fill=vermegred, 
+                text=white, font=\sffamily\LARGE\bfseries, 
+                minimum size=3cm, 
+                drop shadow
+            },
+            connect/.style={draw=vermegred!40, line width=2pt}
+        ]
+            % Centre du hub
+            \node[center_node] (C) at (0,0) {SIMEG};
+            
+            % Modules disposés en éventail
+            \node[module] (M1) at (90:4.5) {Authentification  \\  \& Sécurité};
+            \node[module] (M2) at (30:4.5) {Gestion des \\ Utilisateurs};
+            \node[module] (M3) at (330:4.5) {Projets \& \\ Tâches};
+            \node[module] (M4) at (270:4.5) {Gestion des \\ Congés};
+            \node[module] (M5) at (210:4.5) {Performance \\ \& Évaluation};
+            \node[module] (M6) at (150:4.5) {IA \& \\ Communication};
+            
+            % Connexions épurées
+            \foreach \i in {1,...,6}
+                \draw[connect] (C) -- (M\i);
+                
+        \end{tikzpicture}
+    }
+    \caption{Cartographie fonctionnelle des modules du système SIMEG}
+    \label{fig:cartographie_fonctionnelle}
+\end{figure}
+
+\subsection{Besoins Fonctionnels par Module}
+
+\subsubsection{Module Authentification et Sécurité}
+
+Le module d'authentification constitue le point d'entrée sécurisé de la plateforme.\\ Il gère l'identification des utilisateurs via plusieurs mécanismes : authentification classique (email/mot de passe), Single Sign-On (SSO) avec Google, et préparation pour Azure AD. La sécurité repose sur des tokens JWT signés avec une gouvernance stricte interdisant la création automatique de comptes.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|c|p{10cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        BF01 & Le système doit permettre la connexion via email et mot de passe & Haute \\
+        \hline
+        BF02 & Le système doit supporter l'authentification Multi-Provider (Google/Microsoft) restreinte aux comptes pré-enregistrés & Haute \\
+        \hline
+        BF03 & Le système doit générer des tokens JWT avec expiration configurable & Haute \\
+        \hline
+        BF04 & Le système doit proposer une interface interactive de sélection d'identité (Provider Selector) & Moyenne \\
+        \hline
+    \end{tabular}
+    \caption{Besoins fonctionnels - Authentification}
+\end{table}
+
+\subsubsection{Module Gestion des Utilisateurs}
+
+Ce module centralise la gestion du cycle de vie des comptes utilisateurs. L'administrateur dispose des droits complets pour créer, modifier, activer ou désactiver les comptes. Chaque utilisateur peut personnaliser son profil personnel et sa photo d'identité.\\ L'organigramme interactif permet de visualiser la structure hiérarchique de l'entreprise.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|c|p{10cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        BF06 & L'administrateur doit pouvoir créer, modifier et supprimer des utilisateurs & Haute \\
+        \hline
+        BF07 & L'administrateur doit pouvoir activer/désactiver un compte utilisateur & Haute \\
+        \hline
+        BF08 & Chaque utilisateur doit pouvoir modifier son profil personnel & Moyenne \\
+        \hline
+        BF10 & Le système doit afficher l'organigramme hiérarchique interactif & Moyenne \\
+        \hline
+    \end{tabular}
+    \caption{Besoins fonctionnels - Utilisateurs}
+\end{table}
+
+\subsubsection{Module Gestion des Projets et Tâches}
+
+Le cœur opérationnel de SIMEG repose sur ce module. Il permet la création et le suivi des projets avec leurs équipes associées.\\ Les tâches sont gérées via un tableau Kanban interactif (To Do, In Progress, Done) et peuvent être visualisées sous forme de diagramme de Gantt. \\Une fonctionnalité IA unique suggère le collaborateur optimal pour chaque nouvelle tâche en analysant la charge de travail et les compétences.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|c|p{10cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        BF11 & Le manager doit pouvoir créer un projet avec dates, description et équipe & Haute \\
+        \hline
+        BF12 & Le système doit gérer les états de projet : Actif, En attente, Terminé & Haute \\
+        \hline
+        BF13 & Le manager doit pouvoir créer des tâches avec priorité et assignation & Haute \\
+        \hline
+        BF14 & Le système doit afficher les tâches en vue Kanban (To Do, In Progress, Done) & Haute \\
+        \hline
+        BF15 & Le système doit générer un diagramme de Gantt dynamique & Moyenne \\
+        \hline
+        BF16 & Les utilisateurs doivent pouvoir créer des sous-tâches (checklist) & Moyenne \\
+        \hline
+        BF17 & Les utilisateurs doivent pouvoir mettre à jour manuellement la progression (KPI) & Moyenne \\
+        \hline
+        BF18 & Les utilisateurs doivent pouvoir commenter les tâches & Basse \\
+        \hline
+        BF18-IA & Le système doit suggérer intelligemment le collaborateur optimal pour une tâche via l'IA & Haute \\
+        \hline
+    \end{tabular}
+    \caption{Besoins fonctionnels - Projets et Tâches}
+\end{table}
+
+\subsubsection{Module Gestion des Congés}
+
+Le module de gestion des congés implémente un workflow complet de demande et d'approbation. \\Les employés peuvent soumettre des demandes (journée complète ou demi-journée) avec justificatifs.
+\newpage
+
+Le système intègre une analyse de risque IA qui évalue l'impact d'une absence sur les projets en cours avant validation par le N+1. Le solde est automatiquement mis à jour après approbation.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|c|p{10cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        BF19 & L'employé doit pouvoir soumettre une demande de congé avec type et dates & Haute \\
+        \hline
+        BF20 & Le système doit supporter les demandes de demi-journée (matin/après-midi) & Moyenne \\
+        \hline
+        BF21 & L'employé doit pouvoir joindre un justificatif (fichier) & Moyenne \\
+        \hline
+        BF22 & Le N+1 doit recevoir une notification et pouvoir approuver/rejeter & Haute \\
+        \hline
+        BF23 & Le système doit analyser le risque IA avant approbation & Haute \\
+        \hline
+        BF24 & Le système doit déduire automatiquement le solde après approbation & Haute \\
+        \hline
+        BF25 & Le système doit afficher un calendrier des absences & Moyenne \\
+        \hline
+    \end{tabular}
+    \caption{Besoins fonctionnels - Congés}
+\end{table}
+
+\subsubsection{Module Performance}
+
+Ce module digitalise le processus d'évaluation annuelle des collaborateurs. \\Le Directeur RH peut lancer des campagnes de performance avec dates de début et de fin. Les managers définissent des objectifs SMART pour leurs équipes et attribuent des notes finales. L'historique des évaluations est conservé pour permettre le suivi de l'évolution professionnelle.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|c|p{10cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        BF26 & Le RH doit pouvoir lancer une campagne de performance avec dates & Haute \\
+        \hline
+        BF27 & Le manager doit pouvoir définir des objectifs pour ses collaborateurs & Haute \\
+        \hline
+        BF28 & Le manager doit pouvoir évaluer et attribuer une note finale & Haute \\
+        \hline
+        BF29 & L'employé doit pouvoir consulter ses évaluations passées & Moyenne \\
+        \hline
+        BF30 & Le système doit notifier le N+1 lors de la soumission d'une évaluation & Moyenne \\
+        \hline
+    \end{tabular}
+    \caption{Besoins fonctionnels - Performance}
+\end{table}
+\newpage
+
+\subsubsection{Module IA et Communication}
+
+L'innovation majeure de SIMEG réside dans son assistant IA conversationnel alimenté par Llama 3 via l'API Groq. Cet assistant comprend le contexte métier (projets, équipes, congés) et peut répondre en français ou en anglais. Il propose des boutons d'action navigables pour faciliter l'interaction. Le module intègre également un chat temps réel basé sur WebSocket pour la collaboration entre utilisateurs.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|c|p{10cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        BF31 & Le système doit proposer un assistant IA conversationnel & Haute \\
+        \hline
+        BF32 & L'IA doit répondre en français et en anglais & Haute \\
+        \hline
+        BF33 & L'IA doit proposer des boutons d'action navigables & Moyenne \\
+        \hline
+        BF34 & Le système doit permettre le chat temps réel entre utilisateurs & Moyenne \\
+        \hline
+        BF35 & Le système doit envoyer des notifications push en temps réel & Moyenne \\
+        \hline
+        BF36 & Le système doit analyser en temps réel la disponibilité des équipes (Presence \& Congés) pour l'IA & Haute \\
+        \hline
+    \end{tabular}
+    \caption{Besoins fonctionnels - IA et Communication}
+\end{table}
+
+\section{Besoins Non-Fonctionnels}
+
+Les besoins non-fonctionnels (BNF) définissent les contraintes qualitatives du système. Contrairement aux besoins fonctionnels qui décrivent \textit{ce que} le système fait, les BNF spécifient \textit{comment} il le fait. Ces exigences transversales impactent l'architecture technique et les choix technologiques.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.55\textwidth}{!}{
+        \begin{tikzpicture}[
+            node distance=2.5cm,
+            bnf_box/.style={
+                rectangle, rounded corners=12pt, 
+                draw=vermegdarkgray!60, fill=white, 
+                line width=1.1pt, 
+                text centered, 
+                minimum width=3.8cm, minimum height=1.1cm,
+                font=\sffamily\bfseries\small, 
+                inner sep=8pt,
+                drop shadow={shadow xshift=2pt, shadow yshift=-2pt, opacity=0.15}
+            },
+            center_hub/.style={
+                circle, fill=vermegred, 
+                text=white, font=\sffamily\huge\bfseries, 
+                minimum size=2.8cm, 
+                text centered,
+                drop shadow
+            },
+            path_line/.style={draw=vermegred!30, line width=1.8pt}
+        ]
+            % Centre du hub
+            \node[center_hub] (C) at (0,0) {BNF};
+            
+            % 7 Piliers de Qualité disposés de manière équilibrée
+            \node[bnf_box] (B1) at (90:4.2) {Sécurité};
+            \node[bnf_box] (B2) at (38:4.2) {Performance};
+            \node[bnf_box] (B3) at (347:4.2) {Disponibilité};
+            \node[bnf_box] (B4) at (310:4.2) {Ergonomie};
+            \node[bnf_box] (B5) at (230:4.2) {Maintenabilité};
+            \node[bnf_box] (B6) at (192:4.2) {Traçabilité};
+            \node[bnf_box] (B7) at (141:4.2) {Compatibilité};
+            
+            % Connexions épurées
+            \foreach \i in {1,...,7}
+                \draw[path_line] (C) -- (B\i);
+        \end{tikzpicture}
+    }
+    \caption{Classification des besoins non-fonctionnels de SIMEG}
+    \label{fig:classification_bnf}
+\end{figure}
+Le tableau ci-dessous présente les principales catégories de besoins non-fonctionnels identifiées pour SIMEG, avec les exigences correspondantes qui guideront la phase de développement.
+
+\begin{table}[H]
+    \centering
+    \caption{Besoins non-fonctionnels du système SIMEG}
+    \label{tab:bnf}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|l|p{10cm}|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Catégorie}} & \textbf{\textcolor{white}{Exigence}} \\
+        \hline
+        \textbf{Sécurité} & Authentification JWT avec tokens signés. Chiffrement BCrypt. Gouvernance des accès via affinité de domaines SSO (@vermeg.com / @gmail.com). \\
+        \hline
+        \textbf{Performance} & Temps de réponse API < 2 secondes. Support de 100+ utilisateurs simultanés. \\
+        \hline
+        \textbf{Disponibilité} & Fallback IA en cas d'indisponibilité de l'API Groq. Gestion des erreurs gracieuse. \\
+        \hline
+        \textbf{Ergonomie} & Interface Material Design responsive. Support du mode sombre. Respect de la charte graphique corporate (Vermeg Red Slash Branding). \\
+        \hline
+        \textbf{Maintenabilité} & Architecture en couches (Controller/Service/Repository). Code commenté et documenté. \\
+        \hline
+        \textbf{Traçabilité} & Audit Trail sur les entités critiques (Tâches, Congés, Hiérarchie). Horodatage automatique. \\
+        \hline
+        \textbf{Compatibilité} & Navigateurs modernes (Chrome, Firefox, Edge). Responsive mobile. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Backlog Produit Global}
+
+Le Backlog Produit constitue la liste exhaustive et priorisée de toutes les fonctionnalités à développer pour SIMEG. \\Chaque élément est exprimé sous forme de User Story suivant le format standard : \\\textit{"En tant que [rôle], je veux [action] pour [bénéfice]"}. 
+
+\\Ce document sert de référentiel unique pour l'équipe de développement et assure que chaque fonctionnalité répond à un besoin utilisateur concret.
+
+Le backlog est organisé en quatre Releases majeures, chacune représentant un jalon clé dans l'évolution de la plateforme.\\ 
+
+\newpage 
+Les User Stories sont classées par priorité (Haute, Moyenne, Basse) selon leur valeur métier, leur importance stratégique pour Vermeg, et leur complexité technique. 
+\\Cette approche itérative permet une livraison progressive de la valeur tout en garantissant une flexibilité face aux changements.
+
+Le tableau ci-dessous détaille l'ensemble des besoins fonctionnels traduits en histoires utilisateurs, structurés par release et priorisés pour guider la phase de réalisation technique.
+
+\renewcommand{\arraystretch}{1.5}
+\rowcolors{2}{white}{vermegtablegray}
+\begin{longtable}{|c|p{7cm}|c|c|}
+    \caption{Backlog Produit SIMEG} \label{tab:backlog_global} \\
+    \hline
+    \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorité}} & \textbf{\textcolor{white}{Release}} \\
+    \hline
+    \endfirsthead
+    \hline
+    \textbf{ID} & \textbf{User Story} & \textbf{Priorité} & \textbf{Release} \\
+    \hline
+    \endhead
+    \multicolumn{4}{|c|}{\textbf{Release 1 : Authentification \& Utilisateurs}} \\
+    \hline
+    US01 & En tant qu'utilisateur, je veux me connecter avec mon email/mot de passe pour accéder à mes données & Haute & R1 \\
+    \hline
+    US02 & En tant qu'utilisateur, je veux me connecter via Google SSO pour une authentification simplifiée & Haute & R1 \\
+    \hline
+
+    US04 & En tant qu'admin, je veux créer un nouvel utilisateur avec son rôle & Haute & R1 \\
+    \hline
+    US05 & En tant qu'admin, je veux modifier/supprimer un utilisateur existant & Haute & R1 \\
+    \hline
+    US06 & En tant qu'utilisateur, je veux modifier mon profil et uploader ma photo & Moyenne & R1 \\
+    \hline
+    \multicolumn{4}{|c|}{\textbf{Release 2 : Projets \& Tâches}} \\
+    \hline
+    US07 & En tant que manager, je veux créer un nouveau projet avec dates et équipe & Haute & R2 \\
+    \hline
+    US08 & En tant que manager, je veux créer des tâches et les assigner à mes collaborateurs & Haute & R2 \\
+    \hline
+    US09 & En tant qu'utilisateur, je veux voir mes tâches en tableau Kanban et changer leur statut  & Haute & R2 \\
+    \hline
+    US10 & En tant que manager, je veux visualiser le diagramme de Gantt du projet & Moyenne & R2 \\
+    \hline
+    US11 & En tant qu'utilisateur, je veux créer des sous-tâches pour décomposer mon travail & Moyenne & R2 \\
+    \hline
+    US12 & En tant qu'utilisateur, je veux commenter une tâche pour collaborer & Basse & R2 \\
+    \hline
+    US13 & En tant qu'utilisateur, je veux consulter l'historique complet d'une tâche (changement statut, assignation) & Moyenne & R2 \\
+    \hline
+    US14 & En tant que système, je veux clôturer automatiquement un projet lorsque toutes ses tâches sont terminées et que sa date d'échéance est passée & Haute & R2 \\
+    \hline
+    US15 & En tant que manager, je veux gérer la composition des équipes (ajout/retrait de membres) & Haute & R2 \\
+    \hline
+    \multicolumn{4}{|c|}{\textbf{Release 3 : RH \& Performance}} \\
+    \hline
+    US16 & En tant qu'employé, je veux soumettre une demande de congé (tous types : Annuel, Maladie, Sans Solde) & Haute & R3 \\
+    \hline
+    US17 & En tant que manager, je veux approuver/rejeter les demandes et voir l'historique des statuts & Haute & R3 \\
+    \hline
+    US18 & En tant que manager, je veux analyser le risque IA avant d’approuver un congé & Haute & R3 \\
+    \hline
+    US19 & En tant que RH, je veux lancer (ouvrir) et clôturer une campagne de performance annuelle & Haute & R3 \\
+    \hline
+    US20 & En tant que manager, je veux évaluer mes collaborateurs et consulter les notes de toute mon équipe & Haute & R3 \\
+    \hline
+    US21 & En tant qu'employé, je veux consulter ma propre note finale et mes objectifs validés & Haute & R3 \\
+    \hline
+    US22 & En tant qu'admin, je veux configurer les types de congés disponibles dans le système & Basse & R3 \\
+    \hline
+    \multicolumn{4}{|c|}{\textbf{Release 4 : IA \& Communication}} \\
+    \hline
+    US23 & En tant qu'utilisateur, je veux poser des questions à l'assistant IA SIMEG & Moyenne & R4 \\
+    \hline
+    US24 & En tant qu'utilisateur, je veux cliquer sur les boutons d'action de l'IA & Moyenne & R4 \\
+    \hline
+    US25 & En tant qu'utilisateur, je veux chatter en temps réel avec mes collègues & Moyenne & R4 \\
+    \hline
+    US26 & En tant qu'utilisateur, je veux recevoir des notifications push instantanées & Moyenne & R4 \\
+    \hline
+    US27 & En tant que manager, je veux utiliser l’IA pour déléguer intelligemment une tâche à un membre disponible & Haute & R3 \\
+    \hline
+\end{longtable}
+
+Pour structurer le développement et assurer une livraison incrémentale de la valeur, ces User Stories ont été planifiées sur quatre releases majeures.\\ Le schéma ci-dessous illustre cette feuille de route (Roadmap), montrant la progression logique depuis les fondations du système (Release 1) jusqu'aux fonctionnalités avancées d'intelligence artificielle (Release 4).
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.9\textwidth}{!}{
+        \begin{tikzpicture}[
+            node distance=1.2cm and 2.5cm,
+            release/.style={
+                rectangle, rounded corners=12pt, 
+                draw=vermegred, fill=white, 
+                line width=1.5pt, 
+                text centered, 
+                minimum width=5cm, minimum height=1.8cm,
+                inner sep=10pt,
+                drop shadow={shadow xshift=3pt, shadow yshift=-3pt, opacity=0.2}
+            },
+            title_text/.style={font=\sffamily\bfseries\large, color=vermegblack},
+            desc_text/.style={font=\sffamily\small, color=vermegdarkgray},
+            arrow_style/.style={-latex, line width=2.5pt, vermegred!40}
+        ]
+            % Releases
+            \node[release] (R1) {
+                \begin{tabular}{c} \textbf{\large Release 1} \\ \small Authentification \& Utilisateurs \end{tabular}
+            };
+            
+            \node[release, right=of R1] (R2) {
+                \begin{tabular}{c} \textbf{\large Release 2} \\ \small Projets \& Tâches \end{tabular}
+            };
+            
+            \node[release, below=of R2] (R3) {
+                \begin{tabular}{c} \textbf{\large Release 3} \\ \small RH \& Performance \end{tabular}
+            };
+            
+            \node[release, left=of R3] (R4) {
+                \begin{tabular}{c} \textbf{\large Release 4} \\ \small IA \& Communication \end{tabular}
+            };
+            
+            % Path with better arrows
+            \draw[arrow_style] (R1) -- (R2);
+            \draw[arrow_style] (R2.south) -- (R3.north);
+            \draw[arrow_style] (R3) -- (R4);
+            
+            % Subtle background indicator
+            \node[font=\sffamily\Huge\bfseries, text=vermegred!5, scale=4, zindex=-1] at (current bounding box.center) {};
+        \end{tikzpicture}
+    }
+    \caption{Roadmap de réalisation des Releases du projet SIMEG}
+    \label{fig:roadmap_releases}
+\end{figure}
+\newpage
+\section{Diagramme de Cas d'Utilisation Général}
+
+Le diagramme suivant présente une vue globale des interactions entre les acteurs et le système.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{1\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            node distance=1.8cm, % Espacement vertical augmenté
+            % Style des Cas d'Utilisation
+            usecase/.style={
+                ellipse, 
+                draw=vermegred, 
+                fill=white, 
+                line width=0.9pt, 
+                minimum width=5cm, minimum height=1cm,
+                text centered, 
+                font=\bfseries\footnotesize,
+                drop shadow={shadow xshift=2pt, shadow yshift=-2pt, opacity=0.15}
+            },
+            % Style des Packages
+            package_frame/.style={
+                rectangle, 
+                draw=vermegdarkgray!30, 
+                dashed, 
+                line width=0.8pt,
+                rounded corners=12pt, 
+                fill=vermegred!2,
+                inner sep=15pt,
+                inner ysep=20pt
+            },
+            package_label/.style={
+                font=\bfseries\scriptsize, 
+                color=vermegred, 
+                anchor=north west,
+                yshift=-5pt,
+                xshift=10pt
+            },
+            % Style des lignes de connexion (plus fin et courbe)
+            conn_line/.style={
+                draw=vermegblack!80,
+                line width=0.7pt
+            }
+        ]
+
+            % --- ACTEURS ---
+            \newcommand{\roleactor}[3]{
+                \node at (#2, #3) (base_#1) {};
+                \node[font=\bfseries\scriptsize, below=0.7cm of base_#1] (#1) {#1};
+                \draw[thick, vermegblack, fill=white] ([yshift=0.55cm]base_#1.center) circle (0.25);
+                \draw[thick, vermegblack] ([yshift=0.3cm]base_#1.center) -- ([yshift=-0.4cm]base_#1.center);
+                \draw[thick, vermegblack] ([xshift=-0.4cm, yshift=0.15cm]base_#1.center) -- ([xshift=0.4cm, yshift=0.15cm]base_#1.center);
+                \draw[thick, vermegblack] ([yshift=-0.4cm]base_#1.center) -- ([xshift=-0.3cm, yshift=-0.9cm]base_#1.center);
+                \draw[thick, vermegblack] ([yshift=-0.4cm]base_#1.center) -- ([xshift=0.3cm, yshift=-0.9cm]base_#1.center);
+            }
+
+            % Placement Acteurs (Plus écartés)
+            \roleactor{Administrateur}{-10}{7}
+            \roleactor{Directeur RH}{-10}{2.5}
+            \roleactor{Directeur}{-10}{-3}
+
+            \roleactor{Manager}{10}{5.5}
+            \roleactor{Financier}{10}{1.5}
+            \roleactor{Collaborateur}{10}{-5}
+
+            % --- USE CASES (Espacement vertical augmenté) ---
+
+            % Zone 1 : Sécurité
+            \node[usecase] (UC_Auth) at (0, 8) {S'authentifier (SSO/JWT)};
+            \node[usecase] (UC_Admin) at (0, 6.5) {Gérer Utilisateurs \& Droits};
+            
+            \begin{scope}[on background layer]
+                \node[package_frame, fit=(UC_Auth) (UC_Admin)] (Pkg_Sec) {};
+                \node[package_label] at (Pkg_Sec.north west) {ADMINISTRATION};
+            \end{scope}
+
+            % Zone 2 : Opérations
+            \node[usecase] (UC_Projets) at (0, 4) {Pilotage Projets Stratégiques};
+            \node[usecase] (UC_Taches) at (0, 2.5) {Gestion Tâches (Kanban/Gantt)};
+            \node[usecase] (UC_Finance) at (0, 1) {Suivi Budgétaire \& BI};
+            
+            \begin{scope}[on background layer]
+                \node[package_frame, fit=(UC_Projets) (UC_Taches) (UC_Finance)] (Pkg_Ops) {};
+                \node[package_label] at (Pkg_Ops.north west) {OPÉRATIONS \& FINANCE};
+            \end{scope}
+
+            % Zone 3 : RH
+            \node[usecase] (UC_Campagne) at (0, -2) {Gestion Campagnes Performance};
+            \node[usecase] (UC_Eval) at (3, -3.5) {Évaluation Équipe (N+1)};
+            \node[usecase] (UC_AutoEval) at (-3, -3.5) {Auto-Évaluation};
+            \node[usecase] (UC_Conges) at (-3, -5) {Workflow Congés};
+            \node[usecase] (UC_IA) at (3, -5) {Assistant Intelligent (RAG)};
+
+            \begin{scope}[on background layer]
+                \node[package_frame, fit=(UC_Campagne) (UC_Eval) (UC_AutoEval) (UC_Conges) (UC_IA)] (Pkg_RH) {};
+                \node[package_label] at (Pkg_RH.north west) {CAPITAL HUMAIN};
+            \end{scope}
+
+            % --- FRAME GLOBAL ---
+            \begin{scope}[on background layer]
+                \node[rectangle, draw=vermegred, line width=2.5pt, rounded corners=25pt, fit=(Pkg_Sec) (Pkg_RH), inner sep=25pt] (Systeme) {};
+                \node[anchor=south east, font=\sffamily\Large\bfseries, color=vermegred, yshift=5pt] at (Systeme.north east) {SIMEG platform};
+            \end{scope}
+
+            % --- LIAISONS COURBES (Code Couleur par Acteur) ---
+            
+            % Admin (ROUGE)
+            \draw[conn_line, draw=vermegred, line width=1pt] (Administrateur.east) -- (UC_Auth.west);
+            \draw[conn_line, draw=vermegred, line width=1pt] (Administrateur.east) -- (UC_Admin.west);
+
+            % Directeur RH (BLEU)
+            \draw[conn_line, draw=blue!70!black, line width=0.8pt] (Directeur RH.east) to[out=0, in=180] (UC_Campagne.west);
+            \draw[conn_line, draw=blue!70!black, line width=0.8pt] (Directeur RH.east) to[out=10, in=180] (UC_Finance.west);
+
+            % Directeur (VIOLET)
+            \draw[conn_line, draw=violet, line width=0.8pt] (Directeur.east) to[out=10, in=180] (UC_Projets.west);
+            \draw[conn_line, draw=violet, line width=0.8pt] (Directeur.east) to[out=0, in=180] (UC_Eval.west);
+
+            % Manager (ORANGE)
+            \draw[conn_line, draw=orange!90!black, line width=0.8pt] (Manager.west) to[out=180, in=0] (UC_Projets.east);
+            \draw[conn_line, draw=orange!90!black, line width=0.8pt] (Manager.west) to[out=190, in=10] (UC_Taches.east);
+            \draw[conn_line, draw=orange!90!black, line width=0.8pt] (Manager.west) to[out=200, in=0] (UC_Eval.east);
+            \draw[conn_line, draw=orange!90!black, line width=0.8pt] (Manager.west) to[out=210, in=0] (UC_Conges.east);
+
+            % Financier (VERT)
+            \draw[conn_line, draw=green!60!black, line width=0.8pt] (Financier.west) -- (UC_Finance.east);
+
+            % Collaborateur (CYAN FONCÉ) - Connecté en bas
+            \draw[conn_line, draw=cyan!80!black, line width=0.7pt, dashed] (Collaborateur.west) to[out=160, in=-20] (UC_Auth.east);
+            \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=150, in=-10] (UC_Taches.east);
+            \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=140, in=-10] (UC_AutoEval.east);
+            \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=160, in=0] (UC_Conges.east);
+            \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=170, in=0] (UC_IA.east);
+
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation général de SIMEG}
+    \label{fig:usecase_general}
+\end{figure}
+
+\textbf{Description des principaux cas d'utilisation :}
+\begin{itemize}
+    \item \textbf{S'authentifier} : L'utilisateur accède au système via JWT ou SSO Google après vérification des credentials.
+    \item \textbf{Gérer les utilisateurs} : L'admin effectue les opérations CRUD sur les comptes utilisateurs.
+    \item \textbf{Gérer les projets} : Le manager crée, modifie et archive les projets avec leurs équipes.
+    \item \textbf{Gérer les tâches} : Les utilisateurs manipulent les tâches selon leur rôle (création, assignation, exécution).
+    \item \textbf{Demander un congé} : L'employé soumet une demande qui déclenche le workflow d'approbation N+1.
+    \item \textbf{Évaluer la performance} : Le manager note ses collaborateurs dans le cadre d'une campagne active.
+    \item \textbf{Consulter l'IA} : Tous les utilisateurs peuvent interagir avec SIMEG AI pour obtenir des informations contextuelles.
+\end{itemize}
+
+\section{Diagramme de Classe Global}
+
+Le diagramme de classes suivant présente la structure statique du système SIMEG. Il détaille les principales entités du domaine (Utilisateurs, Projets, Tâches, Congés, Évaluations) ainsi que leurs attributs et les relations qui les relient. Ce modèle conceptuel sert de base à la conception de la base de données relationnelle et définit les règles de gestion des données au sein de la plateforme.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{1\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\scriptsize,
+            node distance=2cm,
+            class/.style={
+                rectangle split, 
+                rectangle split parts=2, 
+                draw=vermegred, 
+                fill=white, 
+                line width=0.8pt, 
+                minimum width=3.2cm, 
+                text width=2.9cm,
+                rounded corners=3pt,
+                drop shadow={shadow xshift=2pt, shadow yshift=-2pt, opacity=0.2}
+            },
+            relation/.style={
+                draw=vermegblack!80, 
+                line width=0.7pt
+            }
+        ]
+
+            % --- 1. COEUR (Utilisateur) ---
+            \node[class] (Utilisateur) at (0, 0) {
+                \nodepart{one} \textbf{Utilisateur}
+                \nodepart{two} 
+                + id : Long \\
+                + email : String \\
+                + role : RoleEnum \\
+                + department : String
+            };
+
+            % --- 2. GESTION PROJET (Haut) ---
+            \node[class] (Projet) at (-5.5, 4.5) {
+                \nodepart{one} \textbf{Projet}
+                \nodepart{two} 
+                + nom : String \\
+                + dateFin : Date \\
+                + statut : ProjetStatus \\
+                + progression : Double
+            };
+
+            \node[class] (Equipe) at (0, 3) {
+                \nodepart{one} \textbf{Equipe}
+                \nodepart{two} 
+                + id : Long \\
+                + nom : String
+            };
+
+            \node[class] (Tache) at (5.5, 4.5) {
+                \nodepart{one} \textbf{Tache}
+                \nodepart{two} 
+                + titre : String \\
+                + statut : TaskStatus \\
+                + priorite : Priority \\
+                + echeance : Date
+            };
+
+            \node[class] (Commentaire) at (5.5, 1.5) {
+                \nodepart{one} \textbf{Commentaire}
+                \nodepart{two} 
+                + contenu : Text \\
+                + dateCreation : Date
+            };
+
+            % --- 3. COMMUNICATION (Gauche) ---
+            \node[class] (Notification) at (-5.5, 0) {
+                \nodepart{one} \textbf{Notification}
+                \nodepart{two} 
+                + message : String \\
+                + type : NotifType \\
+                + isRead : Boolean
+            };
+
+            % --- 4. RH & PERFORMANCE (Bas) ---
+            \node[class] (Conge) at (-5.5, -3.5) {
+                \nodepart{one} \textbf{DemandeConge}
+                \nodepart{two} 
+                + type : LeaveType \\
+                + statut : LeaveStatus \\
+                + dates : DateRange
+            };
+
+            \node[class] (Campagne) at (0, -3.5) {
+                \nodepart{one} \textbf{CampagnePerf}
+                \nodepart{two} 
+                + annee : Integer \\
+                + statut : CampagneStatus
+            };
+
+            \node[class] (Evaluation) at (5.5, -3.5) {
+                \nodepart{one} \textbf{Evaluation}
+                \nodepart{two} 
+                + noteFinale : Double \\
+                + statut : EvalStatus \\
+                + feedback : Text
+            };
+
+            \node[class] (Objectif) at (5.5, -6.5) {
+                \nodepart{one} \textbf{Objectif}
+                \nodepart{two} 
+                + titre : String \\
+                + kpi : Double \\
+                + poids : Integer
+            };
+
+            % --- RELATIONS ---
+            
+            % Projet - Equipe - Utilisateur
+            \draw[relation] (Projet.east) -- node[above, font=\tiny] {1} (Equipe.west);
+            \draw[relation] (Equipe.south) -- node[right, font=\tiny] {comprend *} (Utilisateur.north);
+            
+            % Projet - Tache
+            \draw[relation] (Projet.east) to[out=0, in=180] node[above, font=\tiny] {contient *} (Tache.west);
+
+            % Utilisateur - Tache
+            \draw[relation] (Utilisateur.north east) -- node[above, font=\tiny, sloped] {exécute *} (Tache.south west);
+            
+            % Tache - Commentaire
+            \draw[relation] (Tache.south) -- node[right, font=\tiny] {1} (Commentaire.north);
+            \draw[relation] (Utilisateur.north east) to[out=20, in=180] node[above, font=\tiny] {écrit *} (Commentaire.west);
+
+            % Utilisateur - Notification
+            \draw[relation] (Utilisateur.west) -- node[above, font=\tiny] {reçoit *} (Notification.east);
+
+            % Conge
+            \draw[relation] (Utilisateur.south west) -- node[above, font=\tiny, sloped] {soumet *} (Conge.north east);
+
+            % Performance
+            \draw[relation] (Campagne.east) -- node[above, font=\tiny] {inclut *} (Evaluation.west);
+            \draw[relation] (Utilisateur.south east) -- node[above, font=\tiny, sloped] {est évalué *} (Evaluation.north west);
+            \draw[relation] (Evaluation.south) -- node[right, font=\tiny] {compose *} (Objectif.north);
+
+            % Supervise (Self)
+            \draw[relation] (Utilisateur.south east) to[out=-45, in=45, loop, min distance=1.5cm] node[right, font=\tiny] {supervise (N+1)} (Utilisateur.east);
+            
+            % Cadre Titre (Correction Chevauchement)
+            \begin{scope}[on background layer]
+                \node[rectangle, 
+                      draw=vermegred, 
+                      line width=2pt, 
+                      rounded corners=15pt, 
+                      fit=(Projet) (Objectif) (Conge) (Notification), 
+                      inner xsep=25pt,
+                      inner ysep=40pt % Espace vertical augmenté pour le titre
+                     ] (Frame) {};
+                     
+                \node[anchor=north, font=\sffamily\Large\bfseries, color=vermegred, yshift=-10pt] at (Frame.north) {MODÈLE DE DONNÉES SIMEG (Évolué)};
+            \end{scope}
+
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de classes global de SIMEG}
+    \label{fig:class_diagram_global}
+\end{figure}
+
+\textbf{Principales entités et relations :}
+\begin{itemize}
+    \item \textbf{Utilisateur} : Entité centrale liée à son superviseur (N+1), son équipe, ses tâches et ses demandes de congés.
+    \item \textbf{Projet} : Contient des tâches, est associé à une équipe, et possède un historique de modifications.
+    \item \textbf{Tache} : Appartient à un projet, a un superviseur et des membres assignés, contient des sous-tâches.
+    \item \textbf{LeaveRequest} : Demande de congé avec émetteur, approbateur N+1, et fichier justificatif optionnel.
+    \item \textbf{PerformanceCampaign} : Campagne contenant des évaluations et des objectifs par employé.
+\end{itemize}
+
+\section{Architecture de l'Application}
+
+\subsection{Architecture Physique (Déploiement)}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{diagrams/deployment_diagram.png}
+    % Alternative: \fbox{\parbox{0.85\textwidth}{\centering\vspace{5cm}Architecture Physique\vspace{5cm}}}
+    \caption{Architecture physique de déploiement}
+    \label{fig:architecture_physique}
+\end{figure}
+
+\textbf{Description :}
+\begin{itemize}
+    \item \textbf{Client Web} : Navigateur exécutant l'application Angular (SPA)
+    \item \textbf{Serveur Frontend} : Nginx servant les fichiers statiques Angular
+    \item \textbf{Serveur Backend} : Spring Boot exposant l'API REST sur le port 8081
+    \item \textbf{Base de données} : MySQL 8 stockant les données métier
+    \item \textbf{API Externe} : Groq API (Llama 3) pour l'intelligence artificielle
+\end{itemize}
+
+\subsection{Architecture Logique (Couches Applicatives)}
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.8\textwidth]{architecture_logique.png}
+    \fbox{\parbox{0.8\textwidth}{\centering\vspace{5cm}Architecture Logique en Couches\\(Presentation → Business → Data Access → Database)\vspace{5cm}}}
+    \caption{Architecture logique (couches applicatives)}
+    \label{fig:architecture_logique}
+\end{figure}
+
+\textbf{Couches de l'architecture SIMEG :}
+\begin{enumerate}
+    \item \textbf{Couche Présentation (Angular)} : Components, Services, Guards, Interceptors
+    \item \textbf{Couche API (REST Controllers)} : Endpoints HTTP, validation des requêtes, sérialisation JSON
+    \item \textbf{Couche Métier (Services)} : Logique business, règles de gestion, orchestration IA
+    \item \textbf{Couche Données (Repositories)} : Accès JPA/Hibernate, requêtes JPQL
+    \item \textbf{Couche Persistance (MySQL)} : Tables relationnelles, contraintes d'intégrité
+\end{enumerate}
+
+\section{Environnement de Travail}
+
+\subsection{Environnement Matériel}
+\begin{table}[H]
+    \centering
+    \caption{Configuration matérielle de développement}
+    \label{tab:hardware}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|l|l|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Composant}} & \textbf{\textcolor{white}{Spécification}} \\
+        \hline
+        Processeur & Intel Core i7 11ème génération \\
+        RAM & 16 Go DDR4 \\
+        Stockage & SSD NVMe 512 Go \\
+        Système d'exploitation & Windows 11 Pro \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Environnement Logiciel}
+\begin{table}[H]
+    \centering
+    \caption{Outils de développement utilisés}
+    \label{tab:software}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|l|l|p{6cm}|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Outil}} & \textbf{\textcolor{white}{Version}} & \textbf{\textcolor{white}{Usage}} \\
+        \hline
+        Visual Studio Code & 1.85+ & IDE Frontend Angular \\
+        IntelliJ IDEA Ultimate & 2024.1 & IDE Backend Java \\
+        MySQL Workbench & 8.0 & Administration base de données \\
+        Postman & Latest & Tests et documentation API \\
+        Git & 2.43 & Gestion de versions \\
+        GitHub & - & Hébergement du code source \\
+        Docker Desktop & Latest & Conteneurisation \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Technologies Utilisées}
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.9\textwidth]{tech_stack.png}
+    \fbox{\parbox{0.9\textwidth}{\centering\vspace{3cm}Stack Technologique SIMEG\\(Logos: Angular, Spring Boot, MySQL, JWT, WebSocket, Groq)\vspace{3cm}}}
+    \caption{Stack technologique de SIMEG}
+    \label{fig:tech_stack}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Technologies et frameworks utilisés}
+    \label{tab:technologies}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|l|l|p{7cm}|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Technologie}} & \textbf{\textcolor{white}{Version}} & \textbf{\textcolor{white}{Description et Justification}} \\
+        \hline
+        \textbf{Angular} & 17.3.0 & Framework frontend moderne avec Standalone Components et Signals pour une réactivité optimale \\
+        \hline
+        \textbf{Spring Boot} & 3.2.4 & Framework backend Java robuste avec auto-configuration et support des Virtual Threads \\
+        \hline
+        \textbf{Java} & 17 LTS & Version Long-Term Support avec Records et Pattern Matching \\
+        \hline
+        \textbf{MySQL} & 8.x & SGBD relationnel performant avec support JSON natif \\
+        \hline
+        \textbf{Spring Security} & 6.2.3 & Sécurité applicative avec SecurityFilterChain et JWT \\
+        \hline
+        \textbf{WebSocket (STOMP)} & SockJS & Communication bidirectionnelle temps réel \\
+        \hline
+        \textbf{Groq API} & Llama 3 & LLM pour l'assistant IA avec inférence ultra-rapide \\
+        \hline
+        \textbf{Angular Material} & 17.3.6 & Bibliothèque de composants UI premium \\
+        \hline
+        \textbf{TypeScript} & 5.4 & Typage statique pour le frontend \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Conclusion}
+Ce chapitre a permis de définir complètement le périmètre fonctionnel et technique du projet SIMEG. Les acteurs ont été identifiés, les besoins formalisés, et le Backlog Produit établi. L'architecture en couches garantit la maintenabilité du système. Les chapitres suivants détailleront la réalisation de chaque Release avec leurs sprints respectifs.

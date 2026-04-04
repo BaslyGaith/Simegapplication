@@ -1,0 +1,130 @@
+% ============================================
+% CHAPITRE 6 : RELEASE 4 - EXECUTIVE COMMAND CENTER (IA \& BI)
+% ============================================
+
+\chapter{Release 4 : Executive Command Center (IA \& BI)}
+
+\section{Introduction}
+Cette Release finale représente l'apogée stratégique de SIMEG. Elle transforme la plateforme en un véritable \textbf{Executive Command Center}. L'intégration d'un assistant IA conversationnel (Llama 3), d'un cockpit décisionnel haute performance (Power BI) et d'un système de communication fluide (Messenger) permet de piloter l'entreprise avec une réactivité et une précision sans précédent, en s'appuyant sur des données consolidées et analysées en temps réel.
+
+\section{Backlog de la Release 4}
+Ce jalon se concentre sur l'intelligence collective, la Business Intelligence et l'automatisation du support.
+
+\begin{table}[H]
+    \centering
+    \caption{Backlog de la Release 4 - Intelligence \& Analytique}
+    \label{tab:backlog_r4}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8.5cm}|c|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorité}} & \textbf{\textcolor{white}{Sprint}} \\
+        \hline
+        US15 & Dialoguer avec l'assistant SIMEG AI (RAG Llama 3) & Haute & S10 \\
+        \hline
+        US16 & Consulter les Cockpits décisionnels via Power BI Embedded & Haute & S10--S11 \\
+        \hline
+        US17 & Échanger en temps réel via la messagerie Messenger (WS) & Moyenne & S12 \\
+    \hline
+    US04 & Recevoir des notifications persistantes et push temps réel & Moyenne & S11--S12 \\
+    \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\section{Conception de l'Intelligence Artificielle}
+
+\subsection{L'Architecture RAG (Retrieval-Augmented Generation)}
+SIMEG AI n'est pas un simple chatbot ; il utilise le pattern \textbf{RAG}. Pour chaque question, le système extrait le contexte métier de l'utilisateur (ses tâches, soldes, équipe) and l'injecte dans le prompt envoyé au modèle \textbf{Llama 3} via l'API \textbf{Groq}, garantissant des réponses précises et contextualisées.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.85\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\small,
+            node distance=3cm,
+            box/.style={rectangle, draw=vermegred, fill=white, line width=1.5pt, minimum width=3.5cm, minimum height=1.2cm, rounded corners=6pt, align=center}
+        ]
+            \node[box] (Query) {Question \\ Utilisateur};
+            \node[box, right of=Query, xshift=1cm] (Context) {Extracteur de \\ Contexte Métier};
+            \node[box, right of=Context, xshift=1.5cm] (Groq) {Llama 3 \\ (API Groq)};
+            \node[box, below of=Context, yshift=-0.5cm, fill=vermegblue!5, draw=vermegblue] (Data) {Base de Données \\ (MySQL)};
+
+            \draw[->, >=stealth, line width=1.5pt] (Query) -- (Context);
+            \draw[<->, >=stealth, line width=1.5pt, color=vermegblue] (Context) -- (Data);
+            \draw[->, >=stealth, line width=1.5pt] (Context) -- node[above, font=\tiny] {Prompt Enrichi} (Groq);
+            \node[circle, fill=green!60!black, text=white, right of=Groq, xshift=0.5cm] (Resp) {\checkmark};
+            \draw[->, >=stealth, line width=1.5pt] (Groq) -- (Resp);
+        \end{tikzpicture}
+    }
+    \caption{Architecture RAG de l'assistant SIMEG AI}
+\end{figure}
+
+\section{Réalisation des Interfaces}
+
+\subsection{Sprint 10 : SIMEG AI et Tableaux de Bord natifs}
+Le Dashboard central offre une vue consolidée immédiate. L'assistant SIMEG AI permet de piloter le système en langage naturel, offrant un support 24/7 sur les questions liées au backlog ou aux politiques RH.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\includegraphics[width=0.9\textwidth]{screenshots/simeg_ai_chat.png}}
+    \caption{Interface de l'assistant intelligent contextuel --- US15}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.75\textwidth]{screenshots/notifications_center.png}}
+    \caption{Centre de Notifications Temps Réel (Messenger WS) --- US04/US17}
+\end{figure}
+
+\subsection{Sprint 11 : Business Intelligence (Power BI)}
+SIMEG intègre des rapports \textbf{Power BI} pour l'analyse stratégique. En utilisant \textbf{DirectQuery}, les directeurs de VERMEG disposent d'une vision en temps réel sur la performance des projets, les analytics RH et la santé financière globale.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\includegraphics[width=0.95\textwidth]{screenshots/Integration Power BI SIMEG.png}}
+    \caption{Cockpit stratégique Power BI : Vision holistique --- US16}
+\end{figure}
+
+\subsection{Sprint 12 : Communication et Support}
+La messagerie instantanée \textbf{Messenger} (WebSocket/STOMP) encourage la collaboration fluide. Le module \textbf{Global Support} centralise quant à lui les centres d'aide et le ticketing interne.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\includegraphics[width=\textwidth]{screenshots/simeg_messenger.png}}
+        \caption{SIMEG Messenger}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\includegraphics[width=\textwidth]{screenshots/global_support.png}}
+        \caption{Support Ticketing}
+    \end{subfigure}
+    \caption{Modules de communication et d'assistance --- US17/US18}
+\end{figure}
+
+\section{Tests de Validation Finale}
+La Release 4 a été validée par un test d'intégration de bout en bout, de la saisie d'une donnée en R1 jusqu'à son analyse en R4.
+
+\begin{table}[H]
+    \centering
+    \caption{Matrice de validation finale - Release 4}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{|l|p{8.5cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Test Target}} & \textbf{\textcolor{white}{Vérification}} & \textbf{\textcolor{white}{Résultat}} \\
+        \hline
+        AI Contextuality & L'IA connaît-elle le solde de congés de l'utilisateur ? & ✅ Pass \\
+        \hline
+        BI Real-time & Mise à jour d'un statut tâche -> Reflet immédiat BI & ✅ Pass \\
+        \hline
+        Messenger Latency & Temps de réception d'un message < 100ms & ✅ Pass \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Conclusion}
+La Release 4 achève la construction de SIMEG. Le passage d'un outil de gestion à un véritable centre de commande intelligent est désormais effectif. SIMEG n'est plus seulement un portail, c'est l'intelligence centrale qui anime et sécurise la gestion opérationnelle de VERMEG. Les perspectives d'évolution incluent désormais l'extension vers d'autres filiales mondiales du groupe.

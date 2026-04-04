@@ -1,0 +1,107 @@
+@startuml Sequence_Leave_Approval
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Approbation/Rejet Congé\nSIMEG Platform
+
+actor "Manager\n(N+1)" as Manager
+participant "Frontend\n(Angular)" as FE
+participant "LeaveController" as LC
+participant "LeaveService" as LS
+participant "NotificationService" as NS
+participant "WebSocket" as WS
+database "MySQL" as DB
+
+Manager -> FE: Consulter demandes en attente
+activate FE
+
+FE -> LC: GET /api/leave-requests/pending
+activate LC
+LC -> DB: findByApproverIdAndStatus(PENDING)
+DB --> LC: List<LeaveRequest>
+LC --> FE: List<LeaveRequest>
+deactivate LC
+
+FE --> Manager: Afficher liste des demandes
+
+Manager -> FE: Sélectionner une demande
+FE --> Manager: Afficher détails + actions
+
+alt Approbation
+    Manager -> FE: Click "Approuver"
+    
+    FE -> LC: PUT /api/leave-requests/{id}/approve
+    activate LC
+    
+    LC -> LS: approveLeaveRequest(id, approverId)
+    activate LS
+    
+    LS -> DB: findById(id)
+    DB --> LS: LeaveRequest
+    
+    LS -> LS: setStatus(APPROVED)
+    LS -> LS: setProcessedAt(now)
+    LS -> LS: setApproverId(approverId)
+    
+    LS -> DB: findById(requesterId)
+    DB --> LS: Employé
+    
+    LS -> LS: deductBalance(leaveType, days)
+    LS -> DB: updateSolde(employeeId, newBalance)
+    
+    LS -> DB: save(LeaveRequest)
+    
+    LS -> NS: notifyEmployee(employeeId, "Congé approuvé")
+    activate NS
+    NS -> DB: save(Notification)
+    NS -> WS: pushNotification(employeeId)
+    WS --> NS: delivered
+    NS --> LS: notified
+    deactivate NS
+    
+    LS --> LC: LeaveRequest (APPROVED)
+    deactivate LS
+    
+    LC --> FE: 200 OK
+    deactivate LC
+    
+    FE --> Manager: "Demande approuvée"
+    
+else Rejet
+    Manager -> FE: Click "Rejeter"
+    FE --> Manager: Modal raison du rejet
+    Manager -> FE: Saisir raison et confirmer
+    
+    FE -> LC: PUT /api/leave-requests/{id}/reject\n{reason}
+    activate LC
+    
+    LC -> LS: rejectLeaveRequest(id, approverId, reason)
+    activate LS
+    
+    LS -> DB: findById(id)
+    DB --> LS: LeaveRequest
+    
+    LS -> LS: setStatus(REJECTED)
+    LS -> LS: setRejectionReason(reason)
+    
+    LS -> DB: save(LeaveRequest)
+    
+    LS -> NS: notifyEmployee(employeeId, "Congé rejeté: " + reason)
+    activate NS
+    NS -> WS: pushNotification(employeeId)
+    NS --> LS: notified
+    deactivate NS
+    
+    LS --> LC: LeaveRequest (REJECTED)
+    deactivate LS
+    
+    LC --> FE: 200 OK
+    deactivate LC
+    
+    FE --> Manager: "Demande rejetée"
+end
+
+deactivate FE
+
+@enduml

@@ -1,0 +1,175 @@
+<div class="profile-container">
+  <!-- Header Banner -->
+  <div class="profile-header">
+    <div class="header-bg"></div>
+    <div class="header-content">
+      <div class="profile-pic">
+        <div class="avatar-controls" *ngIf="isOwnProfile">
+          <label class="-label" for="file">
+            <span class="glyphicon glyphicon-camera"></span>
+            <span>Upload</span>
+          </label>
+          <label class="-label select-avatar" (click)="openAvatarModal()">
+            <mat-icon>face</mat-icon>
+            <span>Select</span>
+          </label>
+        </div>
+        <input id="file" type="file" (change)="onImageUpload($event)" *ngIf="isOwnProfile" />
+        <img *ngIf="imageProfile" [src]="imageProfile" id="output" alt="Profile" />
+        <div *ngIf="!imageProfile" class="profile-initials-large">
+          {{ getInitials(user.prenom, user.nom) }}
+        </div>
+      </div>
+      <div class="user-identity">
+        <h1>{{ user.prenom }} {{ user.nom }}</h1>
+        <p class="role-badge">{{ user.type }}</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-edit" *ngIf="isOwnProfile" data-toggle="modal" data-target="#exampleModal">
+          <mat-icon>edit</mat-icon> Edit Profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Grid -->
+  <div class="profile-grid">
+    <!-- Contact & Status Card -->
+    <div class="info-card">
+      <h3>Contact Information</h3>
+      <div class="info-row">
+        <div class="info-label"><mat-icon>email</mat-icon> Email</div>
+        <div class="info-value">{{ user.email }}</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label"><mat-icon>badge</mat-icon> Role</div>
+        <div class="info-value">{{ user.type }}</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label"><mat-icon>verified_user</mat-icon> Status</div>
+        <div class="info-value">
+          <span class="status-pill" [class.active]="user.status" [class.suspended]="!user.status">
+            {{ user.status ? 'Active' : 'Suspended' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organization Card -->
+    <div class="info-card">
+      <h3>Organization</h3>
+      <div class="info-row">
+        <div class="info-label"><mat-icon>business</mat-icon> Department</div>
+        <div class="info-value">{{ orgData?.departement || user.departement || 'VERMEG Group' }}</div>
+      </div>
+      <div class="info-row">
+        <div class="info-label"><mat-icon>work</mat-icon> Position</div>
+        <div class="info-value">{{ orgData?.poste || user.poste || 'Not specified' }}</div>
+      </div>
+      <div class="info-row" *ngIf="orgData?.supervisor">
+        <div class="info-label"><mat-icon>supervisor_account</mat-icon> Reports To</div>
+        <div class="info-value clickable" [routerLink]="['/Profile', orgData.supervisor.id]">
+          {{ orgData.supervisor.prenom }} {{ orgData.supervisor.nom }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--Modal Change profile-->
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
+  aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Edit Profile</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+          <!-- firstName input -->
+          <mat-form-field class="form-group mb-3">
+            <mat-label class="form-label" for="firstName"> First Name </mat-label>
+            <input matInput type="text" id="firstName" formControlName="firstName" [errorStateMatcher]="matcher"
+              name="firstName" required />
+            <mat-error *ngIf="firstName?.hasError('required')">
+              first Name is <strong>required</strong>
+            </mat-error>
+          </mat-form-field>
+          <!-- lastName input -->
+          <mat-form-field class="form-group mb-3">
+            <mat-label class="form-label" for="lastName"> Last Name </mat-label>
+            <input matInput type="text" id="lastName" formControlName="lastName" [errorStateMatcher]="matcher"
+              name="lastName" required />
+            <mat-error *ngIf="lastName?.hasError('required')">
+              last Name is <strong>required</strong>
+            </mat-error>
+          </mat-form-field>
+          <!-- Email input -->
+          <mat-form-field class="form-group mb-3">
+            <mat-label class="form-label" for="Email">
+              <i class="me-3"> <mat-icon> email</mat-icon></i> Email address
+            </mat-label>
+            <input matInput type="email" id="email" formControlName="email" [errorStateMatcher]="matcher" name="email"
+              required />
+            <mat-error *ngIf="email?.hasError('email') && !email?.hasError('required')">
+              Please enter a valid <strong>email</strong> address
+            </mat-error>
+            <mat-error *ngIf="email?.hasError('required')">
+              Email is <strong>required</strong>
+            </mat-error>
+          </mat-form-field>
+          <!--Login Button -->
+          <div class="text-center">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal" style="margin-right: 10px">
+              Close
+            </button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Avatar Selection Modal -->
+<div class="modal-backdrop" *ngIf="showAvatarSelector" (click)="closeAvatarModal()"></div>
+<div class="modal custom-modal" *ngIf="showAvatarSelector" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Select an Avatar</h5>
+        <button type="button" class="close" (click)="closeAvatarModal()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="avatar-grid">
+          <div class="avatar-item" *ngFor="let avatar of availableAvatars" [class.selected]="selectedAvatar === avatar"
+            (click)="selectAvatar(avatar)">
+            <img [src]="avatar" alt="Avatar">
+          </div>
+        </div>
+
+        <div class="upload-section mt-3 text-center" style="border-top: 1px solid #eee; padding-top: 15px;">
+          <p class="text-muted mb-2">Or upload your own photo</p>
+          <input type="file" #fileInput (change)="onFileSelected($event)" style="display: none" accept="image/*">
+          <button type="button" class="btn btn-outline-primary" (click)="fileInput.click()">
+            <mat-icon style="vertical-align: middle; font-size: 18px; margin-right: 5px;">cloud_upload</mat-icon>
+            Upload from Device
+          </button>
+          <p *ngIf="selectedFile" class="text-success mt-2" style="font-size: 0.9em;">
+            <mat-icon style="vertical-align: middle; font-size: 16px;">check_circle</mat-icon>
+            Selected: {{selectedFile.name}}
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeAvatarModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="applySelectedAvatar()">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>

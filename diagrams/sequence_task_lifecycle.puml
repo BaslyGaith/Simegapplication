@@ -1,0 +1,131 @@
+@startuml Sequence_Task_Lifecycle
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Cycle de Vie d'une Tâche\nSIMEG Platform
+
+actor "Manager" as Manager
+actor "Employé" as Emp
+participant "Frontend\n(Angular)" as FE
+participant "TacheController" as TC
+participant "TacheService" as TS
+participant "NotificationService" as NS
+database "MySQL" as DB
+
+== 1. Création de Tâche ==
+
+Manager -> FE: Créer nouvelle tâche
+activate FE
+
+FE -> TC: POST /api/taches\n{nom, desc, projectId, assigneeId, priority, dates}
+activate TC
+
+TC -> TS: createTache(dto)
+activate TS
+
+TS -> DB: save(Tache)\n{status: OPEN}
+DB --> TS: Tache created
+
+TS -> DB: save(TacheHistory)\n{oldStatus: null, newStatus: OPEN}
+
+TS -> NS: notifyAssignee(assigneeId, "Nouvelle tâche assignée")
+NS -> NS: createNotification()
+NS -> NS: pushWebSocket()
+
+TS --> TC: Tache
+deactivate TS
+
+TC --> FE: 201 Created
+deactivate TC
+
+FE --> Manager: "Tâche créée"
+deactivate FE
+
+== 2. Changement de Statut (Kanban) ==
+
+Emp -> FE: Drag & Drop vers "In Progress"
+activate FE
+
+FE -> TC: PUT /api/taches/{id}/status\n{status: IN_PROGRESS}
+activate TC
+
+TC -> TS: updateStatus(id, IN_PROGRESS, userId)
+activate TS
+
+TS -> DB: findById(id)
+DB --> TS: Tache (status: OPEN)
+
+TS -> TS: validateTransition(OPEN -> IN_PROGRESS)
+
+TS -> DB: update(Tache)\n{status: IN_PROGRESS}
+
+TS -> DB: save(TacheHistory)\n{oldStatus: OPEN, newStatus: IN_PROGRESS, changedBy}
+
+TS -> NS: notifySupervisor(supervisorId, "Tâche démarrée")
+
+TS --> TC: Tache updated
+deactivate TS
+
+TC --> FE: 200 OK
+deactivate TC
+
+FE -> FE: Update Kanban UI
+FE --> Emp: Tâche déplacée
+deactivate FE
+
+== 3. Mise à jour Progression ==
+
+Emp -> FE: Update progress to 75%
+activate FE
+
+FE -> TC: PUT /api/taches/{id}\n{progress: 75}
+activate TC
+
+TC -> TS: updateTache(id, dto)
+activate TS
+
+TS -> DB: update(Tache)\n{progress: 75}
+
+TS -> TS: calculateFromSubtasks()
+note right: Si sous-tâches existent,\nprogress = (completed/total) * 100
+
+TS --> TC: Tache updated
+deactivate TS
+
+TC --> FE: 200 OK
+deactivate TC
+
+FE --> Emp: Progression mise à jour
+deactivate FE
+
+== 4. Résolution ==
+
+Emp -> FE: Marquer comme Résolu
+activate FE
+
+FE -> TC: PUT /api/taches/{id}/status\n{status: RESOLVED}
+activate TC
+
+TC -> TS: updateStatus(id, RESOLVED, userId)
+activate TS
+
+TS -> DB: update(Tache)\n{status: RESOLVED, progress: 100}
+
+TS -> DB: save(TacheHistory)\n{oldStatus: IN_PROGRESS, newStatus: RESOLVED}
+
+TS -> NS: notifySupervisor(supervisorId, "Tâche terminée")
+
+TS -> TS: checkProjectCompletion(projectId)
+note right: Vérifie si toutes les tâches\ndu projet sont RESOLVED/REJECTED
+
+TS --> TC: Tache resolved
+deactivate TS
+
+TC --> FE: 200 OK
+deactivate TC
+
+FE --> Emp: "Tâche résolue"
+deactivate FE
+
+@enduml

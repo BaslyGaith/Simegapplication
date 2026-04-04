@@ -1,0 +1,92 @@
+@startuml Sequence_Chat_Message
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Messagerie Instantanée (WebSocket)\nSIMEG Platform
+
+actor "Émetteur" as Sender
+actor "Récepteur" as Receiver
+participant "Frontend\n(Sender)" as FES
+participant "Frontend\n(Receiver)" as FER
+participant "WebSocket\nBroker" as WS
+participant "ChatController" as CC
+participant "ChatService" as CS
+database "MySQL" as DB
+
+== Connexion WebSocket ==
+
+Sender -> FES: Ouvrir page Chat
+activate FES
+
+FES -> WS: CONNECT /ws\n{token: JWT}
+activate WS
+WS -> WS: validateToken()
+WS --> FES: CONNECTED
+WS -> WS: registerSession(userId)
+deactivate WS
+
+FES -> WS: SUBSCRIBE /user/{userId}/queue/messages
+
+Receiver -> FER: Ouvrir page Chat
+activate FER
+FER -> WS: CONNECT /ws
+WS --> FER: CONNECTED
+FER -> WS: SUBSCRIBE /user/{receiverId}/queue/messages
+
+== Envoi de Message ==
+
+Sender -> FES: Saisir et envoyer message
+
+FES -> CC: POST /api/chat/send\n{receiverId, content}
+activate CC
+
+CC -> CS: sendMessage(senderId, receiverId, content)
+activate CS
+
+CS -> CS: generateConversationId(senderId, receiverId)
+note right: Format: min(id1,id2)_max(id1,id2)\nAssure unicité conversation
+
+CS -> DB: save(Message)\n{content, senderId, receiverId, conversationId, isRead: false}
+activate DB
+DB --> CS: Message saved
+deactivate DB
+
+CS -> WS: convertAndSend("/user/{receiverId}/queue/messages", message)
+activate WS
+WS -> FER: MESSAGE\n{id, content, senderId, timestamp}
+FER --> Receiver: Notification toast + nouveau message
+deactivate WS
+
+CS --> CC: Message
+deactivate CS
+
+CC --> FES: 201 Created\n{message}
+deactivate CC
+
+FES -> FES: Ajouter message à la liste
+FES --> Sender: Message envoyé ✓
+deactivate FES
+
+== Lecture du Message ==
+
+Receiver -> FER: Voir conversation
+FER -> CC: PUT /api/chat/read/{messageId}
+activate CC
+
+CC -> CS: markAsRead(messageId)
+activate CS
+CS -> DB: update(Message)\n{isRead: true}
+CS --> CC: OK
+deactivate CS
+
+CC --> FER: 200 OK
+deactivate CC
+
+FER -> WS: SEND /app/read-receipt\n{messageId, readBy}
+WS -> FES: Read receipt
+FES -> FES: Update message status ✓✓
+
+deactivate FER
+
+@enduml

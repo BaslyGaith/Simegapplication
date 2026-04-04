@@ -1,0 +1,38 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Comparaison des solutions existantes vs SIMEG}}{17}{table.caption.19}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Enjeux identifiés et réponses apportées par SIMEG}}{18}{table.caption.20}%
+\contentsline {table}{\numberline {1.3}{\ignorespaces Matrice d'accès aux écrans par rôle utilisateur}}{20}{table.caption.23}%
+\contentsline {table}{\numberline {1.4}{\ignorespaces Répartition des rôles SCRUM pour le projet SIMEG}}{22}{table.caption.25}%
+\contentsline {table}{\numberline {1.5}{\ignorespaces Planning des Releases SIMEG — 4 Releases / 12 Sprints / 6 mois}}{22}{table.caption.26}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Identification et description des acteurs du système SIMEG.}}{25}{table.caption.28}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Besoins fonctionnels - Authentification}}{26}{table.caption.31}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Besoins fonctionnels - Utilisateurs, Équipes et Organigramme}}{27}{table.caption.33}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Besoins fonctionnels - Tableau de Bord Exécutif}}{28}{table.caption.35}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Besoins fonctionnels - Projets et Tâches}}{29}{table.caption.37}%
+\contentsline {table}{\numberline {2.6}{\ignorespaces Besoins fonctionnels - Congés}}{30}{table.caption.39}%
+\contentsline {table}{\numberline {2.7}{\ignorespaces Besoins fonctionnels - Performance}}{31}{table.caption.41}%
+\contentsline {table}{\numberline {2.8}{\ignorespaces Besoins fonctionnels - Module Financier}}{32}{table.caption.43}%
+\contentsline {table}{\numberline {2.9}{\ignorespaces Besoins fonctionnels - Calendrier Interactif}}{32}{table.caption.45}%
+\contentsline {table}{\numberline {2.10}{\ignorespaces Besoins fonctionnels - IA, Notifications et Communication}}{33}{table.caption.47}%
+\contentsline {table}{\numberline {2.11}{\ignorespaces Besoins fonctionnels - Support et Assistance}}{33}{table.caption.49}%
+\contentsline {table}{\numberline {2.12}{\ignorespaces Besoins fonctionnels - Reporting et Pilotage (Power BI)}}{34}{table.caption.51}%
+\contentsline {table}{\numberline {2.13}{\ignorespaces Besoins non-fonctionnels du système SIMEG}}{35}{table.caption.53}%
+\contentsline {table}{\numberline {2.14}{\ignorespaces Backlog Produit SIMEG}}{36}{table.2.14}%
+\contentsline {table}{\numberline {2.15}{\ignorespaces Planification détaillée des Sprints et Releases}}{40}{table.caption.55}%
+\contentsline {table}{\numberline {2.16}{\ignorespaces Configuration matérielle de développement}}{47}{table.caption.61}%
+\contentsline {table}{\numberline {2.17}{\ignorespaces Outils de développement utilisés}}{48}{table.caption.62}%
+\contentsline {table}{\numberline {2.18}{\ignorespaces Technologies et frameworks utilisés}}{50}{table.caption.65}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Backlog de la Release 1 - Administration \& IAM}}{51}{table.caption.66}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Matrice de tests - Release 1}}{54}{table.caption.72}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Backlog de la Release 2 - Pilotage Opérationnel \& Financier}}{56}{table.caption.73}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Matrice de tests - Release 2}}{58}{table.caption.81}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Backlog de la Release 3 - Capital Humain \& Performance}}{60}{table.caption.82}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Matrice de tests - Release 3}}{64}{table.caption.89}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Backlog de la Release 4 - Intelligence \& Analytique}}{65}{table.caption.90}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Matrice de validation finale - Release 4}}{69}{table.caption.96}%

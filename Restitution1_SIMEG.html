@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<title>SIMEG – Restitution 1 (Version Premium)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{--red:#ED1C24;--dark:#0a0a0a;--light:#f8f9fc;--gray:#94a3b8;}
+  body{font-family:'Poppins',sans-serif;background:var(--dark);color:var(--light);overflow:hidden;width:100vw;height:100vh;}
+
+  /* ── STRUCTURE ── */
+  .deck{width:100%;height:100%;position:relative;}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;padding:60px 80px;animation:fadeIn 0.5s ease;}
+  .slide.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;transform:scale(0.98)}to{opacity:1;transform:scale(1)}}
+
+  /* ── NAVIGATION ── */
+  #nav{position:fixed;bottom:28px;right:36px;display:flex;gap:12px;z-index:99;}
+  #nav button{background:var(--red);color:#fff;border:none;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;transition:0.2s;box-shadow:0 6px 15px rgba(237,28,36,0.3);}
+  #nav button:hover{transform:scale(1.15);background:#ff3333;}
+  #counter{position:fixed;bottom:36px;left:36px;color:#555;font-size:13px;letter-spacing:2px;font-weight:700;}
+  .progress-bar{position:fixed;top:0;left:0;height:4px;background:var(--red);transition:width 0.3s ease;z-index:100;}
+
+  /* ── UI ELEMENTS ── */
+  .slide-header{width:100%;border-bottom:2px solid var(--red);padding-bottom:15px;margin-bottom:40px;display:flex;align-items:center;gap:20px;}
+  .slide-header h2{font-size:32px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:1px;}
+  .num{background:var(--red);color:#fff;width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;}
+  
+  .grid-visuel{display:grid;grid-template-columns:repeat(3, 1fr);gap:25px;width:100%;}
+  .card-visuel{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:30px;transition:0.3s;text-align:center;position:relative;}
+  .card-visuel:hover{background:rgba(255,255,255,0.06);border-color:var(--red);transform:translateY(-8px);}
+  .card-visuel .icon-lg{font-size:54px;margin-bottom:15px;display:block;}
+  .card-visuel h3{font-size:18px;font-weight:700;color:var(--red);margin-bottom:8px;}
+  .card-visuel p{font-size:14px;color:var(--gray);line-height:1.5;}
+
+  /* ── SCRUM CYCLE ── */
+  .scrum-wrapper{display:flex;align-items:center;justify-content:center;width:100%;}
+  .scrum-cycle{position:relative;width:360px;height:360px;border:3px dashed rgba(255,255,255,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .scrum-center{background:var(--red);width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 0 40px rgba(237,28,36,0.4);}
+  .scrum-step{position:absolute;background:#1a1a1a;border:2px solid var(--red);padding:10px 20px;border-radius:30px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 10px 20px rgba(0,0,0,0.5);}
+  
+  /* ── TECH LOGOS ── */
+  .tech-container{display:grid;grid-template-columns:repeat(4, 1fr);gap:20px;width:100%;}
+  .tech-card{background:rgba(255,255,255,0.02);padding:20px;border-radius:15px;text-align:center;border:1px solid rgba(255,255,255,0.05);transition:0.3s;}
+  .tech-card:hover{transform:scale(1.05);border-color:var(--red);}
+  .tech-card .icon{font-size:32px;margin-bottom:10px;display:block;}
+  .tech-card span{font-weight:700;font-size:13px;color:var(--red);}
+
+  /* ── TABLES ── */
+  table{width:100%;border-collapse:collapse;font-size:15px;background:rgba(255,255,255,0.02);border-radius:12px;overflow:hidden;}
+  th{background:var(--red);color:#fff;padding:15px;text-align:left;font-weight:700;}
+  td{padding:12px 15px;border-bottom:1px solid rgba(255,255,255,0.05);}
+  tr:last-child td{border-bottom:none;}
+  .highlight{color:var(--red);font-weight:700;}
+
+  /* ── MISC ── */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:30px;width:100%;}
+  ul{list-style:none;}
+  ul li::before{content:"▹ ";color:var(--red);font-weight:700;margin-right:8px;}
+
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="pbar"></div>
+
+<div class="deck">
+
+  <!-- SLIDE 0: COVER -->
+  <div class="slide active" style="background:linear-gradient(135deg, #000, #200005);">
+    <div style="text-align:center;">
+        <h1 style="font-size:52px;font-weight:900;letter-spacing:-1px;line-height:1.2;">Conception et Développement <br> d'une <span style="color:var(--red);">Plateforme Intégrée RH & Projets</span></h1>
+        <p style="font-size:20px;opacity:0.6;letter-spacing:4px;text-transform:uppercase;margin:20px 0;">SIMEG — avec Intelligence Artificielle</p>
+        <div style="width:100px;height:4px;background:var(--red);margin:30px auto;"></div>
+        <p style="font-size:16px;color:var(--gray);">Restitution de Stage PFE | <strong style="color:#fff;">Restitution 1</strong></p>
+        <p style="font-size:14px;color:var(--gray);margin-top:8px;">Mohamed Gaith Basly — Encadrants: Lilia Gosaa & Imen Labidi</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: PLAN -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">📋</div><h2>Plan de la Présentation</h2></div>
+    <div class="grid-visuel">
+      <div class="card-visuel"><span class="icon-lg">🚀</span><h3>01. Introduction</h3></div>
+      <div class="card-visuel"><span class="icon-lg">🏢</span><h3>02. Vermeg Group</h3></div>
+      <div class="card-visuel"><span class="icon-lg">⚠️</span><h3>03. Problématique</h3></div>
+      <div class="card-visuel"><span class="icon-lg">📊</span><h3>04. Étude et Critique</h3></div>
+      <div class="card-visuel"><span class="icon-lg">💡</span><h3>05. Solution SIMEG</h3></div>
+      <div class="card-visuel"><span class="icon-lg">👥</span><h3>06. Acteurs du système</h3></div>
+      <div class="card-visuel"><span class="icon-lg">🔄</span><h3>07. Méthodologie Agile</h3></div>
+      <div class="card-visuel"><span class="icon-lg">🛠️</span><h3>08. Tech & Roadmap</h3></div>
+      <div class="card-visuel"><span class="icon-lg">🏁</span><h3>09. Conclusion</h3></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: INTRODUCTION -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">01</div><h2>Introduction</h2></div>
+    <div style="text-align:center;max-width:900px;">
+        <p style="font-size:32px;font-weight:300;line-height:1.6;color:#fff;">
+            "Réconcilier la complexité de la gestion RH et le dynamisme du pilotage projet via l'apport stratégique de l' <strong style="color:var(--red);">Intelligence Artificielle</strong>."
+        </p>
+        <div class="grid2" style="margin-top:50px;">
+            <div class="card-visuel"><h3>Ambition</h3><p>Optimiser la prise de décision managériale en temps réel.</p></div>
+            <div class="card-visuel"><h3>Innovation</h3><p>Corrélation automatique des données via LLM ( <span style="color:var(--red);">Llama 3</span> ).</p></div>
+        </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: VERMEG -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">02</div><h2>Présentation de l'Entreprise</h2></div>
+    <div class="grid2" style="align-items:center;">
+        <div>
+            <h3 style="font-size:36px;color:var(--red);margin-bottom:20px;">VERMEG Group</h3>
+            <p style="font-size:18px;line-height:1.8;color:var(--gray);">Fondé en 1993, Vermeg est un éditeur mondial de logiciels financiers, leader dans la transformation digitale des banques et assurances.</p>
+            <ul style="margin-top:20px;font-size:16px;">
+                <li>800+ Experts mondiaux</li>
+                <li>Présence dans +30 pays</li>
+                <li>Solutions FinTech de pointe</li>
+            </ul>
+        </div>
+        <div class="card-visuel" style="background:var(--red);">
+            <span class="icon-lg" style="color:#fff;">🌍</span>
+            <h3 style="color:#fff;">Tunis, HQ</h3>
+            <p style="color:rgba(255,255,255,0.8);">Centre névralgique de l'innovation logicielle du groupe.</p>
+        </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: PROBLEMATIQUE -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">03</div><h2>Problématique</h2></div>
+    <div class="grid-visuel">
+        <div class="card-visuel"><span class="icon-lg">⛓️</span><h3>Fragmentation RH / Projets</h3><p>Silos entre Chronos, HR Access et Jira. Aucune vision globale centralisée.</p></div>
+        <div class="card-visuel"><span class="icon-lg">🌫️</span><h3>Absence de Corrélation</h3><p>Congés non liés aux deadlines. Risque critique sans alertes proactives.</p></div>
+        <div class="card-visuel"><span class="icon-lg">📉</span><h3>Évaluation Subjective</h3><p>Manque de KPIs objectifs corrélés à la delivery réelle (TJM / Tasks).</p></div>
+        <div class="card-visuel"><span class="icon-lg">🤖</span><h3>Manque d'Assistance IA</h3><p>Absence d'aide décisionnelle en temps réel (Approbiation/Risque).</p></div>
+        <div class="card-visuel"><span class="icon-lg">💰</span><h3>Déconnexion Financière</h3><p>Suivi Excel manuel du TJM. Rentabilité obscure pour le management.</p></div>
+        <div class="card-visuel"><span class="icon-lg">⚠️</span><h3>Fragmentation Systémique</h3><p>Multiplication des auth et exports. Données cloisonnées et non unifiées.</p></div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: CRITIQUE -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">04</div><h2>Étude et Critique de l'Existant</h2></div>
+    <table>
+        <thead><tr><th>Analyses</th><th>Jira</th><th>SAP SF</th><th>Chronos</th><th>SIMEG ✦</th></tr></thead>
+        <tbody>
+            <tr><td>Gestion Agile Tasks</td><td>✅</td><td>❌</td><td>❌</td><td class="highlight">✅</td></tr>
+            <tr><td>Workflow Congés</td><td>❌</td><td>✅</td><td>✅</td><td class="highlight">✅</td></tr>
+            <tr><td>Coût financier (TJM)</td><td>❌</td><td>❌</td><td>❌</td><td class="highlight">✅</td></tr>
+            <tr><td>Intelligence Artificielle</td><td>❌</td><td>❌</td><td>❌</td><td class="highlight">✅ Unique</td></tr>
+        </tbody>
+    </table>
+    <p style="margin-top:30px;color:var(--red);font-weight:600;text-align:center;">⚠️ Critique : Éparpillement des données = Perte de productivité immédiate.</p>
+  </div>
+
+  <!-- SLIDE 6: SOLUTION (NEEDS) -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">05</div><h2>Solution SIMEG : La Vision</h2></div>
+    <div class="grid2">
+        <div style="background:rgba(34,197,94,0.05);border-left:6px solid #22c55e;padding:30px;border-radius:15px;">
+            <h3 style="color:#22c55e;margin-bottom:20px;">📌 Besoins Fonctionnels</h3>
+            <ul style="line-height:2;font-size:15px;">
+                <li>Pilotage Kanban & Gantt interactif</li>
+                <li>Workflow de validation hiérarchique</li>
+                <li>Gestion de soldes et calendriers</li>
+                <li>Reporting financier dynamique</li>
+            </ul>
+        </div>
+        <div style="background:rgba(237,28,36,0.05);border-left:6px solid var(--red);padding:30px;border-radius:15px;">
+            <h3 style="color:var(--red);margin-bottom:20px;">⚡ Besoins Non-Fonctionnels</h3>
+            <ul style="line-height:2;font-size:15px;">
+                <li>Assistant IA (Llama 3) intégré</li>
+                <li>Sécurité RBAC (Role-Based Access)</li>
+                <li>Performance & Scalabilité (Docker)</li>
+                <li>Notifications Temps Réel (WS)</li>
+            </ul>
+        </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: ACTEURS (VISUAL) -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">06</div><h2>Acteurs du Système (RBAC)</h2></div>
+    <div class="grid3" style="grid-template-columns: repeat(3, 1fr); gap:15px;">
+        <div class="card-visuel" style="padding:15px;"><span class="icon-lg" style="font-size:40px;">👑</span><h3>Admin</h3></div>
+        <div class="card-visuel" style="padding:15px;"><span class="icon-lg" style="font-size:40px;">👩‍💼</span><h3>RH</h3></div>
+        <div class="card-visuel" style="padding:15px;"><span class="icon-lg" style="font-size:40px;">🎯</span><h3>Directeur</h3></div>
+        <div class="card-visuel" style="padding:15px;"><span class="icon-lg" style="font-size:40px;">⚙️</span><h3>Manager</h3></div>
+        <div class="card-visuel" style="padding:15px;"><span class="icon-lg" style="font-size:40px;">💹</span><h3>Financier</h3></div>
+        <div class="card-visuel" style="padding:15px;"><span class="icon-lg" style="font-size:40px;">👤</span><h3>Employé</h3></div>
+    </div>
+    <p style="margin-top:20px;opacity:0.5;font-size:13px;">Tous les accès sont contrôlés par tokens JWT.</p>
+  </div>
+
+  <!-- SLIDE 8: SCRUM CYCLE (CUSTOMIZED) -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">07</div><h2>Méthodologie Agile — SCRUM (SIMEG)</h2></div>
+    <div class="scrum-wrapper">
+        <div class="scrum-cycle">
+            <div class="scrum-center">
+                <span style="font-size:32px;">🔄</span>
+                <p style="font-weight:900;font-size:14px;color:#fff;">12 SPRINTS<br>Finalité SIMEG</p>
+            </div>
+            <div class="scrum-step" style="top:-35px;">📅 Planning</div>
+            <div class="scrum-step" style="right:-70px;top:165px;">⚡ Daily Standup</div>
+            <div class="scrum-step" style="bottom:-35px;">🚀 Review & Démo</div>
+            <div class="scrum-step" style="left:-70px;top:165px;">⚙️ Retrospective</div>
+            
+            <!-- Side context -->
+            <div style="position:absolute;left:-280px;top:60px;background:rgba(255,255,255,0.03);padding:15px;border-radius:10px;border-left:3px solid var(--red);width:180px;">
+                <h4 style="font-size:12px;color:var(--red);margin-bottom:5px;">BACKLOG</h4>
+                <p style="font-size:10px;color:var(--gray);">R1: IAM / Auth<br>R2: Ops & Support<br>R3: RH / Perf<br>R4: IA / BI</p>
+            </div>
+            <div style="position:absolute;right:-280px;top:60px;background:rgba(34,197,94,0.1);padding:15px;border-radius:10px;border-right:3px solid #22c55e;width:180px;text-align:right;">
+                <h4 style="font-size:12px;color:#22c55e;margin-bottom:5px;">LIVRABLE</h4>
+                <p style="font-size:10px;color:#fff;">Production Ready<br>ERP Unifié SIMEG</p>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: TECH & ROADMAP -->
+  <div class="slide">
+    <div class="slide-header"><div class="num">08</div><h2>Technos & Environnement</h2></div>
+    <div class="tech-container">
+        <div class="tech-card"><span class="icon">💻</span>Angular 17</div>
+        <div class="tech-card"><span class="icon">⚙️</span>Spring Boot 3</div>
+        <div class="tech-card"><span class="icon">💾</span>MySQL 8</div>
+        <div class="tech-card"><span class="icon">🐳</span>Docker</div>
+        <div class="tech-card"><span class="icon">🤖</span>Llama 3 (Groq)</div>
+        <div class="tech-card"><span class="icon">🔒</span>JPA / JWT</div>
+        <div class="tech-card"><span class="icon">📊</span>Power BI</div>
+        <div class="tech-card"><span class="icon">🧪</span>Postman</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: CONCLUSION -->
+  <div class="slide" style="background:var(--red);">
+    <h1 style="font-size:72px;font-weight:900;color:#fff;">CONCLUSION</h1>
+    <div style="max-width:850px;margin-top:40px;">
+        <div class="grid2">
+            <div class="card-visuel" style="background:rgba(0,0,0,0.15);border-color:#fff;">
+                <h3 style="color:#fff;">✅ Bilan</h3>
+                <p style="color:#fff;opacity:0.9;">Socle technique validé et déploiement VM effectué.</p>
+            </div>
+            <div class="card-visuel" style="background:rgba(0,0,0,0.15);border-color:#fff;">
+                <h3 style="color:#fff;">🔮 Perspectives</h3>
+                <p style="color:#fff;opacity:0.9;">Intégration poussée de l'IA pour l'analyse prédictive.</p>
+            </div>
+        </div>
+    </div>
+    <p style="margin-top:50px;font-weight:700;letter-spacing:2px;opacity:0.8;">MERCI DE VOTRE ATTENTION</p>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div id="nav">
+  <button id="prevBtn" onclick="go(-1)">&#8592;</button>
+  <button id="nextBtn" onclick="go(1)">&#8594;</button>
+</div>
+<div id="counter"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let cur = 0;
+const pbar = document.getElementById('pbar');
+const counter = document.getElementById('counter');
+
+function show(i){
+  slides.forEach(s=>s.classList.remove('active'));
+  cur = (i+slides.length)%slides.length;
+  slides[cur].classList.add('active');
+  if(pbar) pbar.style.width = ((cur+1)/slides.length*100)+'%';
+  if(counter) counter.textContent = (cur+1)+' / '+slides.length;
+}
+
+function go(d){show(cur+d);}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight' || e.key==='ArrowDown') go(1);
+  if(e.key==='ArrowLeft' || e.key==='ArrowUp') go(-1);
+});
+
+show(0);
+</script>
+</body>
+</html>

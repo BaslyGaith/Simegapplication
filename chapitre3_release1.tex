@@ -1,0 +1,143 @@
+% ============================================
+% CHAPITRE 3 : RELEASE 1 - ADMINISTRATION ET GESTION DES COMPTES
+% ============================================
+
+\chapter{Release 1 : Administration et Gestion des Comptes}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.5pt}
+
+\section{Introduction}
+Cette première Release constitue le jalon fondateur du projet SIMEG. Son objectif principal est de mettre en place l'infrastructure de sécurité (Identity and Access Management - IAM) et la structure organisationnelle de VERMEG. Elle permet non seulement de sécuriser l'accès aux données sensibles via une authentification robuste, mais aussi de modéliser la hiérarchie de l'entreprise au travers de l'organigramme dynamique, servant ainsi de socle à tous les workflows d'approbation ultérieurs.
+
+\section{Backlog de la Release 1}
+Ce jalon se concentre sur la gouvernance des identités et la personnalisation de l'expérience utilisateur.
+
+\begin{table}[H]
+    \centering
+    \caption{Backlog de la Release 1 - Administration \& IAM}
+    \label{tab:backlog_r1}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|c|p{8.5cm}|c|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorité}} & \textbf{\textcolor{white}{Sprint}} \\
+        \hline
+        US01 & Se connecter via Email/Password ou SSO Google & Haute & S1 \\
+        \hline
+        US03 & CRUD des collaborateurs et assignation des rôles RBAC & Haute & S1--S2 \\
+        \hline
+        US02 & Gérer le profil utilisateur et visualiser l'organigramme N+1 & Moyenne & S2--S3 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Conception de la Release 1}
+
+\subsection{Diagramme de Cas d'Utilisation}
+Le diagramme suivant illustre les interactions fondamentales entre l'administrateur, chargé de la maintenance du référentiel, et l'utilisateur final qui gère son identité numérique.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.75\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, text centered},
+            usecase/.style={ellipse, draw=vermegred, fill=white, line width=1.2pt, minimum width=4.5cm, minimum height=1cm, text centered, font=\bfseries\scriptsize}
+        ]
+            \node[role] (Admin) at (-7, 0) {Administrateur};
+            \node[role] (User) at (7, 0)  {Utilisateur};
+
+            \node[usecase] (UC1) at (0, 3.5)  {Authentification (SSO/JWT)};
+            \node[usecase] (UC2) at (0, 1.5)  {Gérer Comptes \& Rôles};
+            \node[usecase] (UC3) at (0, -0.5) {Administrer Organigramme};
+            \node[usecase] (UC4) at (0, -2.5) {Gérer Profil & Paramètres};
+            \node[usecase] (UC5) at (0, -4.5) {Consulter l'Annuaire};
+
+            \draw (Admin) -- (UC1); \draw (Admin) -- (UC2); \draw (Admin) -- (UC3);
+            \draw (User) -- (UC1); \draw (User) -- (UC4); \draw (User) -- (UC5);
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation - Release 1}
+\end{figure}
+
+\subsection{Modélisation des Données (Diagramme de Classe)}
+Le modèle de données de la Release 1 est structuré autour de l'entité \texttt{Utilisateur}, liée à un \texttt{Role} par une relation de composition et à elle-même par une relation réflexive pour la hiérarchie N+1.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.65\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\scriptsize,
+            class/.style={rectangle split, rectangle split parts=2, draw=vermegblue, fill=white, line width=1pt, minimum width=4cm, text width=3.8cm, rounded corners=4pt}
+        ]
+            \node[class] (User) at (0, 0) {
+                \nodepart{one} \textbf{Utilisateur}
+                \nodepart{two} - email: String \\ - password: String \\ - bio: String \\ - avatar: String \\ - leaveBalance: Double
+            };
+            \node[class] (Role) at (-5, 0) {
+                \nodepart{one} \textbf{Role}
+                \nodepart{two} - name: String \\ - permissions: List
+            };
+            \node[class] (Notif) at (0, -4) {
+                \nodepart{one} \textbf{Notification}
+                \nodepart{two} - content: String \\ - isRead: Boolean \\ - timestamp: LocalDateTime
+            };
+
+            \draw[latex-latex, thick] (User) -- (Role) node[midway, above] {1..*};
+            \draw[-latex, thick] (User) -- (Notif) node[midway, right] {0..*};
+            \draw[-latex, thick] (User.south east) -- ++(1,-0.5) -- ++(1,0) -- ++(0,1.5) -- (User.east) node[pos=0.5, right, xshift=0.2cm] {manager (N+1)};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de classe - Module Administration}
+\end{figure}
+
+\section{Réalisation des Sprints}
+
+\subsection{Sprint 1 : Authentification Robuste (JWT \& SSO)}
+Le flux d'authentification a été conçu pour être à la fois flexible (multi-provider) et sécurisé. L'utilisation de \textbf{Spring Security} couplé au standard \textbf{JWT} permet une gestion stateless des sessions, idéale pour une architecture Single Page Application (SPA).
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/login_screen.png}}
+    \caption{Interface de connexion SIMEG (Multi-Provider) --- US01}
+\end{figure}
+
+\subsection{Sprint 2 : Administration et Organigramme}
+L'administration des comptes permet aux responsables de piloter précisément le cycle de vie des collaborateurs. L'organigramme interactif, quant à lui, offre une visualisation fluide des relations hiérarchiques, essentielle pour les processus de validation de congés (N+1).
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/SIMEG_Org_Reassign.png}}
+    \caption{Gestion de l'organigramme et des relations hiérarchiques --- US02/US03}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.7\textwidth]{screenshots/my_profile.png}}
+    \caption{Interface de l'espace Profil et paramètres personnels --- US02}
+\end{figure}
+
+\section{Tests de Validation}
+Les tests de la Release 1 ont validé l'intégrité de la chaîne de sécurité et la cohérence de la hiérarchie en base de données.
+
+\begin{table}[H]
+    \centering
+    \caption{Matrice de tests - Release 1}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{|l|p{8.5cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Objectif du Test}} & \textbf{\textcolor{white}{Description de l'action}} & \textbf{\textcolor{white}{Statut}} \\
+        \hline
+        Audit Security & Tentative d'accès à l'administration sans rôle ADMIN & ✅ Pass \\
+        \hline
+        JWT Integrity & Validation du token signé après redémarrage du backend & ✅ Pass \\
+        \hline
+        N+1 Consistency & Vérification que le manager d'un employé voit ses notifications & ✅ Pass \\
+        \hline
+        WebSocket Push & Test de réception d'une notification sans rechargement & ✅ Pass \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Conclusion}
+La Release 1 a atteint ses objectifs en dotant SIMEG d'un système d'authentification performant et d'une structure de données RH solide. Ces fondations permettent désormais d'aborder la complexité opérationnelle de la Release 2 : la gestion des projets, des tâches et du pilotage financier.

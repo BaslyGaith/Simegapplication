@@ -1,0 +1,181 @@
+<div class="page-main-container">
+  <div class="head-title">
+    <div class="left">
+      <h1><mat-icon>inventory_2</mat-icon> Project Management</h1>
+      <p class="subtitle">Overview and management of all active project lifecycles.</p>
+    </div>
+    <div class="actions">
+      <button class="btn-refresh" (click)="getProjectsByRole()" title="Refresh Dashboard">
+        <mat-icon>refresh</mat-icon>
+        <span>Refresh</span>
+      </button>
+      <button *ngIf="canCreateProject()" (click)="openModel()" class="btn-primary" data-toggle="modal"
+        data-target="#exampleModalCenter">
+        <mat-icon>add</mat-icon>
+        New Project
+      </button>
+    </div>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="filter-section">
+    <div class="filter-container">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search by Project Name</mat-label>
+        <input matInput [(ngModel)]="searchName" (ngModelChange)="applyFilters()">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Filter by Status</mat-label>
+        <mat-select [(ngModel)]="searchStatus" (ngModelChange)="applyFilters()">
+          <mat-option value="">All Statuses</mat-option>
+          <mat-option value="OPEN">Open</mat-option>
+          <mat-option value="ACTIVE">Active</mat-option>
+          <mat-option value="ON_HOLD">On Hold</mat-option>
+          <mat-option value="CLOSED">Closed</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Wrapper Start -->
+  <div class="wrapper">
+    <div class="content-page" style="padding-top: 0;">
+      <div class="container-fluid">
+        <!-- Old Header Removed -->
+        <div id="list" class="item-content animate__animated animate__fadeIn active" data-toggle-extra="tab-content">
+          <div class="row">
+            <div class="col-lg-6" *ngFor="let item of filtredProjects">
+              <!-- Premium Project Card -->
+              <div class="card project-card">
+                <!-- Hero Image Section -->
+                <div class="card-hero">
+                  <img src="assets/team-modern.png" alt="Project Cover">
+                  <div class="status-badge" [ngClass]="{
+                    'open': item.status === 'OPEN',
+                    'active': item.status === 'ACTIVE',
+                    'on-hold': item.status === 'ON_HOLD',
+                    'closed': item.status === 'CLOSED'
+                  }">
+                    <mat-icon style="font-size: 14px; width: 14px; height: 14px; margin-right: 4px;">
+                      {{ item.status === 'OPEN' ? 'task_alt' : (item.status === 'ACTIVE' ? 'bolt' : (item.status ===
+                      'ON_HOLD' ? 'pause_circle' : 'check_circle')) }}
+                    </mat-icon>
+                    <span>{{ item.status === 'ON_HOLD' ? 'ON HOLD' : item.status }}</span>
+                  </div>
+
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body">
+                  <div class="project-header">
+                    <h5 class="project-title">{{item?.projectName}}</h5>
+                    <p class="project-desc">{{item.projectDesc}}</p>
+                  </div>
+
+                  <!-- Metrics & Info -->
+                  <div class="project-info-grid">
+                    <div class="info-item">
+                      <mat-icon>groups</mat-icon>
+                      <span>{{item.team?.nom || 'No Team'}}</span>
+                    </div>
+                    <div class="info-item">
+                      <mat-icon>event</mat-icon>
+                      <span>Due: {{item.endDate | date:'mediumDate'}}</span>
+                    </div>
+                  </div>
+
+                  <!-- Footer Actions -->
+                  <div class="project-footer">
+                    <button class="btn-view-details" [routerLink]="['/Project',item.id]">
+                      VIEW DETAILS
+                    </button>
+                    <div class="action-buttons">
+                      <button class="btn-icon-history" (click)="openHistory(item)" title="History">
+                        <mat-icon>history</mat-icon>
+                      </button>
+                      <button class="btn-icon-delete" (click)="deleteProject(item.id)"
+                        [disabled]="item.status !== 'OPEN'"
+                        [title]="item.status !== 'OPEN' ? 'Project must be OPEN to delete' : 'Delete'"
+                        [style.opacity]="item.status !== 'OPEN' ? '0.5' : '1'">
+                        <mat-icon>delete_outline</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Page end  -->
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Wrapper End-->
+
+
+<!-- Modern New Project Modal -->
+<div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalCenterTitle">Create New Project</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form #projectForm="ngForm">
+          <div class="form-group mb-3">
+            <label>Project Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" [(ngModel)]="newProject.projectName" name="projectName"
+              placeholder="Enter project name" required>
+          </div>
+
+          <div class="form-group mb-3">
+            <label>Project Description <span class="text-danger">*</span></label>
+            <textarea class="form-control" [(ngModel)]="newProject.projectDesc" name="projectDesc" rows="3"
+              placeholder="Enter project description" required></textarea>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Start Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" [(ngModel)]="newProject.startDate" name="startDate" required>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Due Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" [(ngModel)]="newProject.endDate" name="endDate" required>
+              </div>
+            </div>
+          </div>
+
+
+
+          <div class="form-group mb-3">
+            <label>Team Assignment (Optional)</label>
+            <select class="form-control" name="team" [(ngModel)]="newProject.idteam">
+              <option value="">Unassigned</option>
+              <option *ngFor="let item of teams" [value]="item.id">{{item.nom}}</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="onSubmit()" data-dismiss="modal"
+          [disabled]="!newProject.projectName || !newProject.projectDesc || !newProject.startDate || !newProject.endDate">
+          Create Project
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

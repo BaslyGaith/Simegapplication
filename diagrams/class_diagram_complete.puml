@@ -1,0 +1,416 @@
+@startuml SIMEG_Class_Diagram_Complete
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam packageFontSize 14
+skinparam linetype ortho
+
+title SIMEG - Diagramme de Classes Complet\nPlateforme ERP & HCM
+
+' ===========================================
+' ENUMERATIONS
+' ===========================================
+package "Énumérations" #EFEFEF {
+    enum TypeUser {
+        ADMINISTRATEUR
+        RH
+        DIRECTOR
+        MANAGER
+        FINANCIAL
+        EMPLOYE
+    }
+    
+    enum TacheStatus {
+        OPEN
+        IN_PROGRESS
+        RESOLVED
+        REJECTED
+    }
+    
+    enum LeaveType {
+        CONGE_ANNUEL
+        CONGE_MALADIE
+        CONGE_MATERNITE
+        CONGE_SANS_SOLDE
+        CONGE_EXCEPTIONNEL
+    }
+    
+    enum LeaveRequestStatus {
+        PENDING
+        APPROVED
+        REJECTED
+    }
+    
+    enum EvaluationStatus {
+        DRAFT
+        IN_PROGRESS
+        SUBMITTED
+        VALIDATED
+    }
+    
+    enum ObjectifPriorite {
+        HIGH
+        MEDIUM
+        LOW
+    }
+    
+    enum ObjectifStatus {
+        NOT_STARTED
+        IN_PROGRESS
+        COMPLETED
+    }
+    
+    enum Departement {
+        IT
+        RH
+        FINANCE
+        COMMERCIAL
+        DIRECTION
+    }
+    
+    enum Domaine {
+        TECHNIQUE
+        FONCTIONNEL
+        SUPPORT
+    }
+}
+
+' ===========================================
+' CORE USER MANAGEMENT
+' ===========================================
+package "Gestion Utilisateurs" #E3F2FD {
+    class Utilisateur {
+        - id: Long
+        - nom: String
+        - prenom: String
+        - email: String
+        - password: String
+        - type: TypeUser
+        - poste: String
+        - telephone: String
+        - status: Boolean
+        - dateCreation: Date
+        - soldeConge: Double
+        --
+        + getFullName(): String
+        + isActive(): Boolean
+        + getSupervisor(): Utilisateur
+    }
+    
+    class ProfileImage {
+        - id: Long
+        - imageData: byte[]
+        - mimeType: String
+        - uploadedAt: Date
+        - isCorporateAvatar: Boolean
+    }
+    
+    class LoginHistory {
+        - id: Long
+        - loginTime: DateTime
+        - logoutTime: DateTime
+        - ipAddress: String
+        - userAgent: String
+        - success: Boolean
+    }
+    
+    class HierarchyHistory {
+        - id: Long
+        - oldSupervisorId: Long
+        - newSupervisorId: Long
+        - changedAt: DateTime
+        - reason: String
+    }
+}
+
+' ===========================================
+' TEAM & PROJECT MANAGEMENT
+' ===========================================
+package "Gestion Projets & Équipes" #E8F5E9 {
+    class Equipe {
+        - id: Long
+        - nom: String
+        - description: String
+        - status: Boolean
+        - departement: Departement
+        - domaine: Domaine
+        - dateCreation: Date
+        --
+        + getMemberCount(): int
+        + getActiveProjects(): List<Projet>
+    }
+    
+    class EquipeHistorique {
+        - id: Long
+        - typeHistorique: TypeHistoriqueEquipe
+        - description: String
+        - changedAt: DateTime
+    }
+    
+    class Projet {
+        - id: Long
+        - projectName: String
+        - projectDesc: String
+        - status: String
+        - startDate: Date
+        - endDate: Date
+        - billingType: BillingType
+        - pricingModel: PricingModel
+        - createdAt: DateTime
+        --
+        + getProgress(): Double
+        + isOverdue(): Boolean
+        + getTaskCount(): int
+    }
+    
+    class ProjetHistorique {
+        - id: Long
+        - typeHistorique: TypeHistoriqueProjet
+        - description: String
+        - changedAt: DateTime
+    }
+    
+    class Tache {
+        - id: Long
+        - nom: String
+        - description: String
+        - status: TacheStatus
+        - priority: String
+        - progress: Integer
+        - dateDebut: Date
+        - dateFin: Date
+        - createdAt: DateTime
+        --
+        + updateProgress(): void
+        + changeStatus(): void
+    }
+    
+    class SousTache {
+        - id: Long
+        - name: String
+        - completed: Boolean
+        - ordinal: Integer
+    }
+    
+    class TacheHistory {
+        - id: Long
+        - oldStatus: TacheStatus
+        - newStatus: TacheStatus
+        - changedAt: DateTime
+        - comment: String
+    }
+    
+    class Commentaire {
+        - id: Long
+        - content: String
+        - createdAt: DateTime
+        - updatedAt: DateTime
+    }
+}
+
+' ===========================================
+' LEAVE MANAGEMENT
+' ===========================================
+package "Gestion Congés" #FFF3E0 {
+    class LeaveRequest {
+        - id: Long
+        - leaveType: LeaveType
+        - startDate: Date
+        - endDate: Date
+        - status: LeaveRequestStatus
+        - isHalfDay: Boolean
+        - halfDayType: String
+        - reason: String
+        - createdAt: DateTime
+        - processedAt: DateTime
+        --
+        + calculateDays(): Double
+        + approve(): void
+        + reject(): void
+    }
+    
+    class FileEntity {
+        - id: Long
+        - fileName: String
+        - fileType: String
+        - fileData: byte[]
+        - uploadDate: DateTime
+    }
+}
+
+' ===========================================
+' PERFORMANCE MANAGEMENT
+' ===========================================
+package "Gestion Performance" #FCE4EC {
+    class PerformanceCampaign {
+        - id: Long
+        - title: String
+        - description: String
+        - status: String
+        - startDate: Date
+        - endDate: Date
+        - isActive: Boolean
+        - createdAt: DateTime
+        --
+        + launch(): void
+        + close(): void
+    }
+    
+    class Evaluation {
+        - id: Long
+        - noteFinale: Double
+        - status: EvaluationStatus
+        - commentaires: String
+        - submittedAt: DateTime
+        --
+        + submit(): void
+        + calculateFinalScore(): Double
+    }
+    
+    class Objectif {
+        - id: Long
+        - titre: String
+        - description: String
+        - priorite: ObjectifPriorite
+        - status: ObjectifStatus
+        - score: Double
+    }
+    
+    class PerformanceObjective {
+        - id: Long
+        - title: String
+        - description: String
+        - targetValue: Double
+        - actualValue: Double
+    }
+}
+
+' ===========================================
+' COMMUNICATION
+' ===========================================
+package "Communication" #E1F5FE {
+    class Message {
+        - id: Long
+        - content: String
+        - conversationId: String
+        - timestamp: DateTime
+        - isRead: Boolean
+        - messageType: String
+    }
+    
+    class Notification {
+        - id: Long
+        - message: String
+        - type: String
+        - read: Boolean
+        - createdAt: DateTime
+        - relatedEntityId: Long
+        - entityType: String
+        --
+        + markAsRead(): void
+    }
+    
+    class NotificationSettings {
+        - id: Long
+        - emailEnabled: Boolean
+        - pushEnabled: Boolean
+        - leaveAlerts: Boolean
+        - taskAlerts: Boolean
+        - chatAlerts: Boolean
+    }
+    
+    class Reclamation {
+        - id: Long
+        - title: String
+        - description: String
+        - status: String
+        - type: SupportRequestType
+        - priority: String
+        - createdAt: DateTime
+    }
+}
+
+' ===========================================
+' AI & ANALYTICS
+' ===========================================
+package "IA & Analytique" #F3E5F5 {
+    class AiChatHistory {
+        - id: Long
+        - userQuery: String
+        - aiResponse: String
+        - timestamp: DateTime
+        - sessionId: String
+        - tokensUsed: Integer
+    }
+    
+    class Presence {
+        - id: Long
+        - date: Date
+        - checkIn: DateTime
+        - checkOut: DateTime
+        - status: String
+        - workHours: Double
+    }
+}
+
+' ===========================================
+' RELATIONSHIPS
+' ===========================================
+
+' User relationships
+Utilisateur "1" --> "0..1" Utilisateur : supervisor
+Utilisateur "1" --> "0..1" ProfileImage : profileImage
+Utilisateur "1" --> "*" LoginHistory : loginHistory
+Utilisateur "1" --> "*" HierarchyHistory : hierarchyChanges
+Utilisateur "1" --> "*" LeaveRequest : leaveRequests
+Utilisateur "1" --> "*" Notification : notifications
+Utilisateur "1" --> "0..1" NotificationSettings : settings
+Utilisateur "1" --> "*" Message : sentMessages
+Utilisateur "1" --> "*" Message : receivedMessages
+Utilisateur "1" --> "*" AiChatHistory : aiChats
+Utilisateur "1" --> "*" Presence : presences
+
+' Team relationships
+Equipe "1" --> "0..1" Utilisateur : chef
+Equipe "1" --> "0..1" Utilisateur : director
+Equipe "1" --> "*" Utilisateur : members
+Equipe "1" --> "*" Projet : projects
+Equipe "1" --> "*" EquipeHistorique : historique
+
+' Project relationships
+Projet "1" --> "1" Equipe : team
+Projet "1" --> "0..1" Utilisateur : createdBy
+Projet "1" --> "*" Tache : tasks
+Projet "1" --> "*" ProjetHistorique : historique
+
+' Task relationships
+Tache "1" --> "1" Projet : project
+Tache "1" --> "0..1" Utilisateur : assignee
+Tache "1" --> "0..1" Utilisateur : supervisor
+Tache "1" --> "*" SousTache : subtasks
+Tache "1" --> "*" TacheHistory : history
+Tache "1" --> "*" Commentaire : comments
+
+' Leave relationships
+LeaveRequest "1" --> "1" Utilisateur : requester
+LeaveRequest "1" --> "0..1" Utilisateur : approver
+LeaveRequest "1" --> "0..1" FileEntity : attachment
+
+' Performance relationships
+PerformanceCampaign "1" --> "0..1" Utilisateur : createdBy
+PerformanceCampaign "1" --> "*" Evaluation : evaluations
+PerformanceCampaign "1" --> "*" PerformanceObjective : objectives
+Evaluation "1" --> "1" PerformanceCampaign : campaign
+Evaluation "1" --> "1" Utilisateur : employee
+Evaluation "1" --> "1" Utilisateur : evaluator
+Evaluation "1" --> "*" Objectif : objectifs
+
+' Support relationships
+Reclamation "1" --> "1" Utilisateur : reporter
+Reclamation "1" --> "0..1" Utilisateur : assignedTo
+
+' Comment relationships
+Commentaire "1" --> "1" Utilisateur : author
+Commentaire "1" --> "1" Tache : task
+
+@enduml

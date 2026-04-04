@@ -1,0 +1,74 @@
+@startuml Sequence_Project_Creation
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Création de Projet\nSIMEG Platform
+
+actor "Admin/Manager" as Admin
+participant "Frontend\n(Angular)" as FE
+participant "ProjetController" as PC
+participant "ProjetService" as PS
+participant "EquipeService" as ES
+participant "NotificationService" as NS
+database "MySQL" as DB
+
+Admin -> FE: Ouvrir formulaire "Nouveau Projet"
+activate FE
+
+FE -> ES: GET /api/equipes
+activate ES
+ES -> DB: findAll()
+DB --> ES: List<Equipe>
+ES --> FE: List<Equipe>
+deactivate ES
+
+FE --> Admin: Formulaire avec liste équipes
+
+Admin -> FE: Remplir formulaire et soumettre\n{projectName, desc, teamId, dates, billing}
+
+FE -> PC: POST /api/projets\n{projectDto}
+activate PC
+
+PC -> PS: createProjet(dto, createdBy)
+activate PS
+
+PS -> PS: validatePermissions(userId, teamId)
+note right: Vérifier que l'utilisateur\npeut créer projet pour cette équipe
+
+PS -> PS: validateDates(startDate, endDate)
+
+PS -> DB: save(Projet)\n{status: "En cours"}
+activate DB
+DB --> PS: Projet created
+deactivate DB
+
+PS -> DB: save(ProjetHistorique)\n{type: CREATION, description: "Projet créé"}
+
+PS -> ES: getTeamMembers(teamId)
+activate ES
+ES -> DB: findMembersByTeamId(teamId)
+DB --> ES: List<Utilisateur>
+ES --> PS: List<Utilisateur>
+deactivate ES
+
+loop Pour chaque membre
+    PS -> NS: notifyUser(memberId, "Nouveau projet: " + projectName)
+    activate NS
+    NS -> NS: createNotification()
+    NS -> NS: pushWebSocket()
+    NS --> PS: notified
+    deactivate NS
+end
+
+PS --> PC: Projet
+deactivate PS
+
+PC --> FE: 201 Created\n{projet}
+deactivate PC
+
+FE -> FE: Navigate to /projects/{id}
+FE --> Admin: "Projet créé avec succès"
+deactivate FE
+
+@enduml

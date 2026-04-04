@@ -1,0 +1,110 @@
+@startuml Sequence_Notification_Engine
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Moteur de Notifications\nSIMEG Platform
+
+participant "Event Source\n(Service)" as Source
+participant "NotificationService" as NS
+participant "WebSocketBroker\n(SockJS/STOMP)" as WS
+participant "Frontend\n(Angular)" as FE
+actor "Utilisateur" as User
+database "MySQL" as DB
+
+== Génération de Notification ==
+
+Source -> NS: notify(userId, type, message, entityId)
+activate NS
+
+NS -> DB: findUserSettings(userId)
+activate DB
+DB --> NS: NotificationSettings
+deactivate DB
+
+NS -> NS: checkSettings(type)
+
+alt Notifications désactivées pour ce type
+    NS -> NS: skip()
+    NS --> Source: skipped
+else Notifications activées
+    NS -> NS: buildNotification()
+    NS -> DB: save(Notification)\n{userId, type, message, read: false, entityId}
+    activate DB
+    DB --> NS: Notification saved
+    deactivate DB
+    
+    NS -> WS: convertAndSendToUser(userId, "/queue/notifications", notification)
+    activate WS
+    
+    WS -> WS: findUserSession(userId)
+    
+    alt User online (WebSocket connecté)
+        WS -> FE: MESSAGE notification
+        activate FE
+        
+        FE -> FE: showToast(notification)
+        note right: Toast en haut à droite\navec animation slide-in
+        
+        FE -> FE: updateBadgeCount(++count)
+        FE --> User: 🔔 Notification visible
+        
+        deactivate FE
+    else User offline
+        WS -> WS: storeForLater()
+        note right: Sera livré à la\nprochaine connexion
+    end
+    
+    WS --> NS: delivered/queued
+    deactivate WS
+    
+    NS --> Source: notified
+end
+
+deactivate NS
+
+== Consultation des Notifications ==
+
+User -> FE: Click sur icône 🔔
+activate FE
+
+FE -> NS: GET /api/notifications?unread=true
+activate NS
+NS -> DB: findUnreadByUserId(userId)
+DB --> NS: List<Notification>
+NS --> FE: notifications[]
+deactivate NS
+
+FE --> User: Dropdown avec liste notifications
+
+User -> FE: Click sur une notification
+
+FE -> NS: PUT /api/notifications/{id}/read
+activate NS
+NS -> DB: update(Notification)\n{read: true}
+NS --> FE: 200 OK
+deactivate NS
+
+FE -> FE: updateBadgeCount(--count)
+FE -> FE: navigate(notification.actionUrl)
+FE --> User: Redirection vers entité concernée
+
+deactivate FE
+
+== Marquer tout comme lu ==
+
+User -> FE: Click "Tout marquer comme lu"
+activate FE
+
+FE -> NS: PUT /api/notifications/read-all
+activate NS
+NS -> DB: updateAll(userId)\n{read: true}
+NS --> FE: 200 OK
+deactivate NS
+
+FE -> FE: updateBadgeCount(0)
+FE --> User: Badge supprimé
+
+deactivate FE
+
+@enduml

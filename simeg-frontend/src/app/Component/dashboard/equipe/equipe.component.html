@@ -1,0 +1,103 @@
+<div class="page-main-container">
+  <div class="head-title">
+    <div class="left">
+      <h1><mat-icon>diversity_3</mat-icon> Project Teams</h1>
+      <p class="subtitle">Collaborative units and resource allocation across departments.</p>
+    </div>
+    <div class="header-actions">
+      <div class="update">
+        <button class="btn-refresh" (click)="getAllTeams()" title="Refresh Dashboard">
+          <mat-icon>refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+        <button class="btn-create-universal" (click)="openAddDialog()"
+          *ngIf="userRole !== 'MANAGER' && userRole !== 'EMPLOYE'">
+          <mat-icon class="icon">add</mat-icon>
+          Create Team
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="filter-section">
+    <div class="filter-container">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search by Team Name</mat-label>
+        <input matInput [(ngModel)]="searchName" (ngModelChange)="applyFilters()">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Filter by Status</mat-label>
+        <mat-select [(ngModel)]="searchStatus" (ngModelChange)="applyFilters()">
+          <mat-option value="">All Statuses</mat-option>
+          <mat-option value="Activated">Activated</mat-option>
+          <mat-option value="Desactivated">Desactivated</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Premium Card View -->
+  <div class="container">
+    <div class="content">
+      <div class="card-container">
+        <div class="card" *ngFor="let team of filteredTeams">
+          <!-- Hero Image -->
+          <div class="card-hero">
+            <img src="assets/team-modern.png" alt="Team Cover">
+            <div class="status-badge" [class.active]="team.status === 'Activated'">
+              {{ team.status === 'Activated' ? 'Active' : 'Inactive' }}
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="card-body">
+            <!-- Leader Info -->
+            <div class="leader-info" *ngIf="team.chef">
+              <div class="leader-avatar">
+                <span>{{ (team.chef.nom || '').charAt(0) }}{{ (team.chef.prenom || '').charAt(0) }}</span>
+              </div>
+              <div class="leader-text">
+                <span class="label">Team Lead</span>
+                <span class="name">{{ team.chef.nom }} {{ team.chef.prenom }}</span>
+              </div>
+            </div>
+            <div class="leader-placeholder" *ngIf="!team.chef">
+              <span>No Leader Assigned</span>
+            </div>
+
+            <!-- Team Title -->
+            <h3 class="card-title">{{ team.nom }}</h3>
+            <span class="card-subtitle">{{ team.domaine || 'General' }}</span>
+
+            <!-- Metrics Row -->
+            <div class="metrics-row">
+              <div class="metric">
+                <mat-icon>group</mat-icon>
+                <span>{{ getActiveMembersCount(team) }} Active Members</span>
+              </div>
+              <div class="metric">
+                <mat-icon>folder</mat-icon>
+                <span>{{ getActiveProjectsCount(team) }} Active Projects</span>
+              </div>
+            </div>
+
+            <!-- Actions Footer -->
+            <div class="card-actions">
+              <a [routerLink]="['/equipe/Details/', team.id]" class="btn btn-outline">
+                Details
+              </a>
+
+              <button class="btn btn-primary" (click)="openEditDialog(team)"
+                *ngIf="userRole !== 'MANAGER' && userRole !== 'EMPLOYE'">
+                Edit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,122 @@
+@startuml Sequence_Calendar_Export
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Export Calendrier\nSIMEG Platform
+
+actor "Utilisateur" as User
+participant "Frontend\n(Angular)" as FE
+participant "CalendarController" as CC
+participant "CalendarService" as CS
+database "MySQL" as DB
+
+User -> FE: Ouvrir Calendrier
+activate FE
+
+FE -> CC: GET /api/calendar/events\n{userId, month, year}
+activate CC
+
+CC -> CS: getEvents(userId, month, year)
+activate CS
+
+CS -> DB: findTasksByUserAndDateRange()
+DB --> CS: List<Tache>
+
+CS -> DB: findLeavesByUserAndDateRange()
+DB --> CS: List<LeaveRequest>
+
+CS -> CS: mergeAndFormat(tasks, leaves)
+
+CS --> CC: List<CalendarEvent>
+deactivate CS
+
+CC --> FE: events[]
+deactivate CC
+
+FE -> FE: renderCalendar(events)
+FE --> User: Afficher calendrier
+
+== Export ICS ==
+
+User -> FE: Click "Exporter Calendrier"
+activate FE
+
+FE --> User: Modal options\n{format: ICS, dateRange}
+
+User -> FE: Sélectionner période et confirmer
+
+FE -> CC: GET /api/calendar/export\n{userId, startDate, endDate, format: ICS}
+activate CC
+
+CC -> CS: exportCalendar(userId, range, format)
+activate CS
+
+CS -> DB: findAllEventsByDateRange()
+DB --> CS: List<CalendarEvent>
+
+CS -> CS: buildICSContent()
+note right
+  BEGIN:VCALENDAR
+  VERSION:2.0
+  PRODID:-//SIMEG//Calendar//EN
+  BEGIN:VEVENT
+  DTSTART:20260203T090000
+  DTEND:20260203T170000
+  SUMMARY:Tâche - Développer API
+  DESCRIPTION:...
+  END:VEVENT
+  ...
+  END:VCALENDAR
+end note
+
+CS --> CC: icsContent (String)
+deactivate CS
+
+CC -> CC: setHeaders()\n{Content-Type: text/calendar\nContent-Disposition: calendar.ics}
+
+CC --> FE: 200 OK\n{icsFile}
+deactivate CC
+
+FE -> FE: triggerDownload(icsBlob, "simeg-calendar.ics")
+
+FE --> User: Fichier .ics téléchargé
+
+deactivate FE
+
+== Sync avec Outlook / MS 365 ==
+
+User -> FE: Click "Sync Outlook Calendar"
+activate FE
+
+FE -> FE: openMSAuthPopup()
+note right: Microsoft Graph API\nOAuth 2.0 Flow
+
+FE --> User: Autoriser l'accès
+
+User -> FE: Autoriser
+
+FE -> CC: POST /api/calendar/sync-ms\n{accessToken}
+activate CC
+
+CC -> CS: syncToOutlook(userId, accessToken)
+activate CS
+
+CS -> DB: findUpcomingEvents(userId)
+DB --> CS: List<CalendarEvent>
+
+loop Pour chaque événement
+    CS -> CS: callMsGraphAPI(event)
+end
+
+CS --> CC: {synced: count, errors: []}
+deactivate CS
+
+CC --> FE: 200 OK\n{result}
+deactivate CC
+
+FE --> User: "X événements synchronisés"
+
+deactivate FE
+
+@enduml

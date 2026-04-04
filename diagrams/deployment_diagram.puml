@@ -1,0 +1,67 @@
+@startuml SIMEG_Deployment_Diagram
+!theme plain
+skinparam componentStyle uml2
+skinparam linetype polyline
+
+title Diagramme de Déploiement - Architecture SIMEG (Dockerized)
+
+node "Poste Utilisateur (Client Site)" <<Device>> #F1F5F9 {
+    node "Navigateur Web" <<Execution Environment>> {
+        artifact "SIMEG Frontend (Angular 17)" <<Artifact>> as angular_app
+    }
+}
+
+node "Serveur de Production / Cloud" <<Device>> #E2E8F0 {
+    
+    node "Docker Engine" <<Execution Environment>> #38BDF8 {
+        
+        rectangle "Docker Compose Infrastructure" as docker_compose #FFFFFF {
+
+            node "Container: Frontend" <<Execution Environment>> #E1F5FE {
+                component "NGINX SSL Proxy" <<Component>> as nginx
+                nginx ..> angular_app : "Serve over HTTPS"
+            }
+
+            node "Container: Backend" <<Execution Environment>> #F0F4FF {
+                component "Spring Boot API v3.2.4" <<Component>> as spring_boot
+                component "Embedded Tomcat" <<Subcomponent>> as tomcat
+                spring_boot -- tomcat
+            }
+
+            node "Container: Database" <<Execution Environment>> #FFF8E1 {
+                database "MySQL 8.0" <<Database>> as mysql
+            }
+
+            node "Container: Cache" <<Execution Environment>> #FFEBEE {
+                database "Redis Alpine" <<Database>> as redis
+            }
+        }
+    }
+}
+
+cloud "Services Externes / Corporate" <<Cloud>> #F3E5F5 {
+    component "OpenAI API (GPT-4)" <<API>> as openai
+    component "Microsoft Entra ID (Azure AD)" <<API>> as azure_ad
+}
+
+' Relations
+angular_app -- nginx : "HTTPS (Port 443)"
+angular_app ..> spring_boot : "REST API / Websocket (Port 8082)"
+spring_boot ..> mysql : "JDBC (Port 3306)"
+spring_boot ..> redis : "Jedis/Lettuce (Port 6379)"
+spring_boot ..> openai : "HTTPS / AI Logic"
+angular_app ..> azure_ad : "OAuth 2.0 / OIDC Flow"
+
+note right of docker_compose
+  Tout l'écosystème est 
+  orchestré via Docker Compose
+  pour assurer la portabilité.
+end note
+
+note bottom of redis
+  Utilisé pour le cache des 
+  balances et de l'arbre 
+  hiérarchique (OrgChart).
+end note
+
+@enduml

@@ -1,0 +1,54 @@
+@startuml Use_Case_Leave_Performance
+!theme plain
+left to right direction
+
+title Diagramme de Cas d'Utilisation - Congés & Performance
+
+actor "Employé" as Emp
+actor "Manager (N+1)" as Mgr
+actor "RH" as RH
+
+rectangle "Module RH (Congés & Performance)" {
+    package "Gestion des Congés" {
+        usecase "Soumettre demande de congé" as UC1
+        usecase "Joindre un justificatif" as UC1_File
+        usecase "Consulter son solde" as UC2
+        usecase "Approuver/Rejeter congé" as UC3
+        usecase "Mettre à jour soldes globaux" as UC4
+        
+        UC1 <.. UC1_File : <<extend>>
+    }
+
+    package "Gestion de la Performance" {
+        usecase "Effectuer son auto-évaluation" as UC5
+        usecase "Consulter ses résultats passés" as UC6
+        usecase "Définir des objectifs (KPIs)" as UC7
+        usecase "Évaluer un subordonné" as UC8
+        usecase "Lancer campagne d'évaluation" as UC9
+        usecase "Suivre l'état d'avancement du cycle" as UC10
+        usecase "Attribuer une note finale" as UC11
+
+        UC8 ..> UC11 : <<include>>
+    }
+}
+
+Emp --> UC1
+Emp --> UC2
+Emp --> UC5
+Emp --> UC6
+
+Mgr --> UC3
+Mgr --> UC7
+Mgr --> UC8
+Mgr --> UC11
+
+RH --> UC4
+RH --> UC9
+RH --> UC10
+
+note bottom of UC1
+  Prise en compte des 
+  demi-journées (Matin/Après-midi)
+end note
+
+@enduml

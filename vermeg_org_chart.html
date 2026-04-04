@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organigramme VERMEG</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', user-scalable, system-ui, sans-serif;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .chart-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* gap: 40px; */
+        }
+
+        .level {
+            display: flex;
+            justify-content: center;
+            position: relative;
+            padding: 20px 0;
+            width: 100%;
+        }
+
+        .node {
+            background: linear-gradient(145deg, #004ecc, #003ba1);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 78, 204, 0.2);
+            text-align: center;
+            min-width: 200px;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s ease;
+            font-weight: 600;
+            border: 2px solid white;
+        }
+
+        .node.root {
+            background: linear-gradient(145deg, #002D5B, #001a35);
+            /* Vermeg Dark Blue */
+            font-size: 1.2em;
+            text-transform: uppercase;
+            padding: 20px 40px;
+        }
+
+        .node.bu {
+            background: white;
+            color: #002D5B;
+            border: 2px solid #002D5B;
+        }
+
+        .node.functional {
+            background: #00A3E0;
+            /* Vermeg Cyan/Light Blue */
+            font-size: 0.95em;
+        }
+
+        .node.teams {
+            background: #E6F0FA;
+            color: #002D5B;
+            border: 1px solid #00A3E0;
+            font-size: 0.9em;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+
+        .grid-teams {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        /* Connectors */
+        .line-vertical {
+            width: 2px;
+            height: 40px;
+            background-color: #cbd5e0;
+            margin: 0 auto;
+        }
+
+        .connector-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Connecting lines logic */
+        .branch {
+            position: relative;
+        }
+
+        /* Custom connector styles for simplicity in this specific static chart */
+        .tree {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .arrow-down {
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid #cbd5e0;
+            margin-top: -2px;
+        }
+
+        /* Specific Layout */
+        .root-container {
+            margin-bottom: 10px;
+        }
+
+        .bu-container {
+            display: flex;
+            gap: 40px;
+            position: relative;
+        }
+
+        .bu-container::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            width: 2px;
+            height: 20px;
+            background-color: #002D5B;
+        }
+
+        .team-box-title {
+            font-weight: bold;
+            border-bottom: 1px solid #00A3E0;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            color: #004ecc;
+        }
+
+        .team-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .team-item::before {
+            content: '•';
+            color: #00A3E0;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chart-container">
+        <!-- Root -->
+        <div class="level root-level">
+            <div class="node root">Direction Générale</div>
+        </div>
+
+        <!-- Connector -->
+        <div class="line-vertical" style="height: 40px; background: #002D5B;"></div>
+        <div class="arrow-down" style="border-top-color: #002D5B;"></div>
+
+        <!-- Level 2: Matrix Organization Wrapper -->
+        <div
+            style="background: #f8fbff; padding: 40px; border-radius: 20px; border: 1px dashed #00A3E0; margin-top: 10px; text-align: center;">
+            <div
+                style="color: #6d7f96; margin-bottom: 20px; font-weight: 500; text-transform: uppercase; font-size: 0.8em; letter-spacing: 2px;">
+                Organisation Matricielle</div>
+
+            <div style="display: flex; gap: 60px; justify-content: center; align-items: flex-start;">
+
+                <!-- Column 1: Business Units -->
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                    <div class="node bu" style="width: 220px;">Business Units<br><span
+                            style="font-size:0.8em; color:#666; font-weight:400;">(Banque, Assurance...)</span></div>
+                    <div class="line-vertical" style="height: 30px;"></div>
+                    <div class="node functional" style="width: 200px; background: #002D5B; color: white;">Stratégie &
+                        Client</div>
+                </div>
+
+                <!-- Column 2: Pôles Fonctionnels -->
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                    <div class="node bu" style="width: 220px;">Pôles Fonctionnels<br><span
+                            style="font-size:0.8em; color:#666; font-weight:400;">(Finance, RH, Legal...)</span></div>
+                    <div class="line-vertical" style="height: 30px;"></div>
+                    <div class="node functional" style="width: 200px;">Support & Expertise</div>
+                </div>
+
+                <!-- Column 3: Équipes Projet -->
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                    <div class="node bu" style="width: 220px;">Équipes Projet<br><span
+                            style="font-size:0.8em; color:#666; font-weight:400;">(Delivery)</span></div>
+                    <div class="line-vertical" style="height: 30px;"></div>
+                    <div class="node teams" style="width: 240px;">
+                        <div class="team-box-title">Composition Agile</div>
+                        <div class="team-item">Développeurs</div>
+                        <div class="team-item">Consultants Métier</div>
+                        <div class="team-item">Chefs de Projet</div>
+                        <div class="team-item">Équipes Transverses</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Connecting horizontal lines visually implying matrix -->
+            <div
+                style="margin-top: -160px; width: 100%; height: 2px; background: rgba(0,45,91,0.1); position: relative; z-index: 0;">
+            </div>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

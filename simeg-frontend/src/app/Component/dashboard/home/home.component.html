@@ -1,0 +1,331 @@
+<div class="exec-dashboard">
+
+    <!-- ═══════════════════════════════════════════════════════════
+       CINEMATIC HERO BANNER
+  ══════════════════════════════════════════════════════════════ -->
+    <div class="exec-hero">
+        <div class="exec-hero__bg">
+            <div class="exec-hero__orb orb-1"></div>
+            <div class="exec-hero__orb orb-2"></div>
+            <div class="exec-hero__orb orb-3"></div>
+            <div class="exec-hero__grid"></div>
+        </div>
+
+        <div class="exec-hero__content">
+            <!-- Left: Greeting -->
+            <div class="exec-hero__left">
+                <div class="exec-hero__badge">
+                    <span class="exec-live-dot"></span>
+                    <span>LIVE DASHBOARD</span>
+                </div>
+                <h1 class="exec-hero__title">
+                    {{getGreeting()}},
+                    <span class="exec-hero__name">{{userData.prenom | titlecase}}</span>
+                    <span class="wave-emoji">👋</span>
+                </h1>
+                <p class="exec-hero__subtitle">
+                    <span class="exec-role-tag">{{getRoleDisplayName()}}</span>
+                    &nbsp;· Executive Command Center
+                </p>
+            </div>
+
+            <!-- Center: Clock -->
+            <div class="exec-hero__center">
+                <div class="exec-clock">
+                    <span class="exec-clock__time">{{currentTime}}</span>
+                    <span class="exec-clock__date">{{currentDate | date:'EEEE, MMMM d, yyyy'}}</span>
+                </div>
+            </div>
+
+            <!-- Right: Scorecard Chips -->
+            <div class="exec-hero__right" *ngIf="canManage()">
+                <div class="exec-score-chip">
+                    <mat-icon>corporate_fare</mat-icon>
+                    <div>
+                        <span class="esc-val">{{stats.activeEmployees}}/{{stats.totalEmployees}}</span>
+                        <span class="esc-lbl">Workforce</span>
+                    </div>
+                </div>
+                <div class="exec-score-chip">
+                    <mat-icon>rocket_launch</mat-icon>
+                    <div>
+                        <span class="esc-val">{{stats.activeProjects}}/{{stats.totalProjects}}</span>
+                        <span class="esc-lbl">Projects</span>
+                    </div>
+                </div>
+                <div class="exec-score-chip">
+                    <mat-icon>hub</mat-icon>
+                    <div>
+                        <span class="esc-val">{{stats.activeTeams}}/{{stats.teamCount}}</span>
+                        <span class="esc-lbl">Teams</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right (Employee): Profile Avatar -->
+            <div class="exec-hero__right" *ngIf="!canManage()">
+                <div class="exec-profile-mini">
+                    <div class="exec-profile-mini__avatar">
+                        <img *ngIf="imageProfile" [src]="imageProfile" alt="Profile">
+                        <span *ngIf="!imageProfile">{{getInitials(userData.prenom, userData.nom)}}</span>
+                    </div>
+                    <div class="exec-profile-mini__info">
+                        <span class="epm-name">{{userData.prenom}} {{userData.nom}}</span>
+                        <span class="epm-role">{{userData.poste || 'Team Member'}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+       COMMAND NAVIGATION BAR
+  ══════════════════════════════════════════════════════════════ -->
+    <div class="exec-nav-bar">
+        <a [routerLink]="['/Project']" class="exec-nav-pill">
+            <mat-icon>folder_open</mat-icon><span>Projects</span>
+        </a>
+        <a [routerLink]="['/equipe']" class="exec-nav-pill">
+            <mat-icon>groups</mat-icon><span>Teams</span>
+        </a>
+        <a [routerLink]="['/Tasks']" class="exec-nav-pill">
+            <mat-icon>checklist_rtl</mat-icon><span>Tasks</span>
+        </a>
+        <a [routerLink]="['/Performance']" class="exec-nav-pill">
+            <mat-icon>insights</mat-icon><span>Performance</span>
+        </a>
+        <a [routerLink]="['/Leave']" class="exec-nav-pill">
+            <mat-icon>beach_access</mat-icon><span>Leave</span>
+        </a>
+        <a [routerLink]="['/Calendar']" class="exec-nav-pill">
+            <mat-icon>calendar_month</mat-icon><span>Calendar</span>
+        </a>
+        <a [routerLink]="['/Reclamation']" class="exec-nav-pill">
+            <mat-icon>support_agent</mat-icon><span>Support</span>
+        </a>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+       EXECUTIVE BI SECTION (Managers/Admins Only)
+  ══════════════════════════════════════════════════════════════ -->
+    <div class="exec-bi-section" *ngIf="canManage()">
+
+        <!-- Section Title -->
+        <div class="exec-section-header">
+            <div class="exec-section-header__left">
+                <div class="exec-section-icon">
+                    <mat-icon>monitoring</mat-icon>
+                </div>
+                <div>
+                    <h2>Advanced BI Report</h2>
+                    <p>Power BI · Real-time project monitoring &amp; operational insights</p>
+                </div>
+            </div>
+            <div class="exec-section-header__right">
+                <span class="exec-badge-live">
+                    <span class="pulse-ring"></span>
+                    LIVE
+                </span>
+                <button class="exec-toggle-btn" (click)="togglePowerBI()" [class.is-active]="!showPowerBI">
+                    <mat-icon>{{showPowerBI ? 'bar_chart' : 'fullscreen_exit'}}</mat-icon>
+                    <span>{{showPowerBI ? 'Internal View' : 'Full Report'}}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Power BI Embed Container -->
+        <div class="exec-powerbi-container fadeIn" *ngIf="showPowerBI" [class.is-fullscreen]="isBiFullscreen">
+            <div class="exec-powerbi-toolbar" *ngIf="showPowerBI">
+                <div class="ept-left">
+                    <mat-icon>bar_chart</mat-icon>
+                    <span>Power BI Interactive Report</span>
+                </div>
+                <div class="ept-right">
+                    <button class="ept-btn" (click)="toggleBiFullscreen()" matTooltip="Toggle Fullscreen">
+                        <mat-icon>{{isBiFullscreen ? 'fullscreen_exit' : 'fullscreen'}}</mat-icon>
+                        <span>{{isBiFullscreen ? 'Reduire' : 'Plein Écran'}}</span>
+                    </button>
+                    <button class="ept-btn close" (click)="togglePowerBI()">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </div>
+            </div>
+            <div class="exec-powerbi-inner">
+                <iframe *ngIf="powerBiUrl" [src]="powerBiUrl" frameborder="0" allowFullScreen="true"></iframe>
+                <div class="exec-powerbi-watermark">
+                    <mat-icon>verified</mat-icon> Powered by Microsoft Power BI · Vermeg SIMEG
+                </div>
+            </div>
+        </div>
+
+        <!-- Native BI Widgets -->
+        <div class="exec-widgets-grid" *ngIf="!showPowerBI">
+            <!-- Scorecards Executive -->
+            <div class="exec-score-row">
+                <div class="exec-score-card accent-indigo">
+                    <div class="esc-icon"><mat-icon>people_alt</mat-icon></div>
+                    <div class="esc-content">
+                        <span class="esc-number">{{stats.activeEmployees}}</span>
+                        <span class="esc-title">Active Workforce</span>
+                        <span class="esc-trend up">
+                            <mat-icon>trending_up</mat-icon> Active Users
+                        </span>
+                    </div>
+                    <div class="esc-bg-icon"><mat-icon>people_alt</mat-icon></div>
+                </div>
+                <div class="exec-score-card accent-emerald">
+                    <div class="esc-icon"><mat-icon>rocket_launch</mat-icon></div>
+                    <div class="esc-content">
+                        <span class="esc-number">{{stats.activeProjects}}</span>
+                        <span class="esc-title">Active Projects</span>
+                        <span class="esc-trend up">
+                            <mat-icon>folder_shared</mat-icon> Managed
+                        </span>
+                    </div>
+                    <div class="esc-bg-icon"><mat-icon>rocket_launch</mat-icon></div>
+                </div>
+                <div class="exec-score-card accent-violet">
+                    <div class="esc-icon"><mat-icon>hub</mat-icon></div>
+                    <div class="esc-content">
+                        <span class="esc-number">{{stats.activeTeams}}</span>
+                        <span class="esc-title">Active Teams</span>
+                        <span class="esc-trend neutral">
+                            <mat-icon>sync</mat-icon> Operational
+                        </span>
+                    </div>
+                    <div class="esc-bg-icon"><mat-icon>hub</mat-icon></div>
+                </div>
+                <div class="exec-score-card accent-amber">
+                    <div class="esc-icon"><mat-icon>grade</mat-icon></div>
+                    <div class="esc-content">
+                        <span class="esc-number">{{getTaskProgress()}}%</span>
+                        <span class="esc-title">Task Completion</span>
+                        <span class="esc-trend up">
+                            <mat-icon>trending_up</mat-icon> {{stats.completedTasks}}/{{stats.totalTasks}}
+                        </span>
+                    </div>
+                    <div class="esc-bg-icon"><mat-icon>grade</mat-icon></div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="exec-charts-grid">
+                <div class="exec-chart-card">
+                    <div class="ecc-header">
+                        <h4>Real-time Engagement</h4>
+                        <span class="ecc-sub">Live connectivity status</span>
+                    </div>
+                    <div echarts [options]="engagementChartOption" class="ecc-chart"></div>
+                </div>
+
+                <!-- Moved Profile Card -->
+                <div class="exec-profile-card">
+                    <div class="epc-ribbon"></div>
+                    <div class="epc-body">
+                        <div class="epc-avatar">
+                            <img *ngIf="imageProfile" [src]="imageProfile" alt="Profile">
+                            <span *ngIf="!imageProfile">{{getInitials(userData.prenom, userData.nom)}}</span>
+                            <div class="epc-avatar-ring"></div>
+                        </div>
+                        <h3 class="epc-name">{{userData.prenom}} {{userData.nom}}</h3>
+                        <span class="epc-role-tag">{{getRoleDisplayName()}}</span>
+                        <span class="epc-poste">{{userData.poste || 'Team Member'}}</span>
+                        <a [routerLink]="['/Profile']" class="epc-btn">
+                            <mat-icon>person</mat-icon> My Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+       OPERATIONAL PANEL (All Users)
+  ══════════════════════════════════════════════════════════════ -->
+    <div class="exec-ops-section">
+        <div class="exec-ops-grid">
+
+            <!-- Tasks Panel -->
+            <div class="exec-panel" id="tasks-panel">
+                <div class="exec-panel__header">
+                    <div class="exec-panel__title">
+                        <mat-icon>checklist_rtl</mat-icon>
+                        <h3>Priority Tasks</h3>
+                    </div>
+                    <a [routerLink]="['/Tasks']" class="exec-link">View All →</a>
+                </div>
+
+                <!-- Task Progress Bar -->
+                <div class="exec-progress-strip" *ngIf="stats.totalTasks > 0">
+                    <div class="eps-labels">
+                        <span>Task Completion</span>
+                        <span class="eps-pct">{{getTaskProgress()}}%</span>
+                    </div>
+                    <div class="eps-track">
+                        <div class="eps-fill" [style.width.%]="getTaskProgress()"></div>
+                    </div>
+                </div>
+
+                <div class="exec-task-list">
+                    <div class="exec-task-item" *ngFor="let task of todoTasks | slice:0:5"
+                        [routerLink]="['/Tasks', task.id]">
+                        <div class="eti-priority-bar" [class]="task.priority.toLowerCase()"></div>
+                        <div class="eti-body">
+                            <span class="eti-name">{{task.nom}}</span>
+                            <div class="eti-meta">
+                                <span class="eti-date"><mat-icon>schedule</mat-icon> {{task.dateFin | date:'MMM
+                                    d'}}</span>
+                                <span class="eti-badge" [class]="task.priority.toLowerCase()">
+                                    {{task.priority || 'Normal'}}
+                                </span>
+                            </div>
+                        </div>
+                        <mat-icon class="eti-arrow">chevron_right</mat-icon>
+                    </div>
+
+                    <div class="exec-empty" *ngIf="todoTasks.length === 0">
+                        <mat-icon>task_alt</mat-icon>
+                        <p>All tasks completed!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Side Column -->
+            <div class="exec-side-col">
+
+
+                <!-- Deadlines Panel -->
+                <div class="exec-panel exec-deadlines-panel">
+                    <div class="exec-panel__header">
+                        <div class="exec-panel__title">
+                            <mat-icon>event_upcoming</mat-icon>
+                            <h3>Upcoming Deadlines</h3>
+                        </div>
+                    </div>
+                    <div class="exec-dl-list">
+                        <div class="exec-dl-item" *ngFor="let task of upcomingDeadlines | slice:0:4"
+                            [routerLink]="['/Tasks', task.id]">
+                            <div class="edl-date-box" [class.edl-urgent]="getDaysUntil(task.dateFin) <= 2">
+                                <span class="edl-day">{{task.dateFin | date:'dd'}}</span>
+                                <span class="edl-mon">{{task.dateFin | date:'MMM'}}</span>
+                            </div>
+                            <div class="edl-content">
+                                <span class="edl-name">{{task.nom}}</span>
+                                <span class="edl-remaining" [class.edl-warn]="getDaysUntil(task.dateFin) <= 2">
+                                    <mat-icon>{{getDaysUntil(task.dateFin) <= 2 ? 'warning' : 'schedule' }}</mat-icon>
+                                            {{getDaysUntil(task.dateFin)}} days left
+                                </span>
+                            </div>
+                        </div>
+                        <div class="exec-empty" *ngIf="upcomingDeadlines.length === 0">
+                            <mat-icon>event_available</mat-icon>
+                            <p>No upcoming deadlines</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>

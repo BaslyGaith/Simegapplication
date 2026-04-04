@@ -1,0 +1,60 @@
+@startuml Sequence_SSO_Azure
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - SSO Azure AD (Microsoft Entra ID)\nSIMEG Platform
+
+actor "Utilisateur" as User
+participant "Frontend\n(Angular + MSAL)" as FE
+participant "Microsoft Entra ID\n(Identity Provider)" as Azure
+participant "AuthController" as Auth
+participant "JwtService" as JWT
+database "MySQL" as DB
+
+User -> FE: Click "Login with Microsoft Account"
+activate FE
+
+FE -> Azure: Redirect to Microsoft Login (OAuth/OIDC)
+activate Azure
+Azure --> User: Page de connexion Corporate VERMEG
+User -> Azure: Saisie credentials corporate
+Azure -> Azure: Validation multi-facteur (MFA/SSO)
+Azure --> FE: ID Token + Access Token (JWT)
+deactivate Azure
+
+FE -> Auth: POST /api/auth/azure-sso\n{idToken, accessToken}
+activate Auth
+
+Auth -> Auth: validateAzureToken(idToken)
+note right: Vérifier la signature via les\nclés publiques Microsoft (JWKS)
+
+Auth -> DB: findByAzureId(oid)
+activate DB
+
+alt Utilisateur existe
+    DB --> Auth: Utilisateur existant
+    Auth -> DB: updateLastLogin()
+else Nouvel utilisateur
+    DB --> Auth: null
+    Auth -> DB: createUser(email, name, azureId, "EMPLOYE")
+    DB --> Auth: Nouveau Utilisateur
+end
+deactivate DB
+
+Auth -> JWT: generateInternalToken(utilisateur)
+activate JWT
+JWT --> Auth: Internal App Token
+deactivate JWT
+
+Auth -> DB: saveLoginHistory(userId, "Azure AD SSO")
+
+Auth --> FE: 200 OK\n{token, user, role}
+deactivate Auth
+
+FE -> FE: localStorage.setItem('token', jwt)
+FE -> FE: Sync profile from Graph API (optional)
+FE --> User: Redirection Dashboard
+deactivate FE
+
+@enduml

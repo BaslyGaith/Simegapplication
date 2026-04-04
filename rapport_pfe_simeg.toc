@@ -1,0 +1,110 @@
+\babel@toc {french}{}\relax 
+\contentsline {section}{Liste des Abréviations}{7}{chapter*.3}%
+\contentsline {chapter}{Introduction Générale}{8}{chapter*.4}%
+\contentsline {chapter}{\numberline {1}Étude Générale du Projet}{10}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introduction}{10}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Présentation du Projet}{10}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Présentation de l'Organisme d'Accueil}{11}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}VERMEG : Leader en Software Financier}{11}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Structure Organisationnelle}{12}{subsection.1.3.2}%
+\contentsline {section}{\numberline {1.4}Problématique}{12}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Contexte et Enjeux}{12}{subsection.1.4.1}%
+\contentsline {section}{\numberline {1.5}Étude de l'Existant}{13}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Outils Internes chez VERMEG}{13}{subsection.1.5.1}%
+\contentsline {subsubsection}{Chronos (Gestion des Temps)}{13}{subsubsection*.7}%
+\contentsline {subsubsection}{HR Access (SIRH)}{14}{subsubsection*.9}%
+\contentsline {subsubsection}{Jira (Atlassian)}{14}{subsubsection*.11}%
+\contentsline {subsubsection}{Microsoft Teams + Planner}{15}{subsubsection*.13}%
+\contentsline {subsection}{\numberline {1.5.2}Étude des Solutions sur le Marché}{15}{subsection.1.5.2}%
+\contentsline {subsubsection}{SAP SuccessFactors}{15}{subsubsection*.15}%
+\contentsline {subsubsection}{Monday.com}{16}{subsubsection*.17}%
+\contentsline {subsection}{\numberline {1.5.3}Tableau Comparatif des Solutions}{17}{subsection.1.5.3}%
+\contentsline {subsection}{\numberline {1.5.4}Synthèse des Limites de l'Existant}{17}{subsection.1.5.4}%
+\contentsline {section}{\numberline {1.6}La Solution Proposée : SIMEG}{18}{section.1.6}%
+\contentsline {subsection}{\numberline {1.6.1}Présentation de SIMEG}{18}{subsection.1.6.1}%
+\contentsline {subsection}{\numberline {1.6.2}Architecture de la Solution}{19}{subsection.1.6.2}%
+\contentsline {subsection}{\numberline {1.6.3}Matrice d'Accès aux Écrans par Rôle}{20}{subsection.1.6.3}%
+\contentsline {section}{\numberline {1.7}Méthodologie}{21}{section.1.7}%
+\contentsline {subsection}{\numberline {1.7.1}Présentation de la Méthodologie}{21}{subsection.1.7.1}%
+\contentsline {subsection}{\numberline {1.7.2}Le Cycle Scrum}{21}{subsection.1.7.2}%
+\contentsline {subsection}{\numberline {1.7.3}Les Rôles SCRUM}{22}{subsection.1.7.3}%
+\contentsline {subsection}{\numberline {1.7.4}Planning des Releases}{22}{subsection.1.7.4}%
+\contentsline {section}{\numberline {1.8}Conclusion}{23}{section.1.8}%
+\contentsline {chapter}{\numberline {2}Analyse Préliminaire et Planification}{24}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Introduction}{24}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Identification des Acteurs}{24}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Besoins Fonctionnels}{25}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Besoins Fonctionnels par Module}{26}{subsection.2.3.1}%
+\contentsline {subsubsection}{Module Authentification et Sécurité}{26}{subsubsection*.30}%
+\contentsline {subsubsection}{Module Gestion des Utilisateurs, Équipes et Organigramme}{27}{subsubsection*.32}%
+\contentsline {subsubsection}{Module Tableau de Bord Exécutif (Home)}{27}{subsubsection*.34}%
+\contentsline {subsubsection}{Module Gestion des Projets et Tâches}{28}{subsubsection*.36}%
+\contentsline {subsubsection}{Module Gestion des Congés}{29}{subsubsection*.38}%
+\contentsline {subsubsection}{Module Performance}{30}{subsubsection*.40}%
+\contentsline {subsubsection}{Module Financier}{31}{subsubsection*.42}%
+\contentsline {subsubsection}{Module Calendrier Interactif}{32}{subsubsection*.44}%
+\contentsline {subsubsection}{Module IA, Notifications et Communication}{32}{subsubsection*.46}%
+\contentsline {subsubsection}{Module Support et Assistance Globale}{33}{subsubsection*.48}%
+\contentsline {subsubsection}{Module Reporting et Pilotage Décisionnel (Power BI)}{34}{subsubsection*.50}%
+\contentsline {section}{\numberline {2.4}Besoins Non-Fonctionnels}{34}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Backlog Produit Global}{36}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Planification des Sprints (Agile Scrum)}{40}{subsection.2.5.1}%
+\contentsline {section}{\numberline {2.6}Diagramme de Cas d'Utilisation Général}{41}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Diagramme de Classe Global}{42}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Architecture de l'Application}{43}{section.2.8}%
+\contentsline {subsection}{\numberline {2.8.1}Architecture Physique (Déploiement)}{43}{subsection.2.8.1}%
+\contentsline {subsection}{\numberline {2.8.2}Architecture Logique (Couches Applicatives)}{45}{subsection.2.8.2}%
+\contentsline {section}{\numberline {2.9}Environnement de Travail}{47}{section.2.9}%
+\contentsline {subsection}{\numberline {2.9.1}Environnement Matériel}{47}{subsection.2.9.1}%
+\contentsline {subsection}{\numberline {2.9.2}Environnement Logiciel}{48}{subsection.2.9.2}%
+\contentsline {subsection}{\numberline {2.9.3}Technologies Utilisées}{49}{subsection.2.9.3}%
+\contentsline {section}{\numberline {2.10}Conclusion}{50}{section.2.10}%
+\contentsline {chapter}{\numberline {3}Release 1 : Administration et Gestion des Comptes}{51}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduction}{51}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Backlog de la Release 1}{51}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Conception de la Release 1}{52}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Diagramme de Cas d'Utilisation}{52}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Modélisation des Données (Diagramme de Classe)}{52}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}Réalisation des Sprints}{53}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Sprint 1 : Authentification Robuste (JWT \& SSO)}{53}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Sprint 2 : Administration et Organigramme}{53}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Tests de Validation}{54}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Conclusion}{54}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Release 2 : Pilote Opérationnel : Projets et Tâches}{55}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Introduction}{55}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Backlog de la Release 2}{55}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Conception Opérationnelle}{56}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Diagramme de Cas d'Utilisation - Release 2}{56}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Architecture des Données - SIMEG-Flex}{57}{subsection.4.3.2}%
+\contentsline {section}{\numberline {4.4}Réalisation des Interfaces}{57}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Sprint 4 : Gouvernance et Planification}{57}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Sprint 5 : Exécution Agile (Kanban \& Tâches)}{57}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Sprint 6 : Gantt et Pilotage Financier}{58}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Sprint 6 : Support Centralisé (Global Support)}{58}{subsection.4.4.4}%
+\contentsline {section}{\numberline {4.5}Tests Opérationnels}{58}{section.4.5}%
+\contentsline {section}{\numberline {4.6}Conclusion}{59}{section.4.6}%
+\contentsline {chapter}{\numberline {5}Release 3 : Capital Humain et Intelligence Métier}{60}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Introduction}{60}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Backlog de la Release 3}{60}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Conception RH \& Performance}{61}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Architecture de l'Analyse de Risque (IA)}{61}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Modèle de Données - Performance}{61}{subsection.5.3.2}%
+\contentsline {section}{\numberline {5.4}Réalisation des Interfaces}{61}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Sprint 7 : Gestion Moderne des Congés}{61}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Sprint 8 : Analyse de Risque et Aide à la Décision}{62}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Sprint 9 : Campagnes de Performance SMART}{63}{subsection.5.4.3}%
+\contentsline {subsection}{\numberline {5.4.4}Sprint 9 : HR Administration Avancée}{63}{subsection.5.4.4}%
+\contentsline {section}{\numberline {5.5}Tests Métiers}{64}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Conclusion}{64}{section.5.6}%
+\contentsline {chapter}{\numberline {6}Release 4 : Executive Command Center (IA \& BI)}{65}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Introduction}{65}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Backlog de la Release 4}{65}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Conception de l'Intelligence Artificielle}{66}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}L'Architecture RAG (Retrieval-Augmented Generation)}{66}{subsection.6.3.1}%
+\contentsline {section}{\numberline {6.4}Réalisation des Interfaces}{66}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Sprint 10 : SIMEG AI et Tableaux de Bord natifs}{66}{subsection.6.4.1}%
+\contentsline {subsection}{\numberline {6.4.2}Sprint 11 : Business Intelligence (Power BI)}{67}{subsection.6.4.2}%
+\contentsline {subsection}{\numberline {6.4.3}Sprint 12 : Communication et Support}{68}{subsection.6.4.3}%
+\contentsline {section}{\numberline {6.5}Tests de Validation Finale}{69}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Conclusion}{69}{section.6.6}%
+\contentsline {chapter}{Conclusion Générale}{70}{chapter*.97}%

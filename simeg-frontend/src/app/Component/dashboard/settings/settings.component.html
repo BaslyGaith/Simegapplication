@@ -1,0 +1,223 @@
+<div class="settings-container">
+    <div class="head-title">
+        <div class="left">
+            <h1><mat-icon>settings</mat-icon> Application Settings</h1>
+            <p class="subtitle">Configure your preferences, notifications, and account security.</p>
+        </div>
+    </div>
+
+    <div class="settings-content">
+        <mat-card class="settings-card">
+            <div class="card-header">
+                <div class="header-main">
+                    <mat-icon class="header-icon">notifications_active</mat-icon>
+                    <div>
+                        <h2>Notification Preferences</h2>
+                        <p class="subtitle">Customize how you want to be notified about application activities</p>
+                    </div>
+                </div>
+                <div class="quick-actions-main">
+                    <button class="btn-enable" (click)="toggleAll(true)">
+                        <mat-icon>done_all</mat-icon> Enable All
+                    </button>
+                    <button class="btn-disable" (click)="toggleAll(false)">
+                        <mat-icon>block</mat-icon> Disable All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Channels & General -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <mat-icon>rss_feed</mat-icon>
+                    <h3>Notification Channels</h3>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box email"><mat-icon>email</mat-icon></div>
+                            <div>
+                                <h4>Email Notifications</h4>
+                                <p>Get summaries and urgent alerts via email</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.emailNotifications"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box push"><mat-icon>notifications_active</mat-icon></div>
+                            <div>
+                                <h4>Push Notifications</h4>
+                                <p>Real-time desktop and mobile alerts</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.pushNotifications"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Communication -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <mat-icon>forum</mat-icon>
+                    <h3>Communication</h3>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box chat"><mat-icon>chat</mat-icon></div>
+                            <div>
+                                <h4>Direct Messages</h4>
+                                <p>Alerts for new chat messages from colleagues</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.directMessages"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box ai"><mat-icon>smart_toy</mat-icon></div>
+                            <div>
+                                <h4>AI Assistant</h4>
+                                <p>Task analysis and daily AI briefings</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.aiAssistant"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow & Tasks -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <mat-icon>assignment_turned_in</mat-icon>
+                    <h3>Workflow & Tasks</h3>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box task"><mat-icon>assignment_ind</mat-icon></div>
+                            <div>
+                                <h4>Task Assignments</h4>
+                                <p>Notify when you're added to a new task</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.taskAssignments"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box deadline"><mat-icon>alarm_on</mat-icon></div>
+                            <div>
+                                <h4>Deadline Reminders</h4>
+                                <p>Alerts for tasks due in the next 24 hours</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.deadlineReminders"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box comments"><mat-icon>add_comment</mat-icon></div>
+                            <div>
+                                <h4>Thread Comments</h4>
+                                <p>Stay updated on discussions in task threads</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.comments"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box updates"><mat-icon>sync</mat-icon></div>
+                            <div>
+                                <h4>Status Changes</h4>
+                                <p>Notify when a task moves between stages</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.statusChanges"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Organization -->
+            <div class="settings-section">
+                <div class="section-header">
+                    <mat-icon>business</mat-icon>
+                    <h3>Corporate & Team</h3>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box leave"><mat-icon>event_busy</mat-icon></div>
+                            <div>
+                                <h4>Leave Requests</h4>
+                                <p>Approval status updates for your leave requests</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.leaveRequests"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box performance"><mat-icon>speed</mat-icon></div>
+                            <div>
+                                <h4>Performance Reviews</h4>
+                                <p>Alerts for pending evaluations and feedback</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.performanceReviews"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box system"><mat-icon>campaign</mat-icon></div>
+                            <div>
+                                <h4>System Announcements</h4>
+                                <p>Major platform updates and maintenance alerts</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.systemAnnouncements"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+
+                    <div class="settings-item">
+                        <div class="setting-info">
+                            <div class="icon-box activity"><mat-icon>history</mat-icon></div>
+                            <div>
+                                <h4>Detailed Activity Logs</h4>
+                                <p>Track every minor change in your workspace</p>
+                            </div>
+                        </div>
+                        <mat-slide-toggle color="primary" [(ngModel)]="notificationSettings.activityLogs"
+                            (change)="saveSettings()">
+                        </mat-slide-toggle>
+                    </div>
+                </div>
+            </div>
+        </mat-card>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+[
+    {
+        "name": "login_logo",
+        "url": "https://raw.githubusercontent.com/GaithBasly/SIMEG-Assets/main/logos/simeg-full-logo.png"
+    },
+    {
+        "name": "angular_logo",
+        "url": "https://raw.githubusercontent.com/GaithBasly/SIMEG-Assets/main/logos/angular-logo.png"
+    },
+    {
+        "name": "springboot_logo",
+        "url": "https://raw.githubusercontent.com/GaithBasly/SIMEG-Assets/main/logos/springboot-logo.png"
+    }
+]

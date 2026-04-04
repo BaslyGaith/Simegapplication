@@ -1,0 +1,168 @@
+% ============================================
+% CHAPITRE 4 : RELEASE 2 - PILOTE OPÉRATIONNEL : PROJETS ET TÂCHES
+% ============================================
+
+\chapter{Release 2 : Pilote Opérationnel : Projets et Tâches}
+
+\section{Introduction}
+La Release 2 marque le déploiement de \textbf{SIMEG-Flex}, le moteur opérationnel de la plateforme. Ce jalon est crucial car il transforme SIMEG d'un simple annuaire RH en un outil de productivité complet. Elle assure la convergence entre la gestion agile (Kanban, Gantt), l'organisation des ressources (Équipes) et le \textbf{pilotage financier} (TJM, Budget). L'objectif est d'offrir une visibilité à 360° sur l'exécution des engagements de delivery chez VERMEG.
+
+\section{Backlog de la Release 2}
+Ce jalon se concentre sur l'efficacité opérationnelle et la transparence économique des projets.
+
+\begin{table}[H]
+    \centering
+    \caption{Backlog de la Release 2 - Pilotage Opérationnel \& Financier}
+    \label{tab:backlog_r2}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8.5cm}|c|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorité}} & \textbf{\textcolor{white}{Sprint}} \\
+        \hline
+        US05 & Créer et piloter des projets avec budget et dates cibles & Haute & S4 \\
+        \hline
+        US06 & Gérer les équipes projets (Team Leaders et membres) & Haute & S4 \\
+        \hline
+        US07 & Créer, assigner et mettre à jour des tâches via vue Kanban & Haute & S5 \\
+        \hline
+        US08 & Visualiser la planification globale via le diagramme de Gantt & Moyenne & S5--S6 \\
+        \hline
+        US09 & Gérer le mode de facturation (Forfait/TJM) et suivre la rentabilité & Haute & S6 \\
+        \hline
+        US10 & Traiter les "Task Requests" et gérer l'historique d'audit & Moyenne & S6 \\
+        \hline
+        US18 & Gérer les tickets de support via le module Helpdesk & Basse & S6 \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\section{Conception Opérationnelle}
+
+\subsection{Diagramme de Cas d'Utilisation - Release 2}
+Les interactions de cette release impliquent principalement les Managers (pour le pilotage) et les Financiers (pour le contrôle budgétaire).
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.75\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, text centered},
+            usecase/.style={ellipse, draw=vermegred, fill=white, line width=1.2pt, minimum width=4.8cm, minimum height=1cm, text centered, font=\bfseries\scriptsize}
+        ]
+            \node[role] (Mgr) at (-8, 0) {Manager / Lead};
+            \node[role] (Fin) at (8, 0)  {Financier};
+
+            \node[usecase] (UC1) at (0, 3.5)  {Créer Projets \& Équipes};
+            \node[usecase] (UC2) at (0, 1.5)  {Gérer Backlog \& Kanban};
+            \node[usecase] (UC3) at (0, -0.5) {Piloter le Gantt};
+            \node[usecase] (UC4) at (0, -2.5) {Gérer TJM \& Facturation};
+            \node[usecase] (UC5) at (0, -4.5) {Traiter Task Requests};
+
+            \draw (Mgr) -- (UC1); \draw (Mgr) -- (UC2); \draw (Mgr) -- (UC3);
+            \draw (Fin) -- (UC4); \draw (Fin) -- (UC5);
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation - Release 2}
+\end{figure}
+
+\subsection{Architecture des Données - SIMEG-Flex}
+Le modèle de données lie étroitement le \texttt{Projet} à l'entité \texttt{Tache}. Chaque tâche porte des attributs financiers (\texttt{billable}, \texttt{fixedPrice}) permettant d'automatiser le calcul de rentabilité.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{0.75\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\scriptsize,
+            class/.style={rectangle split, rectangle split parts=2, draw=vermegblue, fill=white, line width=1pt, minimum width=3.5cm, text width=3.3cm, rounded corners=4pt}
+        ]
+            \node[class] (Project) at (-5, 0) {
+                \nodepart{one} \textbf{Projet}
+                \nodepart{two} - nom: String \\ - budget: Double \\ - dateCible: Date
+            };
+            \node[class] (Team) at (-5, -4) {
+                \nodepart{one} \textbf{Equipe}
+                \nodepart{two} - nom: String \\ - departement: String
+            };
+            \node[class] (Task) at (5, 0) {
+                \nodepart{one} \textbf{Tache}
+                \nodepart{two} - titre: String \\ - status: Status \\ - billable: Boolean \\ - dailyRate: Double
+            };
+
+            \draw[latex-latex, thick] (Project) -- (Task) node[midway, above] {1..*};
+            \draw[latex-latex, thick] (Project) -- (Team) node[midway, left] {1..1};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de classe - Module Opérationnel \& Financier}
+\end{figure}
+
+\section{Réalisation des Interfaces}
+
+\subsection{Sprint 4 : Gouvernance et Planification}
+L'interface de gestion des projets permet de centraliser la création des engagements. Chaque projet est obligatoirement lié à une équipe, garantissant une affectation claire des responsabilités dès le départ.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/project_teams.png}}
+    \caption{Interface de pilotage des projets et constitution des équipes --- US05/US06}
+\end{figure}
+
+\subsection{Sprint 5 : Exécution Agile (Kanban \& Tâches)}
+Le tableau Kanban offre une vision dynamique du flux de travail. Les tâches peuvent être déplacées par simple glisser-déposer, mettant à jour instantanément les KPI de progression du projet. Les détails d'une tâche incluent l'historique complet des modifications (Audit Trail).
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/kanban_board.png}}
+    \caption{Tableau Kanban interactif et suivi des tâches --- US07}
+\end{figure}
+
+\subsection{Sprint 6 : Gantt et Pilotage Financier}
+Le diagramme de Gantt offre une perspective temporelle indispensable pour anticiper les goulots d'étranglement. Parallèlement, le module financier permet de suivre la rentabilité en temps réel en convertissant les efforts (TJM) en consommation budgétaire.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/gantt_view.png}}
+    \caption{Diagramme de Gantt dynamique et timeline projet --- US08}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/financials_screen.png}}
+    \caption{Cockpit financier : Suivi des coûts et export comptable --- US09}
+\end{figure}
+
+\subsection{Sprint 6 : Support Centralisé (Global Support)}
+Le module \textbf{Global Support} centralise les demandes d'assistance des collaborateurs. Il permet à l'équipe de support de VERMEG de suivre le cycle de vie des tickets, de prioriser les interventions et de garantir un temps de résolution optimal.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/global_support.png}}
+    \caption{Module Global Support --- US18}
+\end{figure}
+
+\section{Tests Opérationnels}
+La validation de la Release 2 a porté sur la synchronisation en temps réel des vues et la justesse des calculs financiers.
+
+\begin{table}[H]
+    \centering
+    \caption{Matrice de tests - Release 2}
+    \renewcommand{\arraystretch}{1.4}
+    \begin{tabular}{|l|p{8.5cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Test}} & \textbf{\textcolor{white}{Action}} & \textbf{\textcolor{white}{Résultat}} \\
+        \hline
+        Kanban Persistence & Changement d'état d'une tâche et validation en base & ✅ OK \\
+        \hline
+        Budget Calculation & Vérification du calcul (Somme TJM * Jours) & ✅ OK \\
+        \hline
+        Gantt Drag & Mise à jour de la date de fin via la timeline & ✅ OK \\
+        \hline
+        CSV Export & Intégrité des données dans le fichier généré & ✅ OK \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Conclusion}
+La Release 2 transforme SIMEG en un outil de production robuste. La convergence entre l'Agilité (Kanban) et la rigueur financière (Budget) offre aux managers de VERMEG un levier de contrôle inédit. Cette maîtrise de l'exécution permet d'aborder sereinement la Release 3, dédiée au Capital Humain et à la performance.

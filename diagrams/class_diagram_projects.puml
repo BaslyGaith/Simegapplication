@@ -1,0 +1,196 @@
+@startuml SIMEG_Class_Diagram_Project_Module
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam linetype ortho
+
+title Diagramme de Classes - Module Gestion Projets & Tâches\nSIMEG Platform
+
+' ===========================================
+' ENUMERATIONS
+' ===========================================
+enum TacheStatus <<enumeration>> {
+    OPEN
+    IN_PROGRESS
+    RESOLVED
+    REJECTED
+}
+
+enum BillingType <<enumeration>> {
+    FIXED_PRICE
+    TIME_AND_MATERIAL
+    RETAINER
+}
+
+enum PricingModel <<enumeration>> {
+    HOURLY
+    DAILY
+    PROJECT_BASED
+}
+
+enum TypeHistoriqueProjet <<enumeration>> {
+    CREATION
+    MODIFICATION
+    STATUS_CHANGE
+    MEMBER_ADDED
+    MEMBER_REMOVED
+}
+
+enum TypeHistoriqueEquipe <<enumeration>> {
+    CREATION
+    CHEF_CHANGE
+    MEMBER_ADDED
+    MEMBER_REMOVED
+}
+
+' ===========================================
+' CLASSES - ÉQUIPE
+' ===========================================
+class Equipe {
+    - id: Long <<PK>>
+    - nom: String
+    - description: String
+    - status: Boolean
+    - departement: Departement
+    - domaine: Domaine
+    - dateCreation: Date
+    ==
+    + getMemberCount(): int
+    + getActiveProjects(): List<Projet>
+    + addMember(user: Utilisateur): void
+    + removeMember(user: Utilisateur): void
+}
+
+class EquipeHistorique {
+    - id: Long <<PK>>
+    - typeHistorique: TypeHistoriqueEquipe
+    - description: String
+    - changedAt: DateTime
+    - changedBy: Long <<FK>>
+}
+
+' ===========================================
+' CLASSES - PROJET
+' ===========================================
+class Projet {
+    - id: Long <<PK>>
+    - projectName: String
+    - projectDesc: String
+    - status: String
+    - startDate: Date
+    - endDate: Date
+    - billingType: BillingType
+    - pricingModel: PricingModel
+    - budget: BigDecimal
+    - createdAt: DateTime
+    - updatedAt: DateTime
+    ==
+    + getProgress(): Double
+    + isOverdue(): Boolean
+    + getTaskCount(): int
+    + getCompletedTaskCount(): int
+    + autoClose(): void
+}
+
+class ProjetHistorique {
+    - id: Long <<PK>>
+    - typeHistorique: TypeHistoriqueProjet
+    - oldValue: String
+    - newValue: String
+    - description: String
+    - changedAt: DateTime
+    - changedBy: Long <<FK>>
+}
+
+' ===========================================
+' CLASSES - TÂCHE
+' ===========================================
+class Tache {
+    - id: Long <<PK>>
+    - nom: String
+    - description: String
+    - status: TacheStatus
+    - priority: String
+    - progress: Integer (0-100)
+    - dateDebut: Date
+    - dateFin: Date
+    - estimatedHours: Double
+    - actualHours: Double
+    - createdAt: DateTime
+    ==
+    + updateProgress(): void
+    + changeStatus(newStatus: TacheStatus): void
+    + isOverdue(): Boolean
+    + calculateSubtaskProgress(): Integer
+}
+
+class SousTache {
+    - id: Long <<PK>>
+    - name: String
+    - completed: Boolean
+    - ordinal: Integer
+    - createdAt: DateTime
+    ==
+    + toggle(): void
+}
+
+class TacheHistory {
+    - id: Long <<PK>>
+    - oldStatus: TacheStatus
+    - newStatus: TacheStatus
+    - changedAt: DateTime
+    - changedBy: Long <<FK>>
+    - comment: String
+}
+
+class Commentaire {
+    - id: Long <<PK>>
+    - content: String
+    - createdAt: DateTime
+    - updatedAt: DateTime
+    ==
+    + edit(newContent: String): void
+}
+
+' ===========================================
+' RELATIONSHIPS
+' ===========================================
+Equipe "1" --> "0..1" Utilisateur : chef_id
+Equipe "1" --> "0..1" Utilisateur : director_id
+Equipe "1" --> "*" Utilisateur : members
+Equipe "1" --> "*" Projet : projects
+Equipe "1" --> "*" EquipeHistorique : historique
+
+Projet "1" --> "1" Equipe : team_id
+Projet "1" --> "0..1" Utilisateur : createdBy
+Projet "1" --> "*" Tache : tasks
+Projet "1" --> "*" ProjetHistorique : historique
+Projet --> BillingType
+Projet --> PricingModel
+
+Tache "1" --> "1" Projet : project_id
+Tache "1" --> "0..1" Utilisateur : assignee_id
+Tache "1" --> "0..1" Utilisateur : superviser_id
+Tache "1" --> "*" Utilisateur : participants
+Tache "1" --> "*" SousTache : subtasks
+Tache "1" --> "*" TacheHistory : history
+Tache "1" --> "*" Commentaire : comments
+Tache --> TacheStatus
+
+Commentaire "1" --> "1" Utilisateur : author_id
+Commentaire "1" --> "1" Tache : tache_id
+
+note right of Projet
+  <b>Auto-Closure Logic:</b>
+  Projet se ferme automatiquement
+  quand toutes les tâches sont
+  Resolved/Rejected et date passée
+end note
+
+note bottom of Tache
+  <b>Kanban Workflow:</b>
+  OPEN → IN_PROGRESS → RESOLVED
+  Avec tracking complet via TacheHistory
+end note
+
+@enduml

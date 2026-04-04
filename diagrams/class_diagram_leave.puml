@@ -1,0 +1,123 @@
+@startuml SIMEG_Class_Diagram_Leave_Module
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam linetype ortho
+
+title Diagramme de Classes - Module Gestion Congés\nSIMEG Platform
+
+' ===========================================
+' ENUMERATIONS
+' ===========================================
+enum LeaveType <<enumeration>> {
+    CONGE_ANNUEL
+    CONGE_MALADIE
+    CONGE_MATERNITE
+    CONGE_PATERNITE
+    CONGE_SANS_SOLDE
+    CONGE_EXCEPTIONNEL
+    RTT
+}
+
+enum LeaveRequestStatus <<enumeration>> {
+    PENDING
+    APPROVED
+    REJECTED
+    CANCELLED
+}
+
+enum HalfDayType <<enumeration>> {
+    MORNING
+    AFTERNOON
+}
+
+' ===========================================
+' CLASSES
+' ===========================================
+class LeaveRequest {
+    - id: Long <<PK>>
+    - leaveType: LeaveType
+    - startDate: Date
+    - endDate: Date
+    - status: LeaveRequestStatus
+    - isHalfDay: Boolean
+    - halfDayType: HalfDayType
+    - reason: String
+    - rejectionReason: String
+    - createdAt: DateTime
+    - processedAt: DateTime
+    ==
+    + calculateDays(): Double
+    + approve(approverId: Long): void
+    + reject(approverId: Long, reason: String): void
+    + cancel(): void
+    + getApprover(): Utilisateur
+    + isEditable(): Boolean
+}
+
+class FileEntity {
+    - id: Long <<PK>>
+    - fileName: String
+    - fileType: String
+    - fileSize: Long
+    - fileData: byte[] <<LOB>>
+    - uploadDate: DateTime
+    - uploadedBy: Long <<FK>>
+    ==
+    + getBase64(): String
+    + getExtension(): String
+    + isImage(): Boolean
+    + isPDF(): Boolean
+}
+
+class Utilisateur {
+    - id: Long <<PK>>
+    - nom: String
+    - prenom: String
+    - email: String
+    - soldeConge: Double
+    - soldeMaladie: Double
+    - soldeRTT: Double
+    ==
+    + getSoldeByType(type: LeaveType): Double
+    + deductSolde(type: LeaveType, days: Double): void
+    + getSupervisor(): Utilisateur
+}
+
+' ===========================================
+' RELATIONSHIPS
+' ===========================================
+LeaveRequest "1" --> "1" Utilisateur : requester_id
+LeaveRequest "1" --> "0..1" Utilisateur : approver_id
+LeaveRequest "1" --> "0..1" FileEntity : file_id
+LeaveRequest --> LeaveType
+LeaveRequest --> LeaveRequestStatus
+LeaveRequest --> HalfDayType
+
+Utilisateur "1" --> "0..1" Utilisateur : supervisor_id
+
+note right of LeaveRequest
+  <b>Workflow N+1:</b>
+  1. Employé soumet demande
+  2. Notification auto au supervisor
+  3. Supervisor approve/reject
+  4. Balance déduite si approuvée
+  5. Notification retour à l'employé
+end note
+
+note bottom of LeaveRequest::calculateDays
+  <b>Logique Half-Day:</b>
+  - Full day = 1.0
+  - Half day = 0.5
+  - Weekend exclus
+  - Jours fériés exclus
+end note
+
+note left of FileEntity
+  Pièces justificatives:
+  - Certificat médical
+  - Acte de naissance
+  - etc.
+end note
+
+@enduml

@@ -1,0 +1,51 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Identité visuelle de VERMEG}}{11}{figure.caption.5}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Structure organisationnelle de VERMEG}}{12}{figure.caption.6}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces Logo Chronos}}{13}{figure.caption.8}%
+\contentsline {figure}{\numberline {1.4}{\ignorespaces Logo HR Access}}{14}{figure.caption.10}%
+\contentsline {figure}{\numberline {1.5}{\ignorespaces Solution Jira — Gestion de projets Agile}}{14}{figure.caption.12}%
+\contentsline {figure}{\numberline {1.6}{\ignorespaces Solution MS Teams + Planner — Suite collaborative Microsoft}}{15}{figure.caption.14}%
+\contentsline {figure}{\numberline {1.7}{\ignorespaces Solution SAP SuccessFactors — SIRH d'entreprise}}{15}{figure.caption.16}%
+\contentsline {figure}{\numberline {1.8}{\ignorespaces Solution Monday.com}}{16}{figure.caption.18}%
+\contentsline {figure}{\numberline {1.9}{\ignorespaces Logo SIMEG — Système Intégré de Management et d'Évaluation Globale}}{18}{figure.caption.21}%
+\contentsline {figure}{\numberline {1.10}{\ignorespaces Architecture globale de la solution SIMEG}}{19}{figure.caption.22}%
+\contentsline {figure}{\numberline {1.12}{\ignorespaces Diagramme de Gantt du planning projet SIMEG}}{23}{figure.caption.27}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Cartographie fonctionnelle des modules du système SIMEG}}{26}{figure.caption.29}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Classification des besoins non-fonctionnels de SIMEG}}{35}{figure.caption.52}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Roadmap de réalisation des Releases du projet SIMEG}}{39}{figure.caption.54}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Diagramme de cas d'utilisation général de SIMEG}}{41}{figure.caption.56}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Diagramme de classes global de SIMEG}}{43}{figure.caption.57}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Architecture physique : de la machine locale à la VM Windows}}{44}{figure.caption.58}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Architecture logique (couches applicatives)}}{45}{figure.caption.59}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Vue d'ensemble de l'environnement de développement intégré}}{47}{figure.caption.60}%
+\contentsline {figure}{\numberline {2.9}{\ignorespaces Écosystème des outils de développement}}{49}{figure.caption.63}%
+\contentsline {figure}{\numberline {2.10}{\ignorespaces Stack technologique de SIMEG}}{49}{figure.caption.64}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Diagramme de cas d'utilisation - Release 1}}{52}{figure.caption.67}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Diagramme de classe - Module Administration}}{52}{figure.caption.68}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Interface de connexion SIMEG (Multi-Provider) --- US01}}{53}{figure.caption.69}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Gestion de l'organigramme et des relations hiérarchiques --- US02/US03}}{53}{figure.caption.70}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Interface de l'espace Profil et paramètres personnels --- US02}}{53}{figure.caption.71}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Diagramme de cas d'utilisation - Release 2}}{56}{figure.caption.74}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Diagramme de classe - Module Opérationnel \& Financier}}{57}{figure.caption.75}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Interface de pilotage des projets et constitution des équipes --- US05/US06}}{57}{figure.caption.76}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Tableau Kanban interactif et suivi des tâches --- US07}}{57}{figure.caption.77}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Diagramme de Gantt dynamique et timeline projet --- US08}}{58}{figure.caption.78}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Cockpit financier : Suivi des coûts et export comptable --- US09}}{58}{figure.caption.79}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Module Global Support --- US18}}{58}{figure.caption.80}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Fonctionnement logique du moteur de risque congés}}{61}{figure.caption.83}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Diagramme de classe - Module RH \& Performance}}{61}{figure.caption.84}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Interface de gestion des absences et solde automatique --- US11}}{62}{figure.caption.85}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Cockpit d'approbation et analyse d'impact IA --- US12}}{63}{figure.caption.86}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Cockpit de performance et KPIs par rôle --- US14}}{63}{figure.caption.87}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Module Administration RH — Pilotage stratégique --- US19}}{64}{figure.caption.88}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Architecture RAG de l'assistant SIMEG AI}}{66}{figure.caption.91}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Interface de l'assistant intelligent contextuel --- US15}}{67}{figure.caption.92}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Centre de Notifications Temps Réel (Messenger WS) --- US04/US17}}{67}{figure.caption.93}%
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Cockpit stratégique Power BI : Vision holistique --- US16}}{68}{figure.caption.94}%
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Modules de communication et d'assistance --- US17/US18}}{69}{figure.caption.95}%

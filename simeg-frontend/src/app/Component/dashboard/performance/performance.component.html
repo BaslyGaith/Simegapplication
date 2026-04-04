@@ -1,0 +1,432 @@
+<div class="performance-container">
+
+    <!-- NO ACTIVE CAMPAIGN STATE -->
+    <div class="no-campaign-state" *ngIf="!activeCampaign && !selectedHistoryCampaign">
+        <div class="empty-illustration">
+            <mat-icon class="large-icon">auto_awesome_motion</mat-icon>
+            <div class="pulse-ring"></div>
+        </div>
+        <h2>Annual Performance Cycle</h2>
+        <p class="description" *ngIf="isAdminOrRH">
+            Maintain organizational excellence by initiating the global performance evaluation cycle.
+            This will allow all employees to submit their individual objectives and self-assessments.
+        </p>
+        <p class="description" *ngIf="!isAdminOrRH">
+            The performance review window is currently closed.
+            Please stay tuned for an official announcement from Human Resources.
+        </p>
+
+        <div class="action-buttons-row">
+            <button mat-flat-button class="premium-btn" *ngIf="isAdminOrRH" (click)="createCampaign()">
+                <mat-icon>rocket_launch</mat-icon> Initiate Global Cycle
+            </button>
+            <button mat-stroked-button color="primary" (click)="activeTab = 'history'"
+                *ngIf="pastCampaigns.length > 0 || myHistory.length > 0">
+                <mat-icon>history</mat-icon> View Past Archieves
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN INTERFACE -->
+    <div class="performance-content" *ngIf="activeCampaign || activeTab === 'history'">
+
+        <div class="head-title">
+            <div class="left" *ngIf="activeCampaign">
+                <h1><mat-icon>speed</mat-icon> {{activeCampaign.name}}</h1>
+                <p class="subtitle">Monitor and manage employee performance objectives and cycles.</p>
+                <span class="status-badge active" style="margin-top: 8px; display: inline-block;">Active Cycle</span>
+                <button mat-stroked-button color="warn" class="close-campaign-btn" *ngIf="isAdminOrRH"
+                    (click)="closeCampaign()" style="margin-left: 10px;">
+                    <mat-icon>block</mat-icon> Close Cycle
+                </button>
+            </div>
+            <div class="left" *ngIf="!activeCampaign && activeTab === 'history'">
+                <h1><mat-icon>history_edu</mat-icon> Performance Archives</h1>
+                <p class="subtitle">Review historical performance data and past evaluation scores.</p>
+                <span class="status-badge inactive" style="margin-top: 8px; display: inline-block;">Historical
+                    Data</span>
+            </div>
+
+            <div class="tabs">
+                <button *ngIf="activeCampaign" [class.active]="activeTab === 'my-objectives'"
+                    (click)="activeTab = 'my-objectives'; isReviewMode = false; selectedHistoryCampaign = undefined">
+                    <mat-icon>person</mat-icon> My Performance
+                </button>
+                <button *ngIf="activeCampaign && (isManager || isAdminOrRH)"
+                    [class.active]="activeTab === 'team-status'"
+                    (click)="activeTab = 'team-status'; isReviewMode = false; selectedHistoryCampaign = undefined">
+                    <mat-icon>groups</mat-icon> Team Validation
+                </button>
+                <button [class.active]="activeTab === 'history'" (click)="activeTab = 'history'; isReviewMode = false">
+                    <mat-icon>history</mat-icon> History
+                </button>
+            </div>
+        </div>
+
+        <!-- EMPLOYEE VIEW: MY OBJECTIVES -->
+        <div class="tab-content" *ngIf="activeTab === 'my-objectives' && !isReviewMode">
+            <div class="evaluation-card">
+                <div class="card-header">
+                    <h3>Performance Sheet</h3>
+                    <span class="status-tag" [ngClass]="myEvaluation?.status?.toLowerCase() || ''">
+                        {{formatStatus(myEvaluation?.status)}}
+                    </span>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Individual Objectives</th>
+                                <th>Goals</th>
+                                <th>KPIs</th>
+                                <th>Timing</th>
+                                <th style="width: 100px;">Weighting</th>
+                                <th style="width: 100px;">Score</th>
+                                <th style="width: 250px;">Your Comments</th>
+                                <th style="width: 50px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let obj of objectives; let i = index">
+                                <td><input type="text" [(ngModel)]="obj.title"
+                                        [disabled]="myEvaluation?.status === 'SUBMITTED' || myEvaluation?.status === 'VALIDATED_BY_N1' || myEvaluation?.status === 'COMPLETED'">
+                                </td>
+                                <td><textarea [(ngModel)]="obj.goals"
+                                        [disabled]="myEvaluation?.status === 'SUBMITTED' || myEvaluation?.status === 'VALIDATED_BY_N1' || myEvaluation?.status === 'COMPLETED'"></textarea>
+                                </td>
+                                <td><textarea [(ngModel)]="obj.kpi"
+                                        [disabled]="myEvaluation?.status === 'SUBMITTED' || myEvaluation?.status === 'VALIDATED_BY_N1' || myEvaluation?.status === 'COMPLETED'"></textarea>
+                                </td>
+                                <td><input type="date" [(ngModel)]="obj.timing"
+                                        [disabled]="myEvaluation?.status === 'SUBMITTED' || myEvaluation?.status === 'VALIDATED_BY_N1' || myEvaluation?.status === 'COMPLETED'">
+                                </td>
+                                <td><input type="number" [(ngModel)]="obj.weighting"
+                                        (change)="calculateTotalWeighting()"
+                                        [disabled]="myEvaluation?.status === 'SUBMITTED' || myEvaluation?.status === 'VALIDATED_BY_N1' || myEvaluation?.status === 'COMPLETED'">
+                                </td>
+                                <td><input type="number" [(ngModel)]="obj.employeeEvaluation" min="1" max="5"
+                                        [disabled]="myEvaluation?.status === 'SUBMITTED' || myEvaluation?.status === 'VALIDATED_BY_N1' || myEvaluation?.status === 'COMPLETED'">
+                                </td>
+                                <td><textarea [(ngModel)]="obj.employeeComment"
+                                        [disabled]="myEvaluation?.status === 'SUBMITTED' || myEvaluation?.status === 'VALIDATED_BY_N1' || myEvaluation?.status === 'COMPLETED'"></textarea>
+                                </td>
+                                <td>
+                                    <button mat-icon-button color="warn" (click)="deleteObjective(i)"
+                                        *ngIf="myEvaluation?.status !== 'SUBMITTED' && myEvaluation?.status !== 'VALIDATED_BY_N1' && myEvaluation?.status !== 'COMPLETED'">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-right"><strong>Total Weighting:</strong></td>
+                                <td [class.invalid]="totalWeighting !== 100"><strong>{{totalWeighting}}%</strong></td>
+                                <td><strong>{{getFinalScore(myEvaluation)}} / 5</strong></td>
+                                <td colspan="2">
+                                    <button mat-button color="primary" (click)="addObjectiveRow()"
+                                        *ngIf="myEvaluation?.status !== 'SUBMITTED' && myEvaluation?.status !== 'VALIDATED_BY_N1' && myEvaluation?.status !== 'COMPLETED'">
+                                        <mat-icon>add</mat-icon> Add Row
+                                    </button>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="actions-footer"
+                    *ngIf="myEvaluation?.status !== 'SUBMITTED' && myEvaluation?.status !== 'VALIDATED_BY_N1' && myEvaluation?.status !== 'COMPLETED'">
+                    <span class="weighting-hint" *ngIf="!isWeightingValid">
+                        Weighting totals {{totalWeighting}}%. It must be exactly 100% to submit.
+                    </span>
+                    <button mat-stroked-button (click)="saveAsDraft()">Save as Draft</button>
+                    <button mat-raised-button color="primary" (click)="submitForValidation()"
+                        [disabled]="!isWeightingValid">
+                        Submit to Manager
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MANAGER VIEW: TEAM LIST -->
+        <div class="tab-content" *ngIf="activeTab === 'team-status' && !isReviewMode">
+
+            <div class="filter-toolbar">
+                <!-- Name Search -->
+                <mat-form-field appearance="outline" class="search-field">
+                    <mat-label>Search Employee</mat-label>
+                    <mat-icon matPrefix>search</mat-icon>
+                    <input matInput [(ngModel)]="searchTerm" placeholder="Filter by name...">
+                    <button *ngIf="searchTerm" matSuffix mat-icon-button aria-label="Clear" (click)="searchTerm=''">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </mat-form-field>
+
+                <!-- Status Filter -->
+                <mat-form-field appearance="outline" class="status-field">
+                    <mat-label>Filter by Status</mat-label>
+                    <mat-select [(ngModel)]="filterStatus">
+                        <mat-option value="ALL">All Statuses</mat-option>
+                        <mat-option value="NOT STARTED">Not Started</mat-option>
+                        <mat-option value="DRAFT">Action Required (Draft)</mat-option>
+                        <mat-option value="SUBMITTED">Submitted</mat-option>
+                        <mat-option value="VALIDATED_BY_N1">Validated by N+1</mat-option>
+                        <mat-option value="MODIFICATION_REQUESTED">Modification Requested</mat-option>
+                        <mat-option value="COMPLETED">Completed</mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <button class="btn-export" (click)="exportToExcel()">
+                    <mat-icon>download</mat-icon>
+                    <span>Export Excel</span>
+                </button>
+            </div>
+
+            <div class="team-grid">
+                <div class="user-card" *ngFor="let member of filteredTeamMembers">
+                    <div class="user-profile">
+                        <div class="avatar">{{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}</div>
+                        <div class="user-info">
+                            <h4>{{member.prenom}} {{member.nom}}</h4>
+                            <p>{{member.type}}</p>
+                        </div>
+                    </div>
+
+                    <div class="sheet-status">
+                        <span class="label">Sheet Status:</span>
+                        <span class="status-tag" [ngClass]="member.evaluation?.status?.toLowerCase() || ''">
+                            {{formatStatus(member.evaluation?.status)}}
+                            <span
+                                *ngIf="['SUBMITTED', 'VALIDATED_BY_N1', 'COMPLETED'].includes(member.evaluation?.status)">
+                                | {{getFinalScore(member.evaluation)}}/5
+                            </span>
+                        </span>
+                    </div>
+
+                    <div class="card-footer">
+                        <button mat-stroked-button color="primary" (click)="reviewMember(member)"
+                            [disabled]="!member.evaluation">
+                            Review Sheet
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REVIEW MODE (MANAGER/RH) -->
+        <div class="tab-content review-mode" *ngIf="isReviewMode && selectedUserEvaluation">
+            <button mat-button (click)="isReviewMode = false" class="back-btn">
+                <mat-icon>arrow_back</mat-icon> Back to Team List
+            </button>
+
+            <div class="evaluation-card">
+                <div class="card-header">
+                    <h3>Review Performance: {{selectedUserEvaluation.evalue?.prenom}}
+                        {{selectedUserEvaluation.evalue?.nom}}</h3>
+                    <div class="header-actions">
+                        <button class="btn-export" (click)="exportToExcel()" style="margin-right: 15px;">
+                            <mat-icon>download</mat-icon>
+                            <span>Export Sheet</span>
+                        </button>
+                        <span class="status-tag" [ngClass]="(selectedUserEvaluation.status || '').toLowerCase()">
+                            {{formatStatus(selectedUserEvaluation.status)}}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="table-container readonly">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Individual Objectives</th>
+                                <th>Goals</th>
+                                <th>KPIs</th>
+                                <th>Timing</th>
+                                <th style="width: 100px;">Weight</th>
+                                <th style="width: 100px;">Score</th>
+                                <th style="width: 250px;">Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let obj of selectedUserEvaluation?.individualObjectives">
+                                <td>{{obj.title}}</td>
+                                <td>{{obj.goals}}</td>
+                                <td>{{obj.kpi}}</td>
+                                <td>{{obj.timing}}</td>
+                                <td>{{obj.weighting}}%</td>
+                                <td>{{obj.employeeEvaluation}}</td>
+                                <td>{{obj.employeeComment}}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="text-right"><strong>Final Score:</strong></td>
+                                <td><strong>{{getFinalScore(selectedUserEvaluation)}} / 5</strong></td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="review-actions">
+                    <!-- Manager Actions -->
+                    <ng-container *ngIf="selectedUserEvaluation?.status === 'SUBMITTED'">
+                        <button mat-raised-button color="primary" (click)="validateN1()">
+                            <mat-icon>check</mat-icon> Validate as N+1
+                        </button>
+                        <button mat-stroked-button color="warn" (click)="requestModif()">
+                            <mat-icon>edit</mat-icon> Request Modification
+                        </button>
+                    </ng-container>
+
+                    <!-- RH/Admin Actions -->
+                    <ng-container *ngIf="isAdminOrRH && selectedUserEvaluation?.status === 'VALIDATED_BY_N1'">
+                        <button mat-raised-button color="accent" (click)="finalValidateRH()">
+                            <mat-icon>verified</mat-icon> Final RH Validation
+                        </button>
+                        <button mat-stroked-button color="warn" (click)="requestModif()">
+                            <mat-icon>close</mat-icon> Deny / Return to Manager
+                        </button>
+                    </ng-container>
+
+                    <div class="validated-msg" *ngIf="selectedUserEvaluation?.status === 'COMPLETED'">
+                        <mat-icon>check_circle</mat-icon> This assessment is fully completed and locked.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY TAB CONTENT -->
+        <div class="tab-content history-mode"
+            *ngIf="activeTab === 'history' && !selectedHistoryCampaign && !isReviewMode">
+            <!-- 1. Employee History View -->
+            <div class="history-grid" *ngIf="!isAdminOrRH">
+                <div class="user-card" *ngFor="let eval of myHistory">
+                    <div class="user-profile">
+                        <div class="avatar s-purple">{{eval.campaign?.startDate | date:'yy'}}</div>
+                        <div class="user-info">
+                            <h4>{{eval.campaign?.name || 'Annual Review'}}</h4>
+                            <p>Cycle: {{eval.campaign?.startDate | date:'mediumDate'}}</p>
+                        </div>
+                    </div>
+                    <div class="sheet-status">
+                        <span class="status-tag"
+                            [ngClass]="eval.status.toLowerCase()">{{formatStatus(eval.status)}}</span>
+                        <span>Score: <strong>{{getFinalScore(eval)}} / 5</strong></span>
+                    </div>
+                    <div class="card-footer">
+                        <button mat-stroked-button (click)="selectedUserEvaluation = eval; isReviewMode = true">View
+                            Sheet</button>
+                    </div>
+                </div>
+                <div class="no-campaign-state" *ngIf="myHistory.length === 0"
+                    style="background: transparent; border: none; box-shadow: none;">
+                    <p>No past performance records found.</p>
+                </div>
+            </div>
+
+            <!-- 2. Admin/RH History View (Campaign List) -->
+            <div class="history-grid" *ngIf="isAdminOrRH">
+                <div class="user-card" *ngFor="let camp of pastCampaigns">
+                    <div class="user-profile">
+                        <div class="avatar s-blue"><mat-icon>folder</mat-icon></div>
+                        <div class="user-info">
+                            <h4>{{camp.name}}</h4>
+                            <p>{{camp.startDate | date:'yyyy'}} - Closed</p>
+                        </div>
+                    </div>
+                    <div class="sheet-status">
+                        <span class="description-text">{{camp.description | slice:0:50}}...</span>
+                    </div>
+                    <div class="card-footer">
+                        <button mat-stroked-button color="primary" (click)="viewHistoryCampaign(camp)">View
+                            Records</button>
+                    </div>
+                </div>
+                <div class="no-campaign-state" *ngIf="pastCampaigns.length === 0"
+                    style="background: transparent; border: none; box-shadow: none;">
+                    <p>No archived campaigns found.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Admin/RH Campaign Drilldown View -->
+        <div class="tab-content" *ngIf="selectedHistoryCampaign && !isReviewMode">
+            <div class="filter-toolbar">
+                <button mat-icon-button
+                    (click)="selectedHistoryCampaign = undefined"><mat-icon>arrow_back</mat-icon></button>
+                <h3>{{selectedHistoryCampaign.name}} Records</h3>
+                <span style="flex:1"></span>
+                <input type="text" [(ngModel)]="searchTerm" placeholder="Search employee..."
+                    style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+
+            <div class="team-grid">
+                <div class="user-card" *ngFor="let member of historyTeamMembers">
+                    <div class="user-profile">
+                        <div class="avatar">{{member.prenom?.charAt(0)}}{{member.nom?.charAt(0)}}</div>
+                        <div class="user-info">
+                            <h4>{{member.prenom}} {{member.nom}}</h4>
+                            <p>{{member.type}}</p>
+                        </div>
+                    </div>
+                    <div class="sheet-status">
+                        <span class="status-tag" [ngClass]="member.evaluation?.status?.toLowerCase() || ''">
+                            {{formatStatus(member.evaluation?.status)}}
+                        </span>
+                        <strong *ngIf="member.evaluation">{{getFinalScore(member.evaluation)}} / 5</strong>
+                    </div>
+                    <div class="card-footer">
+                        <button mat-stroked-button (click)="reviewMember(member)"
+                            [disabled]="!member.evaluation">View</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CAMPAIGN CREATION MODAL -->
+    <div class="modal-overlay" *ngIf="showCampaignModal">
+        <div class="modal-card GlassCard">
+            <div class="modal-header">
+                <h2><mat-icon>campaign</mat-icon> New Performance Cycle</h2>
+                <button mat-icon-button (click)="showCampaignModal = false"><mat-icon>close</mat-icon></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Cycle Name</label>
+                    <input type="text" [(ngModel)]="campaignForm.name" placeholder="e.g. 2026 Annual Performance">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea [(ngModel)]="campaignForm.description" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button mat-button (click)="showCampaignModal = false">Cancel</button>
+                <button mat-raised-button color="primary" (click)="confirmCreateCampaign()">Launch Cycle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REJECTION MODAL -->
+    <div class="modal-overlay" *ngIf="showRejectionModal">
+        <div class="modal-card rejection-modal GlassCard">
+            <div class="modal-header">
+                <h2><mat-icon>history_edu</mat-icon> Request Modification</h2>
+                <button mat-icon-button (click)="showRejectionModal = false"><mat-icon>close</mat-icon></button>
+            </div>
+            <div class="modal-body">
+                <p>Provide detailed feedback on why this sheet requires revision:</p>
+                <textarea [(ngModel)]="rejectionReason" placeholder="Enter your comments here..." rows="5"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button mat-button (click)="showRejectionModal = false">Cancel</button>
+                <button mat-raised-button color="warn" (click)="confirmRejection()" [disabled]="!rejectionReason">Send
+                    Feedback</button>
+            </div>
+        </div>
+    </div>
+</div>

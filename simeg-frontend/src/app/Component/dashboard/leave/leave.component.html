@@ -1,0 +1,677 @@
+<div class="page-main-container">
+    <!-- Header -->
+    <div class="head-title">
+        <div class="left">
+            <h1><mat-icon>date_range</mat-icon> Leave Management</h1>
+            <p class="subtitle">Request and track time-off, vacations, and medical absences.</p>
+        </div>
+        <div class="actions">
+            <button class="btn-refresh" (click)="loadData()" title="Refresh Data">
+                <mat-icon>refresh</mat-icon>
+                <span>Refresh</span>
+            </button>
+            <button class="btn-export" (click)="exportToCSV()" title="Export to CSV">
+                <mat-icon>download</mat-icon>
+                <span>Export</span>
+            </button>
+            <button class="btn-primary" (click)="openRequestForm()">
+                <mat-icon>add</mat-icon>
+                New Request
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card total">
+            <div class="stat-icon"><mat-icon>description</mat-icon></div>
+            <div class="stat-info">
+                <h3>{{totalRequests}}</h3>
+                <p>Total Requests</p>
+            </div>
+        </div>
+        <div class="stat-card approved">
+            <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
+            <div class="stat-info">
+                <h3>{{approvedRequests}}</h3>
+                <p>Approved</p>
+            </div>
+        </div>
+        <div class="stat-card pending">
+            <div class="stat-icon"><mat-icon>hourglass_empty</mat-icon></div>
+            <div class="stat-info">
+                <h3>{{pendingRequests}}</h3>
+                <p>Pending</p>
+            </div>
+        </div>
+        <div class="stat-card approval" *ngIf="canApprove()">
+            <div class="stat-icon"><mat-icon>assignment_turned_in</mat-icon></div>
+            <div class="stat-info">
+                <h3>{{pendingApprovalCount}}</h3>
+                <p>To Approve</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Balance Section -->
+    <div class="stats-grid" style="margin-top: 20px;">
+        <div class="stat-card balance-annual">
+            <div class="stat-icon"><mat-icon>beach_access</mat-icon></div>
+            <div class="stat-info">
+                <h3>{{annualBalance | number:'1.0-2'}} days</h3>
+                <p>Annual Leave Balance</p>
+            </div>
+        </div>
+        <div class="stat-card balance-sick">
+            <div class="stat-icon"><mat-icon>medical_services</mat-icon></div>
+            <div class="stat-info">
+                <h3>{{sickBalance | number:'1.0-1'}} days</h3>
+                <p>Sick Leave Balance</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-nav">
+        <button [class.active]="activeTab === 'my-requests'" (click)="activeTab = 'my-requests'">
+            <mat-icon>folder</mat-icon> My Requests
+        </button>
+        <button [class.active]="activeTab === 'pending'" (click)="activeTab = 'pending'" *ngIf="canApprove()">
+            <mat-icon>pending_actions</mat-icon> Pending Approvals
+            <span class="badge" *ngIf="pendingApprovalCount > 0">{{pendingApprovalCount}}</span>
+        </button>
+        <button [class.active]="activeTab === 'calendar'" (click)="activeTab = 'calendar'">
+            <mat-icon>calendar_month</mat-icon> Calendar
+        </button>
+        <button [class.active]="activeTab === 'team-balances'" (click)="activeTab = 'team-balances'"
+            *ngIf="isRHOrAdmin()">
+            <mat-icon>groups</mat-icon> Team Balances
+        </button>
+        <button [class.active]="activeTab === 'all-requests'" (click)="activeTab = 'all-requests'" *ngIf="canApprove()">
+            <mat-icon>history</mat-icon> History
+        </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- My Requests Tab -->
+        <div *ngIf="activeTab === 'my-requests'" class="my-requests-tab">
+            <div class="requests-list">
+                <div class="request-card" *ngFor="let request of myRequests">
+                    <div class="request-header">
+                        <div class="request-type">
+                            <mat-icon>{{request.leaveType === 'SICK' ? 'medical_services' : 'event'}}</mat-icon>
+                            <h4>{{getLeaveTypeLabel(request.leaveType)}}</h4>
+                        </div>
+                        <span class="status-badge" [ngClass]="getStatusClass(request.status)">
+                            {{request.status}}
+                        </span>
+                    </div>
+                    <div class="request-body">
+                        <div class="date-range">
+                            <mat-icon>date_range</mat-icon>
+                            <span>{{formatDate(request.startDate)}} - {{formatDate(request.endDate)}}</span>
+                        </div>
+                        <p class="reason" *ngIf="request.reason">{{request.reason}}</p>
+                        <div class="approver-info" *ngIf="request.approver">
+                            <mat-icon>person</mat-icon>
+                            <span>Approver: {{request.approver.prenom}} {{request.approver.nom}}</span>
+                        </div>
+                        <div class="attachment-highlight" *ngIf="request.attachmentPath">
+                            <div class="attachment-header">
+                                <mat-icon>article</mat-icon>
+                                <span>Attached Document</span>
+                            </div>
+                            <div class="attachment-actions">
+                                <button class="btn-view" (click)="viewAttachment(request.attachmentPath)">
+                                    <mat-icon>visibility</mat-icon> View
+                                </button>
+                                <a [href]="getAttachmentUrl(request.attachmentPath, true)" download
+                                    class="btn-download">
+                                    <mat-icon>download</mat-icon> Download
+                                </a>
+                            </div>
+                        </div>
+                        <div class="rejection-reason" *ngIf="request.status === 'REJECTED' && request.rejectionReason">
+                            <mat-icon>info</mat-icon>
+                            <span>Reason: {{request.rejectionReason}}</span>
+                        </div>
+                    </div>
+                    <div class="request-actions" *ngIf="request.status === 'PENDING'">
+                        <button class="btn-cancel" (click)="cancelRequest(request)">
+                            <mat-icon>cancel</mat-icon> Cancel Request
+                        </button>
+                    </div>
+                </div>
+                <div class="empty-state" *ngIf="myRequests.length === 0">
+                    <mat-icon>inbox</mat-icon>
+                    <h3>No leave requests yet</h3>
+                    <p>Click "New Request" to submit your first leave request</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Approvals Tab -->
+        <div *ngIf="activeTab === 'pending'" class="pending-tab">
+            <div class="approval-list">
+                <div class="approval-card" *ngFor="let request of pendingApprovals">
+                    <div class="employee-info">
+                        <div class="avatar">
+                            {{request.requester?.prenom?.charAt(0)}}{{request.requester?.nom?.charAt(0)}}
+                        </div>
+                        <div class="info">
+                            <h4>{{request.requester?.prenom}} {{request.requester?.nom}}</h4>
+                            <p>{{request.requester?.type}}</p>
+                        </div>
+                    </div>
+                    <div class="request-details">
+                        <div class="detail-row">
+                            <span class="label">Leave Type:</span>
+                            <span class="value">{{getLeaveTypeLabel(request.leaveType)}}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">Dates:</span>
+                            <span class="value">{{formatDate(request.startDate)}} -
+                                {{formatDate(request.endDate)}}</span>
+                        </div>
+                        <div class="detail-row" *ngIf="request.reason">
+                            <span class="label">Reason:</span>
+                            <span class="value">{{request.reason}}</span>
+                        </div>
+                        <!-- Enhanced Attachment Display for Sick Leave -->
+                        <div class="detail-row attachment-highlight" *ngIf="request.attachmentPath">
+                            <span class="label">
+                                <mat-icon class="attachment-icon">description</mat-icon>
+                                Medical Certificate:
+                            </span>
+                            <span class="value">
+                                <button class="btn-view-attachment" (click)="viewAttachment(request.attachmentPath)">
+                                    <mat-icon>visibility</mat-icon> View
+                                </button>
+                                <a [href]="getAttachmentUrl(request.attachmentPath, true)"
+                                    class="btn-download-attachment">
+                                    <mat-icon>download</mat-icon> Download
+                                </a>
+                            </span>
+                        </div>
+                        <div class="no-attachment-warning"
+                            *ngIf="request.leaveType === 'SICK' && !request.attachmentPath">
+                            <mat-icon>warning</mat-icon>
+                            <span>No medical certificate attached</span>
+                        </div>
+                    </div>
+                    <div class="approval-actions">
+                        <!-- AI Risk Analysis Trigger -->
+                        <button class="btn-ai-analyze" (click)="analyzeLeaveRisk(request)" [disabled]="isAnalyzing">
+                            <mat-icon
+                                [class.spin]="isAnalyzing && selectedRequest?.id === request.id">psychology</mat-icon>
+                            {{ isAnalyzing && selectedRequest?.id === request.id ? 'Analyzing...' : 'Analyze Risk with
+                            AI' }}
+                        </button>
+
+                        <div class="main-actions">
+                            <button class="btn-approve" (click)="approveRequest(request)">
+                                <mat-icon>check</mat-icon> Approve
+                            </button>
+                            <button class="btn-reject" (click)="openRejectModal(request)">
+                                <mat-icon>close</mat-icon> Reject
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI Risk Analysis Display -->
+                    <div class="ai-risk-report" *ngIf="riskAnalysis && selectedRequest?.id === request.id">
+                        <div class="risk-header" [ngClass]="'risk-' + riskAnalysis.riskLevel.toLowerCase()">
+                            <mat-icon>assessment</mat-icon>
+                            <span>AI Risk Assessment: <strong>{{riskAnalysis.riskLevel}}</strong> (Score:
+                                {{riskAnalysis.riskScore}}%)</span>
+                        </div>
+
+                        <div class="ai-recommendation">
+                            <mat-icon>smart_toy</mat-icon>
+                            <p>"{{riskAnalysis.aiRecommendation}}"</p>
+                        </div>
+
+                        <!-- TEAM CONTEXT -->
+                        <div class="risk-section" *ngIf="riskAnalysis.teamAbsences?.length > 0">
+                            <h5><mat-icon>groups</mat-icon> Concurrent Team Absences
+                                ({{riskAnalysis.teamAbsences.length}}):</h5>
+                            <div class="team-absence-grid">
+                                <div class="team-absence-item" *ngFor="let leaf of riskAnalysis.teamAbsences">
+                                    <div class="member-name">{{leaf.employeeName}}</div>
+                                    <div class="absence-details">
+                                        <span class="status-dot" [ngClass]="leaf.status?.toLowerCase()"></span>
+                                        {{leaf.leaveType}} ({{leaf.period}})
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TASKS CONTEXT -->
+                        <div class="risk-section" *ngIf="riskAnalysis.overlappingTasks?.length > 0">
+                            <h5><mat-icon>assignment</mat-icon> Impacted Tasks
+                                ({{riskAnalysis.overlappingTasks.length}}):</h5>
+                            <ul class="task-impact-list">
+                                <li *ngFor="let task of riskAnalysis.overlappingTasks"
+                                    [class.is-critical]="task.priority === 'CRITICAL' || task.priority === 'HIGH'">
+                                    <div class="task-info">
+                                        <span class="task-name">{{task.nom}}</span>
+                                        <span class="task-project">Project: {{task.projectName}}</span>
+                                    </div>
+                                    <div class="task-meta">
+                                        <span class="priority-tag"
+                                            [ngClass]="task.priority.toLowerCase()">{{task.priority}}</span>
+                                        <span class="task-date">Due: {{task.deadline}}</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="empty-state" *ngIf="pendingApprovals.length === 0">
+                    <mat-icon>check_circle</mat-icon>
+                    <h3>No pending approvals</h3>
+                    <p>All leave requests have been processed</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Balances Tab (RH/Admin only) -->
+        <div *ngIf="activeTab === 'team-balances'" class="team-balances-tab">
+            <div class="team-balances-header">
+                <h3><mat-icon>account_balance_wallet</mat-icon> Employee Leave Balances</h3>
+                <div class="search-box">
+                    <mat-icon>search</mat-icon>
+                    <input type="text" [(ngModel)]="searchQuery" (input)="filterEmployees()"
+                        placeholder="Search by name, email, or department...">
+                </div>
+            </div>
+
+            <div class="balances-table-container">
+                <table class="balances-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Department</th>
+                            <th class="balance-col annual">Annual Balance</th>
+                            <th class="balance-col annual">Annual Used</th>
+                            <th class="balance-col sick">Sick Balance</th>
+                            <th class="balance-col sick">Sick Used</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let emp of filteredEmployees">
+                            <td class="employee-cell">
+                                <div class="employee-avatar">
+                                    {{emp.prenom?.charAt(0)}}{{emp.nom?.charAt(0)}}
+                                </div>
+                                <div class="employee-details">
+                                    <span class="name">{{emp.prenom}} {{emp.nom}}</span>
+                                    <span class="email">{{emp.email}}</span>
+                                </div>
+                            </td>
+                            <td>{{emp.departement || '-'}}</td>
+                            <td class="balance-value annual">
+                                <span class="balance-badge annual">{{emp.annualLeaveBalance | number:'1.0-1'}}
+                                    days</span>
+                            </td>
+                            <td class="balance-value">
+                                <span class="used-value">{{emp.usedAnnualLeave | number:'1.0-1'}} days</span>
+                            </td>
+                            <td class="balance-value sick">
+                                <span class="balance-badge sick">{{emp.sickLeaveBalance | number:'1.0-1'}} days</span>
+                            </td>
+                            <td class="balance-value">
+                                <span class="used-value">{{emp.usedSickLeave | number:'1.0-1'}} days</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="empty-state" *ngIf="filteredEmployees.length === 0">
+                    <mat-icon>search_off</mat-icon>
+                    <h3>No employees found</h3>
+                    <p>Try adjusting your search criteria</p>
+                </div>
+            </div>
+
+            <div class="balance-summary">
+                <div class="summary-card">
+                    <mat-icon>people</mat-icon>
+                    <div class="summary-info">
+                        <h4>{{filteredEmployees.length}}</h4>
+                        <p>Total Employees</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Tab -->
+        <div *ngIf="activeTab === 'calendar'" class="calendar-tab">
+            <div class="calendar-header">
+                <button class="nav-btn" (click)="previousMonth()">
+                    <mat-icon>chevron_left</mat-icon>
+                </button>
+                <h3>{{currentMonth | date:'MMMM yyyy'}}</h3>
+                <button class="nav-btn" (click)="nextMonth()">
+                    <mat-icon>chevron_right</mat-icon>
+                </button>
+            </div>
+
+            <!-- Standard Calendar (For Employee/Director General) -->
+            <div *ngIf="!canApprove() || isDirectorGeneral()">
+                <div class="calendar-legend">
+                    <span class="legend-item"><span class="dot annual"></span> Annual</span>
+                    <span class="legend-item"><span class="dot sick"></span> Sick</span>
+                    <span class="legend-item"><span class="dot personal"></span> Personal</span>
+                    <span class="legend-item"><span class="dot other"></span> Other</span>
+                    <span class="work-hours">Work Hours: 8:30 - 18:00</span>
+                </div>
+                <div class="calendar-grid">
+                    <div class="weekday-header" *ngFor="let day of weekDays">{{day}}</div>
+                    <div class="calendar-day" *ngFor="let day of calendarDays" [class.other-month]="!day.isCurrentMonth"
+                        [class.today]="day.isToday" [class.has-leave]="day.leaves.length > 0"
+                        [ngClass]="day.leaves.length > 0 ? 'leave-' + day.leaves[0].leaveType.toLowerCase() : ''">
+                        <span class="day-number">{{day.dayNumber}}</span>
+                        <div class="leave-content" *ngIf="day.leaves.length > 0">
+                            <div class="leave-status-text">
+                                <mat-icon>task_alt</mat-icon>
+                                <span>Leave request approved</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-tabs for Calendar (For Managers) -->
+            <div *ngIf="canApprove() && !isDirectorGeneral()" class="calendar-sub-tabs">
+                <button class="sub-tab-btn" [class.active]="calendarSubTab === 'team'"
+                    (click)="calendarSubTab = 'team'">
+                    <mat-icon>groups</mat-icon>
+                    Team Holiday Schedule
+                </button>
+                <button class="sub-tab-btn" [class.active]="calendarSubTab === 'my-schedule'"
+                    (click)="calendarSubTab = 'my-schedule'">
+                    <mat-icon>person</mat-icon>
+                    My Holiday Schedule
+                </button>
+            </div>
+
+            <!-- Team Grid Calendar (For Managers - Team Sub-tab) -->
+            <div *ngIf="canApprove() && !isDirectorGeneral() && calendarSubTab === 'team'"
+                class="team-calendar-wrapper">
+                <div class="team-calendar-container">
+                    <table class="team-calendar-table">
+                        <thead>
+                            <tr>
+                                <th class="employee-header">Employee</th>
+                                <th *ngFor="let day of calendarDays"
+                                    [class.weekend]="day.date.getDay() === 0 || day.date.getDay() === 6"
+                                    [class.today-header]="day.isToday">
+                                    <div class="day-header-content">
+                                        <span class="day-name">{{day.date | date:'EEE'}}</span>
+                                        <span class="day-num">{{day.dayNumber | number:'2.0-0'}}</span>
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- We need to extract unique employees from the leaves list + self -->
+                            <!-- NOTE: Ideally we fetch team list separately, but for now we extract from leaves + current user team logic -->
+                            <!-- Getting unique users from leaves for display purposes -->
+                            <tr *ngFor="let user of getUniqueUsersFromLeaves()">
+                                <td class="employee-name">{{user.prenom}} {{user.nom}}</td>
+                                <td *ngFor="let day of calendarDays"
+                                    [class.weekend-cell]="day.date.getDay() === 0 || day.date.getDay() === 6"
+                                    [class.today-cell]="day.isToday">
+                                    <ng-container *ngFor="let leave of getLeavesForUserAndDate(user.id, day.date)">
+                                        <div class="leave-marker" [ngClass]="'status-' + leave.status?.toLowerCase()"
+                                            [title]="leave.leaveType + ' (' + leave.status + ')'">
+                                            {{leave.leaveType.charAt(0)}}
+                                        </div>
+                                    </ng-container>
+                                </td>
+                            </tr>
+                            <tr *ngIf="getUniqueUsersFromLeaves().length === 0">
+                                <td [attr.colspan]="calendarDays.length + 1" style="text-align: center; padding: 20px;">
+                                    No team leave data available for this month.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="calendar-legend grid-legend">
+                    <span class="legend-item"><span class="box approved"></span> Approved</span>
+                    <span class="legend-item"><span class="box pending"></span> Waiting</span>
+                    <span class="legend-item"><span class="box weekend"></span> Weekend</span>
+                    <span class="legend-item"><span class="box today"></span> Today</span>
+                </div>
+            </div>
+
+            <!-- My Holiday Schedule (For Managers - Personal Sub-tab) -->
+            <div *ngIf="canApprove() && !isDirectorGeneral() && calendarSubTab === 'my-schedule'"
+                class="calendar-container">
+                <div class="calendar-header">
+                    <button class="nav-btn" (click)="previousMonth()">
+                        <mat-icon>chevron_left</mat-icon>
+                    </button>
+                    <h3>{{currentMonth | date:'MMMM yyyy'}}</h3>
+                    <button class="nav-btn" (click)="nextMonth()">
+                        <mat-icon>chevron_right</mat-icon>
+                    </button>
+                </div>
+                <div class="calendar-legend">
+                    <span class="legend-item"><span class="dot approved"></span> Approved</span>
+                    <span class="legend-item"><span class="dot pending"></span> Pending</span>
+                    <span class="legend-item"><span class="dot rejected"></span> Rejected</span>
+                    <span class="legend-item"><span class="dot other"></span> Other</span>
+                    <span class="work-hours">Work Hours: 8:30 - 18:00</span>
+                </div>
+                <div class="calendar-grid">
+                    <div class="weekday-header" *ngFor="let day of weekDays">{{day}}</div>
+                    <div class="calendar-day" *ngFor="let day of calendarDays" [class.other-month]="!day.isCurrentMonth"
+                        [class.today]="day.isToday"
+                        [class.has-leave]="getLeavesForDate(day.date, myApprovedLeaves).length > 0"
+                        [ngClass]="getLeavesForDate(day.date, myApprovedLeaves).length > 0 ? 'leave-' + getLeavesForDate(day.date, myApprovedLeaves)[0].leaveType.toLowerCase() : ''">
+                        <span class="day-number">{{day.dayNumber}}</span>
+                        <div class="leave-content" *ngIf="getLeavesForDate(day.date, myApprovedLeaves).length > 0">
+                            <div class="leave-status-text">
+                                <mat-icon>task_alt</mat-icon>
+                                <span>Leave request approved</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Requests / History Tab -->
+        <div *ngIf="activeTab === 'all-requests'" class="all-requests-tab">
+            <div class="search-filters">
+                <div class="search-box">
+                    <mat-icon>person_search</mat-icon>
+                    <input type="text" placeholder="Search by name..." [(ngModel)]="historySearchName"
+                        (input)="filterHistory()">
+                </div>
+                <div class="search-box">
+                    <mat-icon>filter_list</mat-icon>
+                    <input type="text" placeholder="Search by leave type or reason..." [(ngModel)]="historySearchType"
+                        (input)="filterHistory()">
+                </div>
+            </div>
+
+            <div class="requests-list">
+                <div class="request-card history" *ngFor="let request of filteredHistory">
+                    <div class="request-header">
+                        <div class="requester-profile">
+                            <div class="avatar">{{request.requester?.prenom?.charAt(0)}}</div>
+                            <div class="requester-info">
+                                <h4>{{request.requester?.prenom}} {{request.requester?.nom}}</h4>
+                                <span>{{request.requester?.departement}}</span>
+                            </div>
+                        </div>
+                        <span class="status-badge" [ngClass]="getStatusClass(request.status)">
+                            {{request.status}}
+                        </span>
+                    </div>
+
+                    <div class="request-body">
+                        <div class="request-type">
+                            <mat-icon>{{request.leaveType === 'SICK' ? 'medical_services' : 'event'}}</mat-icon>
+                            <span>{{getLeaveTypeLabel(request.leaveType)}}</span>
+                        </div>
+                        <div class="date-range">
+                            <mat-icon>date_range</mat-icon>
+                            <span>{{formatDate(request.startDate)}} - {{formatDate(request.endDate)}}</span>
+                            <span class="total-days">({{request.totalDays}} days)</span>
+                        </div>
+                        <p class="reason" *ngIf="request.reason">"{{request.reason}}"</p>
+
+                        <div class="approver-info" *ngIf="request.approver">
+                            <mat-icon>person</mat-icon>
+                            <span>Processed by: {{request.approver.prenom}} {{request.approver.nom}}</span>
+                        </div>
+
+                        <!-- Attached Document Section -->
+                        <div class="attachment-highlight" *ngIf="request.attachmentPath">
+                            <div class="attachment-header">
+                                <mat-icon>article</mat-icon>
+                                <span>Attached Document</span>
+                            </div>
+                            <div class="attachment-actions">
+                                <button class="btn-view" (click)="viewAttachment(request.attachmentPath)">
+                                    <mat-icon>visibility</mat-icon> View
+                                </button>
+                                <a [href]="getAttachmentUrl(request.attachmentPath, true)" download
+                                    class="btn-download">
+                                    <mat-icon>download</mat-icon> Download
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="request-actions"
+                        *ngIf="request.status === 'APPROVED' && (isManagerOfRequest(request) || isRHOrAdmin())">
+                        <button class="btn-cancel" (click)="cancelRequest(request)">
+                            <mat-icon>block</mat-icon> Revoke/Cancel Approved Leave
+                        </button>
+                    </div>
+                </div>
+
+                <div class="empty-state" *ngIf="filteredHistory.length === 0">
+                    <mat-icon>history_toggle_off</mat-icon>
+                    <p>No history records found.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Request Modal -->
+        <div class="modal-overlay" *ngIf="showRequestForm" (click)="closeRequestForm()">
+            <div class="modal-content" (click)="$event.stopPropagation()">
+                <div class="modal-header">
+                    <h2><mat-icon>add_circle</mat-icon> New Leave Request</h2>
+                    <button class="btn-close" (click)="closeRequestForm()">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Leave Type *</label>
+                        <select [(ngModel)]="newRequest.leaveType">
+                            <option *ngFor="let type of leaveTypes" [value]="type">
+                                {{getLeaveTypeLabel(type)}}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="balance-info"
+                        *ngIf="newRequest.leaveType === 'ANNUAL' || newRequest.leaveType === 'SICK'"
+                        style="background-color: rgba(63, 81, 181, 0.1); padding: 10px; border-radius: 8px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; color: var(--text-primary);">
+                        <mat-icon style="color: var(--primary-color);">account_balance_wallet</mat-icon>
+                        <span *ngIf="newRequest.leaveType === 'ANNUAL'">Available Balance: <strong>{{annualBalance |
+                                number:'1.0-2'}} days</strong></span>
+                        <span *ngIf="newRequest.leaveType === 'SICK'">Available Balance: <strong>{{sickBalance |
+                                number:'1.0-1'}} days</strong></span>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date *</label>
+                            <div class="date-group" style="display: flex; gap: 8px;">
+                                <input type="date" [(ngModel)]="newRequest.startDate" style="flex: 2;">
+                                <select [(ngModel)]="newRequest.startHalfDay" style="flex: 1;"
+                                    [disabled]="!newRequest.startDate">
+                                    <option value="MORNING">Morning</option>
+                                    <option value="AFTERNOON">Afternoon</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>End Date *</label>
+                            <div class="date-group" style="display: flex; gap: 8px;">
+                                <input type="date" [(ngModel)]="newRequest.endDate" style="flex: 2;">
+                                <select [(ngModel)]="newRequest.endHalfDay" style="flex: 1;"
+                                    [disabled]="!newRequest.endDate">
+                                    <option value="MORNING">Morning</option>
+                                    <option value="AFTERNOON">Afternoon</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="total-summary"
+                        style="margin-bottom: 20px; padding: 10px; background: #eef2ff; border-radius: 8px; text-align: center; color: #4338ca; font-weight: 500;"
+                        *ngIf="calculateTotalPreview() > 0">
+                        <mat-icon
+                            style="vertical-align: middle; font-size: 20px; height: 20px; width: 20px; margin-right: 5px;">schedule</mat-icon>
+                        Total Duration: {{calculateTotalPreview()}} days
+                    </div>
+                    <div class="form-group">
+                        <label>Reason</label>
+                        <textarea [(ngModel)]="newRequest.reason" rows="3"
+                            placeholder="Optional reason for your leave request"></textarea>
+                    </div>
+                    <div class="form-group" *ngIf="newRequest.leaveType === 'SICK'">
+                        <label>Medical Certificate / Evidence (Optional)</label>
+                        <div class="file-upload-wrapper">
+                            <input type="file" id="leaveAttachment" (change)="onFileSelected($event)"
+                                accept=".pdf,.png,.jpg,.jpeg">
+                            <div class="file-hint">Accepted formats: PDF, PNG, JPG (Max 5MB)</div>
+                        </div>
+                    </div>
+                    <div class="info-box">
+                        <mat-icon>info</mat-icon>
+                        <span>Work hours are 8:30 - 18:00. Your request will be sent to your manager for
+                            approval.</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" (click)="closeRequestForm()">Cancel</button>
+                    <button class="btn-primary" (click)="submitRequest()">
+                        <mat-icon>send</mat-icon> Submit Request
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reject Modal -->
+        <div class="modal-overlay" *ngIf="showRejectModal" (click)="closeRejectModal()">
+            <div class="modal-content small" (click)="$event.stopPropagation()">
+                <div class="modal-header">
+                    <h2><mat-icon>cancel</mat-icon> Reject Request</h2>
+                    <button class="btn-close" (click)="closeRejectModal()">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Reason for Rejection</label>
+                        <textarea [(ngModel)]="rejectReason" rows="3"
+                            placeholder="Please provide a reason for rejecting this request"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" (click)="closeRejectModal()">Cancel</button>
+                    <button class="btn-reject" (click)="confirmReject()">
+                        <mat-icon>close</mat-icon> Reject Request
+                    </button>
+                </div>
+            </div>
+        </div>

@@ -1,0 +1,141 @@
+@startuml Sequence_Performance_Cycle
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Cycle d'Évaluation Performance\nSIMEG Platform
+
+actor "RH" as RH
+actor "Manager" as Manager
+actor "Employé" as Emp
+participant "Frontend\n(Angular)" as FE
+participant "CampaignController" as CC
+participant "EvaluationController" as EC
+participant "EvaluationService" as ES
+participant "NotificationService" as NS
+database "MySQL" as DB
+
+== 1. Lancement Campagne (RH) ==
+
+RH -> FE: Créer nouvelle campagne
+activate FE
+
+FE -> CC: POST /api/campaigns\n{title, dates}
+activate CC
+
+CC -> DB: deactivateAllCampaigns()
+CC -> DB: save(Campaign)\n{status: ACTIVE, isActive: true}
+
+CC -> NS: notifyAllManagers("Nouvelle campagne lancée")
+NS -> NS: broadcastNotification()
+
+CC --> FE: 201 Created
+deactivate CC
+
+FE --> RH: "Campagne lancée"
+deactivate FE
+
+== 2. Définition Objectifs (Manager) ==
+
+Manager -> FE: Définir objectifs pour équipe
+activate FE
+
+FE -> EC: POST /api/evaluations/objectives\n{employeeId, objectifs[]}
+activate EC
+
+loop Pour chaque employé
+    EC -> ES: createObjectives(employeeId, campaignId, objectifs)
+    activate ES
+    
+    ES -> DB: save(Evaluation)\n{status: DRAFT}
+    
+    loop Pour chaque objectif
+        ES -> DB: save(Objectif)\n{titre, poids, priorite}
+    end
+    
+    ES -> NS: notifyEmployee(employeeId, "Objectifs définis")
+    
+    ES --> EC: Evaluation created
+    deactivate ES
+end
+
+EC --> FE: 200 OK
+deactivate EC
+
+FE --> Manager: "Objectifs définis"
+deactivate FE
+
+== 3. Auto-Évaluation (Employé) ==
+
+Emp -> FE: Consulter mes objectifs
+activate FE
+
+FE -> EC: GET /api/evaluations/my?campaignId=X
+EC -> DB: findByEmployeeAndCampaign()
+DB --> EC: Evaluation + Objectifs
+EC --> FE: Evaluation
+FE --> Emp: Afficher formulaire
+
+Emp -> FE: Saisir auto-évaluation
+FE -> EC: PUT /api/evaluations/{id}\n{autoEvalComments, scores[]}
+activate EC
+
+EC -> ES: submitAutoEvaluation(id, dto)
+activate ES
+
+loop Pour chaque objectif
+    ES -> DB: update(Objectif)\n{score, commentaire}
+end
+
+ES -> DB: update(Evaluation)\n{status: IN_PROGRESS}
+
+ES -> NS: notifyManager("Auto-évaluation soumise")
+
+ES --> EC: Evaluation updated
+deactivate ES
+
+EC --> FE: 200 OK
+deactivate EC
+
+FE --> Emp: "Auto-évaluation enregistrée"
+deactivate FE
+
+== 4. Évaluation Finale (Manager) ==
+
+Manager -> FE: Évaluer employé
+activate FE
+
+FE -> EC: GET /api/evaluations/{id}
+EC --> FE: Evaluation + autoEval + objectifs
+FE --> Manager: Formulaire avec auto-éval
+
+Manager -> FE: Saisir notes et commentaires
+
+FE -> EC: PUT /api/evaluations/{id}/submit\n{scores[], managerComments, noteFinale}
+activate EC
+
+EC -> ES: submitEvaluation(id, dto)
+activate ES
+
+loop Pour chaque objectif
+    ES -> DB: update(Objectif)\n{score: managerScore}
+end
+
+ES -> ES: calculateFinalScore()
+note right: noteFinale = Σ(score × poids) / Σpoids
+
+ES -> DB: update(Evaluation)\n{status: SUBMITTED, noteFinale, submittedAt}
+
+ES -> NS: notifyEmployee("Évaluation finalisée")
+ES -> NS: notifySupervisor("Évaluation à valider")
+
+ES --> EC: Evaluation submitted
+deactivate ES
+
+EC --> FE: 200 OK
+deactivate EC
+
+FE --> Manager: "Évaluation soumise"
+deactivate FE
+
+@enduml

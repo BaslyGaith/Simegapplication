@@ -1,0 +1,324 @@
+<div class="head-title">
+    <div class="left">
+        <h1><mat-icon>auto_stories</mat-icon> Platform Functionality Guide</h1>
+        <p class="subtitle">Complete documentation on ERP modules, roles, and technical architecture.</p>
+    </div>
+</div>
+
+<div class="guide-container">
+    <!-- SECTION 1: IDENTITY -->
+    <div class="section identity-section fade-in">
+        <div class="identity-card">
+            <div class="identity-badge">ERP & HCM BRIDGE</div>
+            <h2>SIMEG Project Identity</h2>
+            <p class="main-desc">
+                SIMEG is a premium <b>Enterprise Resource Planning (ERP)</b> and <b>Human Capital Management (HCM)</b>
+                platform.
+                It is specifically engineered to bridge the gap between administrative HR duties and operational project
+                productivity.
+            </p>
+            <div class="identity-grid">
+                <div class="id-item">
+                    <mat-icon>business</mat-icon>
+                    <div>
+                        <h4>Dedicated For</h4>
+                        <p>Medium-sized companies needing to manage employee lifecycles alongside complex technical
+                            projects.</p>
+                    </div>
+                </div>
+                <div class="id-item">
+                    <mat-icon>center_focus_strong</mat-icon>
+                    <div>
+                        <h4>Main Goal</h4>
+                        <p>Centralize the "Life of an Employee" (Leaves, Performance) and the "Work of an Employee"
+                            (Tasks, Projects) into a single source of truth.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: ROLES & EXPESSIONS -->
+    <div class="section-header">
+        <mat-icon>admin_panel_settings</mat-icon>
+        <h3>Functional Role Ecosystem</h3>
+    </div>
+    <div class="role-grid">
+        <div class="role-card" *ngFor="let role of roles">
+            <div class="role-card-header" [style.background-color]="role.color">
+                <mat-icon>{{ role.icon }}</mat-icon>
+                <h3>{{ role.name }}</h3>
+            </div>
+            <div class="role-card-body">
+                <p class="role-desc">{{ role.description }}</p>
+                <div class="functionality-list">
+                    <div class="func-item" *ngFor="let func of role.functionalities">
+                        <div class="func-dot" [style.background-color]="role.color"></div>
+                        <div class="func-content">
+                            <span class="func-title">{{ func.title }}</span>
+                            <span class="func-desc">{{ func.desc }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 3: MODULE TECHNICAL DESCRIPTION -->
+    <div class="section-header">
+        <mat-icon>extension</mat-icon>
+        <h3>Core Architecture Modules</h3>
+    </div>
+    <div class="modules-grid">
+        <div class="module-box">
+            <div class="module-icon hr"><mat-icon>groups</mat-icon></div>
+            <h4>HR & Hierarchy</h4>
+            <ul>
+                <li>Strict N+1 Hierarchical Model.</li>
+                <li>Automatic Approver identification based on supervisor links.</li>
+                <li>Dynamic OrgChart visualization for global transparency.</li>
+            </ul>
+        </div>
+        <div class="module-box">
+            <div class="module-icon leave"><mat-icon>event_available</mat-icon></div>
+            <h4>Leave Management</h4>
+            <ul>
+                <li>Supports Half-Days (Morning/Afternoon).</li>
+                <li>Automatic balance deduction & file attachments (Certificates).</li>
+                <li>Real-time notification workflow from Employee to Manager.</li>
+            </ul>
+        </div>
+        <div class="module-box">
+            <div class="module-icon project"><mat-icon>assignment</mat-icon></div>
+            <h4>Projects & Kanban</h4>
+            <ul>
+                <li>Hierarchical tracking: Project → Task → SubTask.</li>
+                <li>Audit trails: Full history log for every status transition.</li>
+                <li>Automatic team member task distribution logic.</li>
+            </ul>
+        </div>
+        <div class="module-box">
+            <div class="module-icon perf"><mat-icon>auto_graph</mat-icon></div>
+            <h4>Performance Cycles</h4>
+            <ul>
+                <li>HR-driven campaign launches.</li>
+                <li>Manager-defined KPIs and Objectives.</li>
+                <li>Periodical scoring with objective-based results.</li>
+            </ul>
+        </div>
+        <div class="module-box">
+            <div class="module-icon chat"><mat-icon>chat</mat-icon></div>
+            <h4>Internal Chat System</h4>
+            <ul>
+                <li>Real-time messaging between team members.</li>
+                <li>WebSocket-powered instant delivery.</li>
+                <li>Message history and conversation threads.</li>
+            </ul>
+        </div>
+        <div class="module-box">
+            <div class="module-icon ai"><mat-icon>smart_toy</mat-icon></div>
+            <h4>AI Chatbot Assistant</h4>
+            <ul>
+                <li>Intelligent platform guidance and Q&A.</li>
+                <li>Direct access to system modules.</li>
+                <li>Natural language query support.</li>
+            </ul>
+        </div>
+        <div class="module-box">
+            <div class="module-icon history"><mat-icon>history</mat-icon></div>
+            <h4>Audit Trail & History</h4>
+            <ul>
+                <li>Complete task status transition logging.</li>
+                <li>Project modification and version tracking.</li>
+                <li>Leave request processing audit trail.</li>
+                <li>Login history with IP and device tracking.</li>
+                <li>Team membership change logs.</li>
+                <li>Hierarchy reassignment history.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- SECTION 4: STATE-OF-THE-ART IMPROVEMENTS -->
+    <div class="section-header">
+        <mat-icon>rocket_launch</mat-icon>
+        <h3>Proposed "State of the Art" Enhancements</h3>
+    </div>
+    <div class="pfe-improvements">
+        <div class="tech-improvement" *ngFor="let imp of ameliorations">
+            <div class="imp-tag tech">{{ imp.type }}</div>
+            <div class="imp-header">
+                <mat-icon>{{ imp.icon }}</mat-icon>
+                <h4>{{ imp.title }}</h4>
+            </div>
+            <p>{{ imp.desc }}</p>
+        </div>
+    </div>
+
+    <!-- SECTION 5: DETAILED SCREEN ACCESS & ACTIONS -->
+    <div class="section-header">
+        <mat-icon>dashboard</mat-icon>
+        <h3>Detailed Module Access & Actions</h3>
+    </div>
+    <div class="screens-table-wrapper fade-in">
+        <table class="screens-table">
+            <thead>
+                <tr>
+                    <th>Module Screen</th>
+                    <th>Role Visibility</th>
+                    <th>Utility & Purpose</th>
+                    <th>Critical Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let screen of screens">
+                    <td><b>{{ screen.name }}</b></td>
+                    <td><span class="role-chip">{{ screen.roles }}</span></td>
+                    <td>{{ screen.utility }}</td>
+                    <td class="action-cell">{{ screen.actions }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- SECTION 6: UML DATA ARCHITECTURE -->
+    <div class="section-header">
+        <mat-icon>account_tree</mat-icon>
+        <h3>UML Data Architecture (Class Diagram Logic)</h3>
+    </div>
+    <div class="entities-grid">
+        <div class="entity-card" *ngFor="let ent of entities">
+            <div class="entity-header">{{ ent.name }}</div>
+            <div class="entity-attrs">
+                <span class="attr-tag" *ngFor="let attr of ent.attr.split(', ')">{{ attr }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 7: PFE LOGIC & SEQUENCE DIAGRAMS -->
+    <div class="section-header">
+        <mat-icon>schema</mat-icon>
+        <h3>PFE Logic & Sequence Diagrams</h3>
+    </div>
+    <div class="diagram-logic-grid">
+        <div class="logic-card" *ngFor="let diag of diagrams">
+            <div class="logic-header">
+                <span class="logic-title">{{ diag.name }}</span>
+            </div>
+            <div class="logic-body">
+                <div class="logic-row">
+                    <span class="label">Actors:</span>
+                    <span class="value">{{ diag.actors }}</span>
+                </div>
+                <div class="logic-row">
+                    <span class="label">Technical Flow:</span>
+                    <span class="value">{{ diag.steps }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 8: TECHNICAL FOUNDATION WITH EXACT VERSIONS -->
+    <div class="tech-stack-section">
+        <div class="section-title">
+            <mat-icon>layers</mat-icon>
+            <h3>Technical Foundation (Exact Versions)</h3>
+        </div>
+        <div class="tech-grid-detailed">
+            <div class="tech-card">
+                <div class="tech-logo angular">A</div>
+                <div class="tech-info">
+                    <span class="tech-name">Angular</span>
+                    <span class="tech-version">v{{ techStack.angular.version }}</span>
+                    <span class="tech-desc">{{ techStack.angular.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo spring"><mat-icon>bolt</mat-icon></div>
+                <div class="tech-info">
+                    <span class="tech-name">Spring Boot</span>
+                    <span class="tech-version">v{{ techStack.springBoot.version }}</span>
+                    <span class="tech-desc">{{ techStack.springBoot.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo java">J</div>
+                <div class="tech-info">
+                    <span class="tech-name">Java</span>
+                    <span class="tech-version">{{ techStack.java.version }}</span>
+                    <span class="tech-desc">{{ techStack.java.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo mysql"><mat-icon>storage</mat-icon></div>
+                <div class="tech-info">
+                    <span class="tech-name">MySQL</span>
+                    <span class="tech-version">v{{ techStack.mysql.version }}</span>
+                    <span class="tech-desc">{{ techStack.mysql.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo security"><mat-icon>shield</mat-icon></div>
+                <div class="tech-info">
+                    <span class="tech-name">Spring Security</span>
+                    <span class="tech-version">v{{ techStack.springSecurity.version }}</span>
+                    <span class="tech-desc">{{ techStack.springSecurity.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo jwt"><mat-icon>lock</mat-icon></div>
+                <div class="tech-info">
+                    <span class="tech-name">JWT (jjwt)</span>
+                    <span class="tech-version">v{{ techStack.jwt.version }}</span>
+                    <span class="tech-desc">{{ techStack.jwt.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo websocket"><mat-icon>sensors</mat-icon></div>
+                <div class="tech-info">
+                    <span class="tech-name">WebSocket</span>
+                    <span class="tech-version">{{ techStack.websocket.version }}</span>
+                    <span class="tech-desc">{{ techStack.websocket.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo redis"><mat-icon>memory</mat-icon></div>
+                <div class="tech-info">
+                    <span class="tech-name">Redis Cache</span>
+                    <span class="tech-version">{{ techStack.redis.version }}</span>
+                    <span class="tech-desc">{{ techStack.redis.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo typescript">TS</div>
+                <div class="tech-info">
+                    <span class="tech-name">TypeScript</span>
+                    <span class="tech-version">v{{ techStack.typescript.version }}</span>
+                    <span class="tech-desc">{{ techStack.typescript.desc }}</span>
+                </div>
+            </div>
+            <div class="tech-card">
+                <div class="tech-logo material"><mat-icon>design_services</mat-icon></div>
+                <div class="tech-info">
+                    <span class="tech-name">Angular Material</span>
+                    <span class="tech-version">v{{ techStack.materialUI.version }}</span>
+                    <span class="tech-desc">{{ techStack.materialUI.desc }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 9: PFE REPORT STRUCTURE -->
+    <div class="section-header">
+        <mat-icon>menu_book</mat-icon>
+        <h3>PFE Report Structure (6 Chapters)</h3>
+    </div>
+    <div class="pfe-chapters-grid">
+        <div class="chapter-card" *ngFor="let ch of pfeChapters">
+            <div class="chapter-num">{{ ch.num }}</div>
+            <div class="chapter-info">
+                <h4>{{ ch.title }}</h4>
+                <p>{{ ch.content }}</p>
+            </div>
+        </div>
+    </div>
+</div>

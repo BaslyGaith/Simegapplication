@@ -1,0 +1,129 @@
+@startuml Sequence_Team_Management
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Gestion des Équipes\nSIMEG Platform
+
+actor "Admin" as Admin
+participant "Frontend\n(Angular)" as FE
+participant "EquipeController" as EC
+participant "EquipeService" as ES
+participant "OrgChartService" as OCS
+participant "NotificationService" as NS
+database "MySQL" as DB
+
+== 1. Création d'Équipe ==
+
+Admin -> FE: Formulaire "Nouvelle Équipe"
+activate FE
+
+FE -> FE: Sélectionner Chef et Director
+
+FE -> EC: POST /api/equipes\n{nom, desc, chefId, directorId, departement}
+activate EC
+
+EC -> ES: createEquipe(dto)
+activate ES
+
+ES -> DB: save(Equipe)
+DB --> ES: Equipe created
+
+ES -> DB: save(EquipeHistorique)\n{type: CREATION}
+
+ES -> OCS: updateHierarchy(chefId, directorId)
+activate OCS
+OCS -> DB: updateSupervisor(chefId, directorId)
+OCS --> ES: updated
+deactivate OCS
+
+ES -> NS: notifyChef(chefId, "Vous êtes chef d'équipe")
+ES -> NS: notifyDirector(directorId, "Nouvelle équipe assignée")
+
+ES --> EC: Equipe
+deactivate ES
+
+EC --> FE: 201 Created
+deactivate EC
+
+FE --> Admin: "Équipe créée"
+deactivate FE
+
+== 2. Ajout de Membres ==
+
+Admin -> FE: Ajouter membre à équipe
+activate FE
+
+FE -> EC: PUT /api/equipes/{id}/members\n{userId}
+activate EC
+
+EC -> ES: addMember(teamId, userId)
+activate ES
+
+ES -> DB: findById(userId)
+DB --> ES: Utilisateur
+
+ES -> OCS: assignToTeam(userId, teamId, chefId)
+activate OCS
+OCS -> DB: updateSupervisor(userId, chefId)
+OCS -> DB: save(HierarchyHistory)\n{oldSupervisor, newSupervisor}
+OCS --> ES: updated
+deactivate OCS
+
+ES -> DB: save(EquipeHistorique)\n{type: MEMBER_ADDED, description: userName}
+
+ES -> NS: notifyUser(userId, "Vous avez rejoint l'équipe")
+ES -> NS: notifyChef(chefId, "Nouveau membre")
+
+ES --> EC: Equipe updated
+deactivate ES
+
+EC --> FE: 200 OK
+deactivate EC
+
+FE --> Admin: "Membre ajouté"
+deactivate FE
+
+== 3. Changement de Chef ==
+
+Admin -> FE: Changer chef d'équipe
+activate FE
+
+FE -> EC: PUT /api/equipes/{id}/chef\n{newChefId}
+activate EC
+
+EC -> ES: updateChef(teamId, newChefId)
+activate ES
+
+ES -> DB: findById(teamId)
+DB --> ES: Equipe (avec oldChef)
+
+ES -> DB: update(Equipe)\n{chef_id: newChefId}
+
+ES -> DB: save(EquipeHistorique)\n{type: CHEF_CHANGE}
+
+ES -> OCS: updateTeamHierarchy(teamId, newChefId)
+activate OCS
+
+loop Pour chaque membre
+    OCS -> DB: updateSupervisor(memberId, newChefId)
+    OCS -> DB: save(HierarchyHistory)
+end
+
+OCS --> ES: updated
+deactivate OCS
+
+ES -> NS: notifyOldChef("Vous n'êtes plus chef")
+ES -> NS: notifyNewChef("Vous êtes le nouveau chef")
+ES -> NS: notifyMembers("Nouveau chef d'équipe")
+
+ES --> EC: Equipe
+deactivate ES
+
+EC --> FE: 200 OK
+deactivate EC
+
+FE --> Admin: "Chef modifié"
+deactivate FE
+
+@enduml

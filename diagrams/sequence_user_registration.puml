@@ -1,0 +1,109 @@
+@startuml Sequence_User_Registration
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Inscription Utilisateur\nSIMEG Platform
+
+actor "Admin/RH" as Admin
+participant "Frontend\n(Angular)" as FE
+participant "UtilisateurController" as UC
+participant "UtilisateurService" as US
+participant "PasswordEncoder" as PE
+participant "MailService" as MS
+database "MySQL" as DB
+
+Admin -> FE: Ouvrir "Gestion Utilisateurs"
+activate FE
+
+FE --> Admin: Formulaire nouveau utilisateur
+
+Admin -> FE: Remplir formulaire\n{nom, prenom, email, type, poste, supervisorId}
+
+FE -> FE: validateForm()
+
+FE -> UC: POST /api/utilisateurs\n{userDto}
+activate UC
+
+UC -> US: createUser(dto, createdBy)
+activate US
+
+US -> DB: findByEmail(email)
+activate DB
+DB --> US: null (ou existant)
+deactivate DB
+
+alt Email déjà utilisé
+    US --> UC: throw EmailAlreadyExistsException
+    UC --> FE: 409 Conflict\n"Email déjà utilisé"
+    FE --> Admin: Erreur affichée
+else Email disponible
+    US -> US: generateTemporaryPassword()
+    
+    US -> PE: encode(tempPassword)
+    activate PE
+    PE --> US: hashedPassword
+    deactivate PE
+    
+    US -> DB: save(Utilisateur)\n{status: true, soldeConge: 22}
+    activate DB
+    DB --> US: Utilisateur created
+    deactivate DB
+    
+    US -> MS: sendWelcomeEmail(email, tempPassword)
+    activate MS
+    MS -> MS: buildEmail(template, data)
+    MS -> MS: send()
+    MS --> US: sent
+    deactivate MS
+    
+    US --> UC: Utilisateur
+    deactivate US
+    
+    UC --> FE: 201 Created\n{utilisateur}
+    deactivate UC
+    
+    FE -> FE: refreshUserList()
+    FE --> Admin: "Utilisateur créé - Email envoyé"
+end
+
+deactivate FE
+
+== Premier Login ==
+
+actor "Nouvel Utilisateur" as NewUser
+
+NewUser -> FE: Login avec tempPassword
+activate FE
+
+FE -> UC: POST /api/auth/login
+UC --> FE: 200 OK + flag: mustChangePassword
+
+FE --> NewUser: Modal "Changez votre mot de passe"
+
+NewUser -> FE: Saisir nouveau mot de passe
+
+FE -> UC: PUT /api/auth/change-password\n{oldPassword, newPassword}
+activate UC
+
+UC -> US: changePassword(userId, oldPwd, newPwd)
+activate US
+
+US -> PE: matches(oldPwd, stored)
+PE --> US: true
+
+US -> PE: encode(newPassword)
+PE --> US: newHashedPassword
+
+US -> DB: update(Utilisateur)\n{password, mustChangePassword: false}
+
+US --> UC: OK
+deactivate US
+
+UC --> FE: 200 OK
+deactivate UC
+
+FE --> NewUser: "Mot de passe modifié"
+deactivate FE
+
+@enduml

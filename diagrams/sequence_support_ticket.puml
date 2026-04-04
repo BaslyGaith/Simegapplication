@@ -1,0 +1,140 @@
+@startuml Sequence_Support_Ticket
+!theme plain
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title Diagramme de Séquence - Système de Support (Réclamation)\nSIMEG Platform
+
+actor "Utilisateur" as User
+actor "Support Team" as Support
+participant "Frontend\n(Angular)" as FE
+participant "SupportController" as SC
+participant "SupportService" as SS
+participant "NotificationService" as NS
+database "MySQL" as DB
+
+== Création Ticket ==
+
+User -> FE: Ouvrir "Global Support"
+activate FE
+
+FE --> User: Formulaire nouveau ticket
+
+User -> FE: Remplir et soumettre\n{title, description, type, priority}
+
+FE -> SC: POST /api/support/tickets\n{ticketDto}
+activate SC
+
+SC -> SS: createTicket(dto, reporterId)
+activate SS
+
+SS -> DB: save(Reclamation)\n{status: "OPEN", createdAt: now}
+DB --> SS: Reclamation saved
+
+SS -> NS: notifySupportTeam("Nouveau ticket: " + title)
+activate NS
+NS -> NS: findSupportMembers()
+NS -> NS: broadcastNotification()
+NS --> SS: notified
+deactivate NS
+
+SS --> SC: Reclamation
+deactivate SS
+
+SC --> FE: 201 Created
+deactivate SC
+
+FE --> User: "Ticket créé - #" + ticketId
+deactivate FE
+
+== Assignation du Ticket ==
+
+Support -> FE: Voir tickets non assignés
+activate FE
+
+FE -> SC: GET /api/support/tickets?status=OPEN
+SC -> DB: findByStatus(OPEN)
+DB --> SC: List<Reclamation>
+SC --> FE: tickets[]
+FE --> Support: Liste des tickets
+
+Support -> FE: Assigner à moi-même
+
+FE -> SC: PUT /api/support/tickets/{id}/assign\n{assigneeId}
+activate SC
+
+SC -> SS: assignTicket(ticketId, assigneeId)
+activate SS
+
+SS -> DB: update(Reclamation)\n{assignedTo, status: "IN_PROGRESS"}
+
+SS -> NS: notifyReporter(reporterId, "Ticket pris en charge")
+
+SS --> SC: Reclamation updated
+deactivate SS
+
+SC --> FE: 200 OK
+deactivate SC
+
+FE --> Support: "Ticket assigné"
+deactivate FE
+
+== Résolution du Ticket ==
+
+Support -> FE: Résoudre ticket
+activate FE
+
+FE --> Support: Modal saisie résolution
+
+Support -> FE: Saisir résolution et confirmer
+
+FE -> SC: PUT /api/support/tickets/{id}/resolve\n{resolution}
+activate SC
+
+SC -> SS: resolveTicket(ticketId, resolution)
+activate SS
+
+SS -> DB: update(Reclamation)\n{status: "RESOLVED", resolution, resolvedAt: now}
+
+SS -> NS: notifyReporter(reporterId, "Votre ticket a été résolu")
+activate NS
+NS -> NS: createNotification()
+NS -> NS: pushWebSocket()
+NS --> SS: notified
+deactivate NS
+
+SS --> SC: Reclamation resolved
+deactivate SS
+
+SC --> FE: 200 OK
+deactivate SC
+
+FE --> Support: "Ticket résolu"
+deactivate FE
+
+== Réouverture (si non satisfait) ==
+
+User -> FE: Réouvrir ticket
+activate FE
+
+FE -> SC: PUT /api/support/tickets/{id}/reopen\n{reason}
+activate SC
+
+SC -> SS: reopenTicket(ticketId, reason)
+activate SS
+
+SS -> DB: update(Reclamation)\n{status: "REOPENED"}
+SS -> DB: save(TicketComment)\n{reason}
+
+SS -> NS: notifyAssignee("Ticket réouvert")
+
+SS --> SC: Reclamation reopened
+deactivate SS
+
+SC --> FE: 200 OK
+deactivate SC
+
+FE --> User: "Ticket réouvert"
+deactivate FE
+
+@enduml
