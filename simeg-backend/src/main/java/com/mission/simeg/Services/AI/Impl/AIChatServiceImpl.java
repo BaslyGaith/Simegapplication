@@ -236,10 +236,8 @@ public class AIChatServiceImpl implements AIChatService {
             }
         }
 
-        String simulationNote = isFrench ? "\n\n(Note: Assistant SIMEG Smart Simulation)"
-                : "\n\n(Note: SIMEG Smart AI Simulation)";
         return AIChatResponse.builder()
-                .response(res.toString() + simulationNote)
+                .response(res.toString())
                 .suggestedActions(actions)
                 .build();
     }

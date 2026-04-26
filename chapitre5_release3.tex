@@ -1,152 +1,624 @@
 % ============================================
-% CHAPITRE 5 : RELEASE 3 - CAPITAL HUMAIN ET INTELLIGENCE MÉTIER
+% CHAPITRE 5 : RELEASE 3 - CAPITAL HUMAIN ET PERFORMANCE
 % ============================================
 
-\chapter{Release 3 : Capital Humain et Intelligence Métier}
+\chapter{Release 3 : Capital Humain et Performance}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.5pt}
 
 \section{Introduction}
-La Release 3 finalise l'intelligence métier de SIMEG en intégrant la gestion du capital humain et le développement des talents. Son ambition est de transformer l'activité quotidienne des collaborateurs en indicateurs de performance (KPI) objectifs, tout en automatisant les processus RH critiques comme la gestion des absences et les cycles d'évaluation annuels. Cette release introduit également la première couche d'intelligence artificielle prédictive via l'analyse de risque des congés.
+La Release 3 intègre l'intelligence RH de SIMEG en couvrant la gestion du capital humain sous deux axes majeurs : l'automatisation des processus d'absence et les cycles d'évaluation des performances. Un troisième volet, l'administration RH avancée, clôt cette release en offrant aux responsables des Ressources Humaines un panneau centralisé de pilotage. L'enjeu est de transformer les flux RH quotidiens en indicateurs de performance (KPI) objectifs, corrélés aux données opérationnelles des projets de la Release 2.
 
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Backlog de la Release 3}
-Ce jalon se concentre sur la valorisation du capital humain et l'aide à la décision managériale.
+% ─────────────────────────────────────────────────────────────────────────────
+Ce jalon se concentre sur la valorisation et le pilotage du capital humain.
 
 \begin{table}[H]
     \centering
-    \caption{Backlog de la Release 3 - Capital Humain \& Performance}
+    \caption{Backlog global de la Release 3}
     \label{tab:backlog_r3}
     \renewcommand{\arraystretch}{1.5}
     \rowcolors{2}{white}{vermegtablegray}
-    \begin{tabular}{|c|p{8.5cm}|c|c|}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8.5cm}|c|}
         \hline
-        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorité}} & \textbf{\textcolor{white}{Sprint}} \\
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Sprint}} \\
         \hline
-        US11 & Soumettre une demande de congé avec calcul automatique des soldes & Haute & S7 \\
+        US11 & Soumettre, suivre et valider des demandes de congés (annuel, maladie, exceptionnel) & S7 \\
         \hline
-        US12 & Valider les congés avec aide à la décision (Analyse de Risque IA) & Haute & S7--S8 \\
+        US12 & Déclencher l'analyse IA de risque sur une demande de congé (score d'impact projet) & S7 \\
         \hline
-        US13 & Créer et piloter des campagnes de performance annuelles & Haute & S8 \\
+        US13 & Créer et piloter des campagnes d'évaluation de performance & S8 \\
         \hline
-        US14 & Noter les collaborateurs selon des objectifs SMART & Haute & S9 \\
+        US14 & Évaluer les collaborateurs selon des objectifs SMART pondérés & S8 \\
         \hline
-        US19 & Administration RH avancée : pilotage des carrières \& configs & Haute & S9 \\
+        US15 & Administrer les données RH des collaborateurs (HR Administration) & S9 \\
         \hline
-    \end{tabular}
+    \end{tabular}%
+    }
 \end{table}
 
-\section{Conception RH \& Performance}
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conception Générale de la Release 3}
+% ─────────────────────────────────────────────────────────────────────────────
+La modélisation RH articule les temps d'absence (\texttt{LeaveRequest}), les évaluations structurées (\texttt{Evaluation}, \texttt{PerformanceCampaign}) et les objectifs SMART individuels (\texttt{PerformanceObjective}).
 
-\subsection{Architecture de l'Analyse de Risque (IA)}
-L'innovation majeure de ce module réside dans le service \texttt{LeaveRiskAnalysis}. Ce moteur corrèle en temps réel le planning des congés avec le backlog des tâches opérationnelles (Release 2) pour générer un \textit{Impact Score}.
-
+\subsection{Diagramme de Classe}
 \begin{figure}[H]
     \centering
-    \resizebox{0.65\textwidth}{!}{
+    \resizebox{\textwidth}{!}{
         \begin{tikzpicture}[
             font=\sffamily\scriptsize,
-            class/.style={rectangle, draw=vermegred, fill=white, line width=1.3pt, minimum width=3.5cm, minimum height=1cm, rounded corners=5pt, align=center}
+            class/.style={rectangle split, rectangle split parts=2, draw=vermegblue, fill=white, line width=1pt, minimum width=4.2cm, text width=4cm, rounded corners=4pt},
+            enum/.style={rectangle split, rectangle split parts=2, draw=vermegred, fill=vermegred!5, line width=1pt, minimum width=3.5cm, text width=3.3cm, rounded corners=4pt}
         ]
-            \node[class] (Leave) at (0, 0) {Demande de \\ Congé};
-            \node[class] (Engine) at (4, -2) {Moteur d'Analyse \\ de Risque (IA)};
-            \node[class] (Tasks) at (0, -4) {Tâches en Cours \\ (Backlog)};
-            
-            \draw[->, >=stealth, line width=1.5pt] (Leave) -- (Engine);
-            \draw[->, >=stealth, line width=1.5pt] (Tasks) -- (Engine);
-            \node[circle, draw=vermegblue, fill=vermegblue!10, line width=1.5pt] (Score) at (8, -2) {\textbf{Risk Score}};
-            \draw[->, >=stealth, line width=1.5pt, color=vermegblue] (Engine) -- (Score);
-        \end{tikzpicture}
-    }
-    \caption{Fonctionnement logique du moteur de risque congés}
-\end{figure}
-
-\subsection{Modèle de Données - Performance}
-Le module de performance lie les \texttt{Campagnes} à des \texttt{Objectifs} spécifiques, chacun portant une pondération influençant la note finale globale.
-
-\begin{figure}[H]
-    \centering
-    \resizebox{0.75\textwidth}{!}{
-        \begin{tikzpicture}[
-            font=\sffamily\tiny,
-            class/.style={rectangle split, rectangle split parts=2, draw=simegpurple, fill=white, line width=1pt, minimum width=3.5cm, text width=3.3cm, rounded corners=4pt}
-        ]
-            \node[class] (Campaign) at (-5, 0) {
-                \nodepart{one} \textbf{CampagnePerf}
-                \nodepart{two} - annee: Integer \\ - status: Status
-            };
-            \node[class] (Objective) at (0, 0) {
-                \nodepart{one} \textbf{ObjectifSMART}
-                \nodepart{two} - titre: String \\ - poids: Double \\ - note: Integer
-            };
-            \node[class] (Leave) at (5, 0) {
+            % LeaveRequest
+            \node[class] (Leave) at (-7, 0) {
                 \nodepart{one} \textbf{LeaveRequest}
-                \nodepart{two} - type: LeaveType \\ - duration: Integer
+                \nodepart{two}
+                + id: Long \\
+                - type: LeaveType \\
+                - status: LeaveStatus \\
+                - startDate: LocalDate \\
+                - endDate: LocalDate \\
+                - duration: Integer \\
+                - reason: String \\
+                - managerComment: String \\
+                - riskScore: Double \\
+                - userId: Long \\
+                - approverId: Long
             };
 
-            \draw[latex-latex, thick] (Campaign) -- (Objective) node[midway, above] {1..*};
-            \draw[latex-latex, thick] (Objective) -- (Leave) node[midway, right] {---};
+            % PerformanceCampaign
+            \node[class] (Campaign) at (0, 0) {
+                \nodepart{one} \textbf{PerformanceCampaign}
+                \nodepart{two}
+                + id: Long \\
+                - name: String \\
+                - description: String \\
+                - startDate: LocalDate \\
+                - endDate: LocalDate \\
+                - active: Boolean \\
+                - createdBy: Long
+            };
+
+            % Evaluation
+            \node[class] (Eval) at (7, 0) {
+                \nodepart{one} \textbf{Evaluation}
+                \nodepart{two}
+                + id: Long \\
+                - titre: String \\
+                - scoreGlobal: Integer \\
+                - commentaire: String \\
+                - status: EvaluationStatus \\
+                - type: EvaluationType \\
+                - evaluateurId: Long \\
+                - evaluatedId: Long
+            };
+
+            % PerformanceObjective
+            \node[class] (Obj) at (7, -5.5) {
+                \nodepart{one} \textbf{PerformanceObjective}
+                \nodepart{two}
+                + id: Long \\
+                - titre: String \\
+                - description: String \\
+                - weight: Integer \\
+                - score: Integer \\
+                - completed: Boolean \\
+                - targetDate: LocalDate
+            };
+
+            % LeaveType enum
+            \node[enum] (LeaveType) at (-7, -5.5) {
+                \nodepart{one} \centering \textbf{«enumeration»} \\ \textbf{LeaveType}
+                \nodepart{two}
+                ANNUAL \\
+                SICK \\
+                EXCEPTIONAL \\
+                COMPENSATORY
+            };
+
+            % LeaveStatus enum
+            \node[enum] (LeaveStatus) at (-0.5, -5.5) {
+                \nodepart{one} \centering \textbf{«enumeration»} \\ \textbf{LeaveStatus}
+                \nodepart{two}
+                PENDING \\
+                APPROVED \\
+                REJECTED \\
+                CANCELLED
+            };
+
+            % Relations
+            \draw[-latex, thick] (Campaign.east) -- (Eval.west) node[midway, above, fill=white, inner sep=1.5pt] {1..*};
+            \draw[-latex, thick] (Eval.south)    -- (Obj.north) node[midway, right] {0..*};
+            \draw[-latex, thick, color=vermegred] (Leave.south) -- (LeaveType.north) node[midway, left, font=\tiny\bfseries] {type};
+            \draw[-latex, thick, color=vermegred] (Leave.south east) -- (LeaveStatus.north west) node[midway, above, font=\tiny\bfseries] {status};
         \end{tikzpicture}
     }
-    \caption{Diagramme de classe - Module RH \& Performance}
+    \caption{Diagramme de classes — Release 3 : Capital Humain et Performance}
+    \label{fig:dc_r3}
 \end{figure}
 
-\section{Réalisation des Interfaces}
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Sprint 7 : Gestion Moderne des Absences et Analyse IA}
+% ─────────────────────────────────────────────────────────────────────────────
+Ce sprint automatise le workflow de demande et de validation des congés, garantissant une équité dans le traitement des repos. Il intègre également un moteur d'analyse de risque basé sur l'IA : avant de valider une demande, le système calcule un \textbf{score de risque} tenant compte des tâches critiques en cours et des absences concurrentes dans l'équipe.
 
-\subsection{Sprint 7 : Gestion Moderne des Congés}
-L'interface des congés permet une gestion fluide et sans papier. L'employé visualise son calendrier et ses soldes restants, tandis que le manager reçoit une analyse d'impact instantanée lors de la demande de validation, évitant ainsi les retards de livraison projets dus à un manque de ressources.
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\includegraphics[width=0.9\textwidth]{screenshots/leave_management.png}}
-    \caption{Interface de gestion des absences et solde automatique --- US11}
-\end{figure}
-
-\subsection{Sprint 8 : Analyse de Risque et Aide à la Décision}
-Lors de l'approbation, SIMEG affiche un score de risque. Si l'employé a des tâches critiques dont la date de fin tombe durant son absence, le score devient rouge, alertant le manager sur la nécessité de réassigner ces tâches avant d'accepter le congé.
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\includegraphics[width=0.85\textwidth]{screenshots/leave_risk_analysis.png}}
-    \caption{Cockpit d'approbation et analyse d'impact IA --- US12}
-\end{figure}
-
-\subsection{Sprint 9 : Campagnes de Performance SMART}
-La RH lance les campagnes annuelles. Les managers notent leurs collaborateurs sur des critères objectifs et pondérés. Le dashboard de performance centralise ces résultats, offrant une vision claire de l'évolution des talents au sein de VERMEG.
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{simegpurple}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/performance_kpi.png}}
-    \caption{Cockpit de performance et KPIs par rôle --- US14}
-\end{figure}
-
-\subsection{Sprint 9 : HR Administration Avancée}
-Le module \textbf{HR Administration} permet aux administrateurs RH de piloter les configurations transverses du système : types de congés, soldes par défaut, et paramétrage des campagnes d'évaluation. C'est le centre de contrôle pour tout le déploiement RH de VERMEG.
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.95\textwidth]{screenshots/hr_administration.png}}
-    \caption{Module Administration RH — Pilotage stratégique --- US19}
-\end{figure}
-
-\section{Tests Métiers}
-La validation de la Release 3 a porté sur l'exactitude des moteurs de calcul (soldes et notes).
-
+\subsection{Backlog du Sprint 7}
 \begin{table}[H]
     \centering
-    \caption{Matrice de tests - Release 3}
-    \renewcommand{\arraystretch}{1.4}
-    \begin{tabular}{|l|p{8.5cm}|c|}
+    \caption{Backlog du Sprint 7}
+    \label{tab:backlog_sprint7}
+    \renewcommand{\arraystretch}{1.5}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8cm}|c|}
         \hline
-        \rowcolor{vermegred} \textbf{\textcolor{white}{Test}} & \textbf{\textcolor{white}{Action}} & \textbf{\textcolor{white}{Résultat}} \\
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
         \hline
-        Leave Balance & Déduction automatique des jours après approbation & ✅ Pass \\
+        T21 & Implémentation du moteur de calcul automatique des soldes de congés (annuel : 22j, maladie : 10j). & HAUTE \\
         \hline
-        Risk Score & Détection d'un conflit entre une tâche critique et un congé & ✅ Pass \\
+        T22 & Développement du workflow de validation hiérarchique N+1 : soumission → notification → approbation/rejet. & MOYENNE \\
         \hline
-        Perf Weighting & Calcul de la note globale selon les pondérations & ✅ Pass \\
+        T23 & Implémentation de l'analyse IA de risque congés (\texttt{LeaveRiskAnalysisDTO}) : score calculé sur les tâches critiques et absences concurrentes de l'équipe. & HAUTE \\
         \hline
-        WS HR Notification & Alerte RH lors de la clôture d'une campagne & ✅ Pass \\
-        \hline
-    \end{tabular}
+    \end{tabular}%
+    }
 \end{table}
 
+\subsection{Diagramme de Cas d'Utilisation — Sprint 7}
+\begin{figure}[H]
+    \centering
+    \resizebox{0.9\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, align=center},
+            usecase/.style={ellipse, draw=vermegred, fill=white, line width=1.2pt, minimum width=5.2cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
+            incl/.style={ellipse, draw=gray!60, fill=gray!5, line width=0.8pt, minimum width=4.5cm, minimum height=0.9cm, text centered, font=\scriptsize}
+        ]
+            \node[role] (Emp)  at (-6.5,  2) {\textbf{Employé}};
+            \node[role] (Mgr)  at (-6.5, -1) {\textbf{Manager}};
+            \node[role] (RH)   at (-6.5, -3) {\textbf{Directeur RH}};
+
+            \node[usecase] (UC1) at (2,  3.5) {Soumettre une demande de congé};
+            \node[usecase] (UC2) at (2,  2)   {Consulter ses soldes de congés};
+            \node[usecase] (UC3) at (2,  0.5) {Approuver / Rejeter une demande};
+            \node[usecase] (UC4) at (2, -1)   {Consulter l'analyse IA de risque};
+            \node[usecase] (UC5) at (2, -2.5) {Gérer les soldes de toute l'équipe};
+
+            \node[incl] (UCi1) at (9, 3.5)  {Calculer durée (jours ouvrés)};
+            \node[incl] (UCi2) at (9, 0.5)  {Envoyer notification push (WS)};
+            \node[incl] (UCi3) at (9, -1)   {Score risque (tâches + absences)};
+
+            \draw (Emp) -- (UC1.west); \draw (Emp) -- (UC2.west);
+            \draw (Mgr) -- (UC3.west); \draw (Mgr) -- (UC4.west);
+            \draw (RH)  -- (UC5.west); \draw (RH)  -- (UC3.west);
+
+            \draw[dashed,-latex] (UC1.east) -- (UCi1.west) node[midway, above, font=\tiny] {«include»};
+            \draw[dashed,-latex] (UC3.east) -- (UCi2.west) node[midway, above, font=\tiny] {«include»};
+            \draw[dashed,-latex] (UC4.east) -- (UCi3.west) node[midway, above, font=\tiny] {«include»};
+
+            \draw[vermegred!50, dashed, thick, rounded corners=8pt]
+                (-2.5, 4.5) rectangle (11.5, -3.5);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=vermegred] at (11.5,-3.5) {SIMEG — Gestion des Congés};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation — Sprint 7 : Congés et Analyse IA de Risque}
+    \label{fig:uc_sprint7}
+\end{figure}
+
+\subsection{Diagramme de Séquence — Workflow Complet de Validation de Congé avec Analyse IA}
+Ce diagramme modélise le cycle de vie complet d'une demande de congé, depuis la soumission par l'employé jusqu'à la mise à jour automatique des soldes, en passant par l'analyse de risque IA qui assiste le manager dans sa décision.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (Emp)   at (0,0)    {Employé};
+            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (BE)    at (4.5,0)  {Leave Service};
+            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (AI)    at (9,0)    {AI Risk Engine};
+            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (Mgr)   at (13.5,0) {Manager (WS)};
+
+            \foreach \x in {0, 4.5, 9, 13.5} { \draw[dashed] (\x,-0.35) -- (\x,-11); }
+
+            % Soumission
+            \draw[-latex] (0,-1) -- (4.5,-1) node[midway, above, fill=white, inner sep=1.5pt] {1. POST /api/leave-requests \{LeaveRequestDTO\}};
+            \draw[fill=vermegred!25] (4.45,-1) rectangle (4.55,-3.5);
+            \draw[-latex] (4.55,-1.5) -- (5.5,-1.5) -- (5.5,-2) -- (4.55,-2) node[right, xshift=0.3cm] {Calcul solde dispo};
+            \draw[-latex] (4.55,-2.6) -- (5.5,-2.6) -- (5.5,-3.0) -- (4.55,-3) node[right, xshift=0.3cm] {INSERT LeaveRequest (PENDING)};
+            \draw[dashed,-latex] (0,-3.5) -- (4.5,-3.5) node[midway, above, fill=white, inner sep=1.5pt] {2. 201 Created \{leaveId\}};
+
+            % Analyse IA
+            \draw[-latex] (4.55,-4.5) -- (8.9,-4.5) node[midway, above, fill=white, inner sep=1.5pt] {3. analyzeLeaveRisk(\{userId, dates\})};
+            \draw[fill=orange!30] (8.9,-4.5) rectangle (9.1,-7);
+            \draw[-latex] (9.1,-5) -- (10,-5) -- (10,-5.5) -- (9.1,-5.5) node[right, xshift=0.3cm] {SQL: tâches critiques équipe};
+            \draw[-latex] (9.1,-6) -- (10,-6) -- (10,-6.4) -- (9.1,-6.4) node[right, xshift=0.3cm] {SQL: absences concurrentes};
+            \draw[dashed,-latex] (4.55,-7) -- (8.9,-7) node[midway, above, fill=white, inner sep=1.5pt] {4. LeaveRiskAnalysisDTO \{score, tâches impactées\}};
+
+            % Notification Manager
+            \draw[-latex, color=vermegblue, thick] (4.55,-7.8) -- (13.5,-7.8) node[midway, above, fill=white, inner sep=1.5pt] {5. PUSH notification (WS) + email};
+            \draw[fill=gray!30] (13.45,-7.8) rectangle (13.55,-9);
+            \draw[-latex] (13.55,-8.3) -- (14.3,-8.3) -- (14.3,-8.7) -- (13.55,-8.7) node[right, xshift=0.2cm] {Vue analyse risque};
+
+            % Décision Manager
+            \draw[-latex] (13.5,-9) -- (4.5,-9) node[midway, above, fill=white, inner sep=1.5pt] {6. PUT /leave-requests/\{id\}/approve (ou reject)};
+            \draw[fill=vermegred!25] (4.45,-9) rectangle (4.55,-10.7);
+            \draw[-latex] (4.55,-9.5) -- (5.5,-9.5) -- (5.5,-9.9) -- (4.55,-9.9) node[right, xshift=0.3cm] {UPDATE balance (async)};
+            \draw[dashed,-latex] (0,-10.7) -- (4.5,-10.7) node[midway, above, fill=white, inner sep=1.5pt] {7. Push status final à l'employé};
+        \end{tikzpicture}
+    }
+    \caption{Cycle complet de validation de congé avec analyse IA de risque (LeaveRiskAnalysisDTO)}
+    \label{fig:seq_sprint7}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Sprint 8 : Pilotage de la Performance}
+% ─────────────────────────────────────────────────────────────────────────────
+Ce sprint introduit les campagnes d'évaluation et les objectifs SMART, transformant la culture VERMEG en métriques objectives de performance. Le module permet au Directeur RH de lancer des campagnes périodiques, aux managers d'évaluer leurs équipes selon des critères pondérés, et à chaque collaborateur de suivre sa progression.
+
+\subsection{Backlog du Sprint 8}
+\begin{table}[H]
+    \centering
+    \caption{Backlog du Sprint 8}
+    \label{tab:backlog_sprint8}
+    \renewcommand{\arraystretch}{1.5}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8cm}|c|}
+        \hline
+        \rowcolor{vermegblue} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        T24 & Création dynamique des campagnes d'évaluation annuelles avec activation/désactivation. & HAUTE \\
+        \hline
+        T25 & Formulaire de notation multicritère basé sur des objectifs SMART pondérés (\texttt{PerformanceObjective}). & HAUTE \\
+        \hline
+        T26 & Génération automatique des rapports de performance consolidés et tableaux de bord KPI par rôle. & MOYENNE \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{Diagramme de Cas d'Utilisation — Sprint 8}
+\begin{figure}[H]
+    \centering
+    \resizebox{0.9\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, align=center},
+            usecase/.style={ellipse, draw=vermegblue, fill=white, line width=1.2pt, minimum width=5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
+            incl/.style={ellipse, draw=gray!60, fill=gray!5, line width=0.8pt, minimum width=4.5cm, minimum height=0.9cm, text centered, font=\scriptsize}
+        ]
+            \node[role] (RH)    at (-6.5,  2)   {\textbf{Directeur RH}};
+            \node[role] (Mgr)   at (-6.5, -0.5) {\textbf{Manager}};
+            \node[role] (Emp)   at (-6.5, -3)   {\textbf{Employé}};
+
+            \node[usecase] (UC1) at (2,  3.5) {Créer une campagne d'évaluation};
+            \node[usecase] (UC2) at (2,  2)   {Activer / Désactiver une campagne};
+            \node[usecase] (UC3) at (2,  0.5) {Évaluer un collaborateur (SMART)};
+            \node[usecase] (UC4) at (2, -1)   {Ajouter / Pondérer les objectifs};
+            \node[usecase] (UC5) at (2, -2.5) {Consulter son bilan de performance};
+
+            \node[incl] (UCi1) at (9, 3.5) {Notifier les managers (WS)};
+            \node[incl] (UCi2) at (9, 0.5) {Calculer score global pondéré};
+
+            \draw (RH)  -- (UC1.west); \draw (RH) -- (UC2.west); \draw (RH) -- (UC3.west);
+            \draw (Mgr) -- (UC3.west); \draw (Mgr) -- (UC4.west);
+            \draw (Emp) -- (UC5.west);
+
+            \draw[dashed,-latex] (UC1.east) -- (UCi1.west) node[midway, above, font=\tiny] {«include»};
+            \draw[dashed,-latex] (UC3.east) -- (UCi2.west) node[midway, above, font=\tiny] {«include»};
+
+            \draw[vermegblue!50, dashed, thick, rounded corners=8pt]
+                (-2.5, 4.5) rectangle (11.5, -3.5);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=vermegblue] at (11.5,-3.5) {SIMEG — Module Performance};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation — Sprint 8 : Campagnes et Évaluations SMART}
+    \label{fig:uc_sprint8}
+\end{figure}
+
+\subsection{Diagramme de Séquence — Évaluation d'un Collaborateur}
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (Mgr)  at (0,0)    {Manager};
+            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (FE)   at (4,0)    {Angular UI};
+            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (BE)   at (8.5,0)  {Spring Boot API};
+            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (DB)   at (13,0)   {MySQL};
+
+            \foreach \x in {0, 4, 8.5, 13} { \draw[dashed] (\x,-0.35) -- (\x,-9.5); }
+
+            \draw[-latex] (0,-1) -- (4,-1) node[midway, above, fill=white, inner sep=1.5pt] {1. Ouvrir formulaire évaluation (campagne active)};
+            \draw[fill=vermegred!25] (3.95,-1) rectangle (4.05,-3);
+            \draw[-latex] (4.05,-1.6) -- (8.4,-1.6) node[midway, above, fill=white, inner sep=1.5pt] {2. GET /api/campaigns/active \& GET /api/objectives/\{empId\}};
+            \draw[dashed,-latex] (4.05,-2.5) -- (8.4,-2.5) node[midway, above, fill=white, inner sep=1.5pt] {3. PerformanceCampaign + objectifs SMART};
+
+            \draw[-latex] (0,-3.5) -- (4,-3.5) node[midway, above, fill=white, inner sep=1.5pt] {4. Saisir scores par objectif + commentaire global};
+            \draw[fill=vermegred!25] (3.95,-3.5) rectangle (4.05,-8.8);
+            \draw[-latex] (4.05,-4.2) -- (8.4,-4.2) node[midway, above, fill=white, inner sep=1.5pt] {5. POST /api/evaluations \{EvaluationDTO\}};
+            \draw[fill=gray!30] (8.4,-4.2) rectangle (8.6,-7);
+            \draw[-latex] (8.6,-4.8) -- (9.5,-4.8) -- (9.5,-5.3) -- (8.6,-5.3) node[right, xshift=0.3cm] {Calcul score global pondéré};
+            \draw[-latex] (8.6,-5.9) -- (12.9,-5.9) node[midway, above, fill=white, inner sep=1.5pt] {6. INSERT Evaluation};
+            \draw[-latex] (8.6,-6.5) -- (12.9,-6.5) node[midway, above, fill=white, inner sep=1.5pt] {7. UPDATE PerformanceObjective (scores)};
+            \draw[dashed,-latex] (8.4,-7) -- (4.05,-7) node[midway, above, fill=white, inner sep=1.5pt] {8. 201 \{scoreGlobal, rank\}};
+            \draw[-latex, color=vermegblue] (4.05,-7.8) -- (8.4,-7.8) node[midway, above, fill=white, inner sep=1.5pt] {9. Push notification à l'employé (WS)};
+            \draw[-latex] (3.95,-8.8) -- (0,-8.8) node[midway, above, fill=white, inner sep=1.5pt] {10. Confirmation évaluation enregistrée};
+        \end{tikzpicture}
+    }
+    \caption{Flux de saisie et d'enregistrement d'une évaluation SMART pondérée}
+    \label{fig:seq_sprint8}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Sprint 9 : Administration RH}
+% ─────────────────────────────────────────────────────────────────────────────
+Ce sprint finalise la Release 3 en offrant au Directeur RH un panneau d'administration complet. Il centralise la gestion des données contractuelles des collaborateurs (salaire, poste, date d'embauche), le pilotage des soldes d'absences et l'accès à un annuaire RH détaillé. Ce module garantit la cohérence des informations RH à travers toute la plateforme.
+
+\subsection{Backlog du Sprint 9}
+\begin{table}[H]
+    \centering
+    \caption{Backlog du Sprint 9}
+    \label{tab:backlog_sprint9}
+    \renewcommand{\arraystretch}{1.5}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        T27 & Développement du panneau HR Administration : vue détaillée des fiches collaborateurs (contrat, salaire, poste). & HAUTE \\
+        \hline
+        T28 & Gestion centralisée des soldes de congés : ajustement manuel par le RH, historique des modifications. & HAUTE \\
+        \hline
+        T29 & Tableau de bord RH récapitulatif : distribution des départements, taux d'absence, répartition par rôle. & HAUTE \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{Diagramme de Cas d'Utilisation — Sprint 9}
+\begin{figure}[H]
+    \centering
+    \resizebox{0.9\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, align=center},
+            usecase/.style={ellipse, draw=vermegred, fill=white, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
+            incl/.style={ellipse, draw=gray!60, fill=gray!5, line width=0.8pt, minimum width=4.5cm, minimum height=0.9cm, text centered, font=\scriptsize}
+        ]
+            \node[role] (RH)   at (-6.5,  1) {\textbf{Directeur RH}};
+            \node[role] (Admin) at (-6.5, -2) {\textbf{Administrateur}};
+
+            \node[usecase] (UC1) at (2,  3)   {Consulter la fiche RH complète};
+            \node[usecase] (UC2) at (2,  1.5) {Modifier les données contractuelles};
+            \node[usecase] (UC3) at (2,  0)   {Ajuster les soldes de congés};
+            \node[usecase] (UC4) at (2, -1.5) {Exporter l'annuaire RH (CSV)};
+            \node[usecase] (UC5) at (2, -3)   {Consulter le tableau de bord RH};
+
+            \node[incl] (UCi) at (9, 1.5) {Enregistrer audit trail RH};
+
+            \draw (RH)    -- (UC1.west); \draw (RH) -- (UC2.west); \draw (RH) -- (UC3.west);
+            \draw (RH)    -- (UC5.west); \draw (RH) -- (UC4.west);
+            \draw (Admin) -- (UC2.west); \draw (Admin) -- (UC3.west);
+
+            \draw[dashed,-latex] (UC2.east) -- (UCi.west) node[midway, above, font=\tiny] {«include»};
+            \draw[dashed,-latex] (UC3.east) -- (UCi.south west) node[midway, below right, font=\tiny] {«include»};
+
+            \draw[vermegred!50, dashed, thick, rounded corners=8pt]
+                (-2.5, 4) rectangle (11.5, -4);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=vermegred] at (11.5,-4) {SIMEG — HR Administration};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation — Sprint 9 : Administration RH Centralisée}
+    \label{fig:uc_sprint9}
+\end{figure}
+
+\subsection{Diagramme de Séquence — Ajustement d'un Solde de Congé par le RH}
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (RH)  at (0,0)    {Directeur RH};
+            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (FE)  at (4,0)    {Angular UI};
+            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (BE)  at (8.5,0)  {Spring Boot API};
+            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (DB)  at (13,0)   {MySQL};
+
+            \foreach \x in {0, 4, 8.5, 13} { \draw[dashed] (\x,-0.35) -- (\x,-8.5); }
+
+            \draw[-latex] (0,-1) -- (4,-1) node[midway, above, fill=white, inner sep=1.5pt] {1. Sélectionner employé → voir soldes actuels};
+            \draw[fill=vermegred!25] (3.95,-1) rectangle (4.05,-3);
+            \draw[-latex] (4.05,-1.6) -- (8.4,-1.6) node[midway, above, fill=white, inner sep=1.5pt] {2. GET /api/hr/employees/\{id\}/leave-balance};
+            \draw[dashed,-latex] (4.05,-2.5) -- (8.4,-2.5) node[midway, above, fill=white, inner sep=1.5pt] {3. \{annualLeave: 14.5, sickLeave: 8\}};
+
+            \draw[-latex] (0,-3.5) -- (4,-3.5) node[midway, above, fill=white, inner sep=1.5pt] {4. Modifier solde (ex: ajout 2j pour ancienneté)};
+            \draw[fill=vermegred!25] (3.95,-3.5) rectangle (4.05,-7.8);
+            \draw[-latex] (4.05,-4.2) -- (8.4,-4.2) node[midway, above, fill=white, inner sep=1.5pt] {5. PUT /api/hr/employees/\{id\}/leave-balance \{delta, motif\}};
+            \draw[fill=gray!30] (8.4,-4.2) rectangle (8.6,-6.5);
+            \draw[-latex] (8.6,-4.8) -- (9.5,-4.8) -- (9.5,-5.2) -- (8.6,-5.2) node[right, xshift=0.3cm] {Valider: solde $\geq$ 0};
+            \draw[-latex] (8.6,-5.8) -- (12.9,-5.8) node[midway, above, fill=white, inner sep=1.5pt] {6. UPDATE utilisateur (annualLeaveBalance)};
+            \draw[-latex] (8.6,-6.3) -- (12.9,-6.3) node[midway, above, fill=white, inner sep=1.5pt] {7. INSERT audit (qui, quand, delta, motif)};
+            \draw[dashed,-latex] (8.4,-6.5) -- (4.05,-6.5) node[midway, above, fill=white, inner sep=1.5pt] {8. 200 \{nouveauSolde\}};
+            \draw[-latex] (3.95,-7.8) -- (0,-7.8) node[midway, above, fill=white, inner sep=1.5pt] {9. Fiche RH mise à jour};
+        \end{tikzpicture}
+    }
+    \caption{Flux d'ajustement manuel d'un solde de congé par le Directeur RH}
+    \label{fig:seq_sprint9}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Réalisation}
+% ─────────────────────────────────────────────────────────────────────────────
+Cette section présente les interfaces RH et Performance réalisées dans la Release 3, couvrant le cycle complet de gestion des absences, des évaluations et de l'administration RH.
+
+\subsection{Tableau de Bord des Congés}
+Le tableau de bord de gestion des congés affiche en en-tête les compteurs clés : total des demandes, demandes approuvées, en attente et à approuver. Les soldes disponibles (congé annuel, maladie) sont visibles immédiatement, orientant le collaborateur avant toute soumission.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_management.png}}
+    \caption{Tableau de bord de gestion des congés — US11 : Soldes, compteurs et onglets de navigation}
+    \label{fig:real_leave}
+\end{figure}
+
+\subsection{Formulaire de Demande de Congé}
+Le formulaire de soumission de congé est un modal contextuel permettant de sélectionner le type de congé (Annuel, Maladie, Personnel, Autre), les dates de début et de fin avec granularité demi-journée (Matin/Après-midi), et une raison optionnelle. Le solde disponible est affiché dynamiquement selon le type choisi.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_new_request_form.png}}
+    \caption{Modal de soumission d'une nouvelle demande de congé — Sélection du type et des dates}
+    \label{fig:real_leave_form}
+\end{figure}
+
+\subsection{Mes Demandes de Congé}
+L'onglet « Mes Demandes » liste l'historique personnel de toutes les demandes avec leur statut (\textit{PENDING / APPROVED / REJECTED}), les dates, le type de congé et la raison de rejet éventuelle. Le collaborateur peut annuler une demande en attente directement depuis cet onglet.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_my_requests.png}}
+    \caption{Onglet « Mes Demandes » — Historique personnel des congés et statuts}
+    \label{fig:real_leave_my}
+\end{figure}
+
+\subsection{Calendrier des Congés}
+Le calendrier des congés visualise les absences de l'équipe dans une grille mensuelle code-couleur par type (Annuel en bleu, Maladie en rouge, Personnel en vert, Autre en orange). Cette vue permet au Manager d'anticiper les trous de couverture avant d'approuver une nouvelle demande.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_calendar.png}}
+    \caption{Calendrier des congés — Vue mensuelle consolidée des absences de l'équipe}
+    \label{fig:real_leave_cal}
+\end{figure}
+
+\subsection{Approbations en Attente}
+L'onglet « Pending Approvals » liste toutes les demandes soumises par les membres de l'équipe du Manager, avec la possibilité de déclencher une analyse IA de risque avant d'approuver ou de rejeter. Le moteur IA évalue les tâches critiques assignées au demandeur et les absences simultanées pour calculer un score d'impact.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_pending_approvals.png}}
+    \caption{Onglet d'approbation — US12 : Analyse IA de risque et décision managériale}
+    \label{fig:real_leave_pending}
+\end{figure}
+
+\subsection{Analyse IA de Risque Congés}
+Lors de l'examen d'une demande, le manager dispose d'un panneau d'analyse IA synthétisant le score de risque calculé sur les tâches critiques de l'équipe et les autres absences simultanées. Ce score objectif aide à la prise de décision sans biais managérial.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_risk_analysis.png}}
+    \caption{Rapport d'analyse IA de risque congé — Score d'impact projet et tâches critiques — US12}
+    \label{fig:real_leave_ai}
+\end{figure}
+
+\subsection{Soldes de l'Équipe (Team Balances)}
+L'onglet « Team Balances » est réservé aux profils RH et Administrateur. Il affiche sous forme tabulaire les soldes de congé restants pour chaque employé (Annuel, Maladie, Personnel), permettant à la RH de détecter les anomalies et d'ajuster les soldes si nécessaire.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_team_balances.png}}
+    \caption{Onglet Soldes d'Équipe — Vue RH des soldes de congé par collaborateur}
+    \label{fig:real_leave_balances}
+\end{figure}
+
+\subsection{Toutes les Demandes (All Requests)}
+L'onglet « All Requests » offre aux profils Manager et RH une vue exhaustive de toutes les demandes soumises dans l'organisation avec filtres et actions de masse. Cet espace centralise la gouvernance des absences à l'échelle de VERMEG.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_all_requests.png}}
+    \caption{Vue consolidée de toutes les demandes de congé — Gouvernance globale des absences}
+    \label{fig:real_leave_all}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/leave_export.png}}
+    \caption{Export Excel des demandes de cong\'e --- G\'en\'eration du rapport RH pour les \'equipes comptables}
+    \label{fig:real_leave_export}
+\end{figure}
+
+\subsection{Lancement d'une Campagne de Performance}
+Le RH ou l'Administrateur initie une nouvelle campagne de performance via un formulaire modal dédié (\textit{New Performance Cycle}). Il renseigne le nom et la description du cycle, puis déclenche son ouverture pour tous les collaborateurs. La campagne active est exclusive : le système désactive automatiquement toute campagne précédente avant d'en activer une nouvelle.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/performance_campaign_modal.png}}
+    \caption{Modal de création d'une campagne de performance — US14 : Initiation du cycle d'évaluation}
+    \label{fig:real_campaign_modal}
+\end{figure}
+
+\subsection{Mes Objectifs SMART}
+L'onglet « My Performance » affiche la fiche d'évaluation SMART de l'employé avec les objectifs définis, leur pondération, le score auto-évalué et le score manager. La somme des pondérations doit atteindre 100\% avant soumission de la fiche.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/performance_my_objectives.png}}
+    \caption{Fiche d'évaluation SMART personnelle — US14 : Objectifs, pondérations et auto-évaluation}
+    \label{fig:real_perf_obj}
+\end{figure}
+
+\subsection{Suivi d'Équipe — Team Validation}
+L'onglet « Team Validation » est accessible aux Managers et RH pour superviser l'état d'avancement des fiches d'évaluation de toute l'équipe. Un filtre par statut (\textit{NOT STARTED / SUBMITTED / VALIDATED}) et un moteur de recherche permettent de localiser rapidement un collaborateur.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/performance_team_status.png}}
+    \caption{Tableau de suivi d'équipe — US13 : Statut des évaluations et progression des campagnes}
+    \label{fig:real_perf_team}
+\end{figure}
+
+\subsection{Historique des Campagnes}
+L'onglet « History » archive toutes les campagnes de performance passées avec leur période, le score global moyen et les scores individuels. Cette traçabilité permet d'identifier les tendances de performance sur plusieurs cycles annuels.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/performance_history.png}}
+    \caption{Historique des campagnes de performance — Archivage et analyse des cycles passés}
+    \label{fig:real_perf_history}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/performance_export.png}}
+    \caption{Export du rapport de performance --- Synth\`ese des scores et objectifs SMART par campagne}
+    \label{fig:real_perf_export}
+\end{figure}
+
+\subsection{Administration RH — Gestion des Congés}
+Le module HR Administration consolide deux tableaux de bord stratégiques. L'onglet « Leaves » permet au RH de visualiser et d'ajuster tous les soldes de congé, de traiter les demandes refusées et d'auditer les absences à l'échelle de l'entreprise.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/hr_administration.png}}
+    \caption{Administration RH — US15 : Tableau de bord des congés et ajustement des soldes}
+    \label{fig:real_hr_admin}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/hr_leaves_tab.png}}
+    \caption{Onglet Congés de l'Administration RH — Vue détaillée et actions de gestion}
+    \label{fig:real_hr_leaves}
+\end{figure}
+
+\subsection{Administration RH — Validation des Évaluations}
+L'onglet « Performance » du module HR Administration permet au Directeur RH de valider ou de refuser les fiches d'évaluation soumises par les managers, avec consultation du détail de chaque évaluation (objectifs atteints, points d'amélioration, commentaires) avant validation définitive.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/hr_performance_tab.png}}
+    \caption{Administration RH — Validation RH des évaluations de performance et fiches collaborateurs}
+    \label{fig:real_hr_perf}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/hr_performance_evaluations.png}}
+    \caption{Tableau des évaluations en cours — Suivi du statut des campagnes actives par l'administration RH}
+    \label{fig:real_hr_evals}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Conclusion}
-La Release 3 dote SIMEG de sa "conscience humaine". En corrélant la disponibilité (Congés) et la compétence (Performance) avec les besoins opérationnels, la plateforme devient un outil décisionnel stratégique. Le chapitre final introduira l'ultime couche d'innovation : l'Executive Command Center basé sur l'IA conversationnelle et la Business Intelligence Power BI.
+% ─────────────────────────────────────────────────────────────────────────────
+La Release 3 dote SIMEG de son intelligence RH. En corrélant la disponibilité des collaborateurs (congés, soldes), leur performance mesurée (objectifs SMART, score global) et les données contractuelles (fiches RH), la plateforme devient un outil décisionnel stratégique pour VERMEG. Les trois sprints ont couvert le spectre complet du cycle de vie RH : de la demande d'absence jusqu'à l'évaluation annuelle et l'administration centralisée. Le chapitre final portera sur la convergence technologique ultime : l'intelligence artificielle conversationnelle (SIMEG AI), la Business Intelligence Power BI et les communications unifiées en temps réel.

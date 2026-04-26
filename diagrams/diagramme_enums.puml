@@ -1,0 +1,122 @@
+@startuml
+scale 2.5
+title Diagramme de Classes SIMEG - Enumerations
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam RoundCorner 8
+skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam defaultFontSize 16
+skinparam classHeaderFontSize 20
+skinparam titleFontSize 28
+skinparam packageFontSize 22
+
+package "Enumerations" <<Rectangle>> {
+
+    enum TypeUser {
+        EMPLOYE
+        MANAGER
+        DIRECTOR
+        RH
+        FINANCIAL
+        ADMINISTRATEUR
+    }
+
+    enum TacheStatus {
+        OPEN
+        IN_PROGRESS
+        RESOLVED
+        REJECTED
+    }
+
+    enum LeaveType {
+        ANNUAL
+        SICK
+        MATERNITY
+        PATERNITY
+        UNPAID
+        TRAINING
+        OTHER
+    }
+
+    enum LeaveRequestStatus {
+        PENDING
+        APPROVED
+        REJECTED
+        CANCELLED
+    }
+
+    enum PricingModel {
+        FIXED_PRICE
+        TIME_AND_MATERIAL
+    }
+
+    enum EvaluationStatus {
+        DRAFT
+        SUBMITTED
+        VALIDATED_BY_N1
+        MODIFICATION_REQUESTED
+        COMPLETED
+        REJECTED
+    }
+
+    enum EvaluationType {
+        ANNUELLE
+        SEMESTRIELLE
+        TRIMESTRIELLE
+        PROJET
+    }
+
+    enum ObjectifStatus {
+        NOT_STARTED
+        IN_PROGRESS
+        COMPLETED
+        CANCELLED
+    }
+
+    enum ObjectifPriorite {
+        HIGH
+        MEDIUM
+        LOW
+    }
+
+    enum TypeHistoriqueEquipe {
+        CREATION
+        MODIFICATION
+        ADDUSER
+        DELETEUSER
+        ADDRPROJECT
+        DELETEPROJECT
+        SUPPRESSION
+        ADD_TASK
+    }
+
+    enum TypeHistoriqueProjet {
+        CREATION
+        MODIFICATION
+        P_STATUS
+        T_CREATE
+        T_STATUS
+        T_ASSIGN
+        T_DELETE
+        T_COMMENT
+        T_SUBTASK
+    }
+
+    enum SupportRequestType {
+        EQUIPMENT
+        ACCESS_RIGHTS
+        O365_SUPPORT
+        CYBERSECURITY
+        CLOUD
+        SOC_MONITORING
+        ATTESTATION
+        HR_LEAVE
+        CONTRACT
+        NAME_CHANGE
+    }
+}
+
+@enduml

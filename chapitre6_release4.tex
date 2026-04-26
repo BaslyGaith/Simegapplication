@@ -1,130 +1,512 @@
 % ============================================
-% CHAPITRE 6 : RELEASE 4 - EXECUTIVE COMMAND CENTER (IA \& BI)
+% CHAPITRE 6 : RELEASE 4 - EXECUTIVE COMMAND CENTER (IA, BI & COMMUNICATION)
 % ============================================
 
-\chapter{Release 4 : Executive Command Center (IA \& BI)}
+\chapter{Release 4 : Executive Command Center (IA, BI \& Communication)}
+\setlength{\fboxsep}{0pt}
+\setlength{\fboxrule}{0.5pt}
 
 \section{Introduction}
-Cette Release finale représente l'apogée stratégique de SIMEG. Elle transforme la plateforme en un véritable \textbf{Executive Command Center}. L'intégration d'un assistant IA conversationnel (Llama 3), d'un cockpit décisionnel haute performance (Power BI) et d'un système de communication fluide (Messenger) permet de piloter l'entreprise avec une réactivité et une précision sans précédent, en s'appuyant sur des données consolidées et analysées en temps réel.
+Cette Release finale représente l'apogée stratégique de SIMEG. Elle transforme la plateforme en un véritable \textbf{Executive Command Center} en convergent trois technologies de rupture : un assistant IA conversationnel contextuel (\textit{SIMEG AI}), un cockpit décisionnel Power BI connecté en temps réel à la base de données, et un système de communication et de notification unifié (Messenger WebSocket, notifications push). SIMEG cesse d'être un simple portail de gestion : il devient l'intelligence centrale qui anime et anticipe les besoins opérationnels de VERMEG.
 
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Backlog de la Release 4}
-Ce jalon se concentre sur l'intelligence collective, la Business Intelligence et l'automatisation du support.
+% ─────────────────────────────────────────────────────────────────────────────
+Ce jalon final se concentre sur l'intelligence collective, l'analytique décisionnelle et la fluidité des communications internes.
 
 \begin{table}[H]
     \centering
-    \caption{Backlog de la Release 4 - Intelligence \& Analytique}
+    \caption{Backlog global de la Release 4}
     \label{tab:backlog_r4}
     \renewcommand{\arraystretch}{1.5}
     \rowcolors{2}{white}{vermegtablegray}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{|c|p{8.5cm}|c|c|}
+    \begin{tabular}{|c|p{8.5cm}|c|}
         \hline
-        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorité}} & \textbf{\textcolor{white}{Sprint}} \\
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Sprint}} \\
         \hline
-        US15 & Dialoguer avec l'assistant SIMEG AI (RAG Llama 3) & Haute & S10 \\
+        US16 & Dialoguer avec l'assistant SIMEG AI (RAG Llama 3) en langage naturel (FR/EN) & S10 \\
         \hline
-        US16 & Consulter les Cockpits décisionnels via Power BI Embedded & Haute & S10--S11 \\
+        US17 & Consulter les rapports décisionnels Power BI intégrés (DirectQuery MySQL) & S11 \\
         \hline
-        US17 & Échanger en temps réel via la messagerie Messenger (WS) & Moyenne & S12 \\
-    \hline
-    US04 & Recevoir des notifications persistantes et push temps réel & Moyenne & S11--S12 \\
-    \hline
+        US18 & Échanger en temps réel via SIMEG Messenger (WebSocket STOMP) & S11 \\
+        \hline
+        US19 & Recevoir et gérer les notifications push en temps réel (toasts, centre de notifs) & S12 \\
+        \hline
     \end{tabular}%
     }
 \end{table}
 
-\section{Conception de l'Intelligence Artificielle}
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conception Générale de la Release 4}
+% ─────────────────────────────────────────────────────────────────────────────
 
-\subsection{L'Architecture RAG (Retrieval-Augmented Generation)}
-SIMEG AI n'est pas un simple chatbot ; il utilise le pattern \textbf{RAG}. Pour chaque question, le système extrait le contexte métier de l'utilisateur (ses tâches, soldes, équipe) and l'injecte dans le prompt envoyé au modèle \textbf{Llama 3} via l'API \textbf{Groq}, garantissant des réponses précises et contextualisées.
+\subsection{Diagramme de Classe}
+Les entités de cette release gèrent les échanges conversationnels (\texttt{Message}) et le système de notification en temps réel (\texttt{Notification}, \texttt{NotificationSettings}). Ces classes s'appuient sur la classe \texttt{Utilisateur} définie en Release 1.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\scriptsize,
+            class/.style={rectangle split, rectangle split parts=2, draw=vermegblue, fill=white, line width=1pt, minimum width=4.2cm, text width=4cm, rounded corners=4pt},
+            enum/.style={rectangle split, rectangle split parts=2, draw=vermegred, fill=vermegred!5, line width=1pt, minimum width=3.5cm, text width=3.3cm, rounded corners=4pt}
+        ]
+            % Utilisateur (référence)
+            \node[class, dashed] (User) at (-5, 0) {
+                \nodepart{one} \textbf{Utilisateur} \textit{(R1)}
+                \nodepart{two} + id: Long \\ - nom, email: String \\ - type: TypeUser \\ ...
+            };
+
+            % Message
+            \node[class] (Message) at (2, 0) {
+                \nodepart{one} \textbf{Message}
+                \nodepart{two}
+                + id: Long \\
+                - contenu: String \\
+                - senderId: Long \\
+                - receiverId: Long \\
+                - timestamp: LocalDateTime \\
+                - isRead: Boolean \\
+                - type: MessageType
+            };
+
+            % Notification
+            \node[class] (Notif) at (9, 0) {
+                \nodepart{one} \textbf{Notification}
+                \nodepart{two}
+                + id: Long \\
+                - message: String \\
+                - type: String \\
+                - isRead: Boolean \\
+                - createdAt: LocalDateTime \\
+                - relatedEntityId: Long \\
+                - relatedEntityType: String \\
+                - recipientId: Long
+            };
+
+            % NotificationSettings
+            \node[class] (NotifSet) at (2, -5.5) {
+                \nodepart{one} \textbf{NotificationSettings}
+                \nodepart{two}
+                + id: Long \\
+                - emailNotif: Boolean \\
+                - pushNotif: Boolean \\
+                - taskNotif: Boolean \\
+                - leaveNotif: Boolean \\
+                - chatNotif: Boolean \\
+                - userId: Long
+            };
+
+            % MessageType enum
+            \node[enum] (MsgType) at (9, -5.5) {
+                \nodepart{one} \centering \textbf{«enumeration»} \\ \textbf{MessageType}
+                \nodepart{two}
+                TEXT \\
+                FILE \\
+                IMAGE \\
+                SYSTEM
+            };
+
+            % Relations
+            \draw[-latex, thick] (User.east)   -- (Message.west)   node[midway, above, fill=white, inner sep=1.5pt] {1..*};
+            \draw[-latex, thick] (User.east)   -- (Notif.west)     node[midway, above, fill=white, inner sep=1.5pt] {};
+            \draw[-latex, thick] (User.south)  -- (NotifSet.north west) node[midway, left] {1..1};
+            \draw[-latex, thick, color=vermegred] (Message.south) -- (MsgType.north) node[midway, right, font=\tiny\bfseries] {type «use»};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de classes — Release 4 : Communication, Notifications et IA}
+    \label{fig:dc_r4}
+\end{figure}
+
+\subsection{Architecture du Moteur RAG (SIMEG AI)}
+SIMEG AI utilise le pattern \textbf{RAG} (\textit{Retrieval-Augmented Generation}). Pour chaque question posée par l'utilisateur, le système extrait dynamiquement son contexte métier personnel (tâches en cours, soldes de congés, équipe, projets) depuis MySQL, enrichit le prompt avec ces données, puis le soumet au modèle \textbf{Llama 3} via l'API \textbf{Groq} pour une réponse contextualisée et précise.
 
 \begin{figure}[H]
     \centering
     \resizebox{0.85\textwidth}{!}{
         \begin{tikzpicture}[
             font=\sffamily\small,
-            node distance=3cm,
-            box/.style={rectangle, draw=vermegred, fill=white, line width=1.5pt, minimum width=3.5cm, minimum height=1.2cm, rounded corners=6pt, align=center}
+            node distance=3.5cm,
+            box/.style={rectangle, draw=vermegred, fill=white, line width=1.5pt, minimum width=3.5cm, minimum height=1.4cm, rounded corners=6pt, align=center},
+            databox/.style={rectangle, draw=vermegblue, fill=vermegblue!5, line width=1.2pt, minimum width=4cm, minimum height=1.4cm, rounded corners=6pt, align=center}
         ]
-            \node[box] (Query) {Question \\ Utilisateur};
-            \node[box, right of=Query, xshift=1cm] (Context) {Extracteur de \\ Contexte Métier};
-            \node[box, right of=Context, xshift=1.5cm] (Groq) {Llama 3 \\ (API Groq)};
-            \node[box, below of=Context, yshift=-0.5cm, fill=vermegblue!5, draw=vermegblue] (Data) {Base de Données \\ (MySQL)};
+            \node[box] (Query)   at (0, 0)     {Question \\ Utilisateur};
+            \node[box] (Context) at (5, 0)     {Moteur RAG \\ \texttt{buildUserContext()}};
+            \node[box] (Groq)    at (10.5, 0)  {Llama 3 \\ (API Groq)};
+            \node[box, color=green!50!black, draw=green!50!black] (Resp) at (10.5, -3) {Réponse \\ Naturelle (FR/EN)};
 
-            \draw[->, >=stealth, line width=1.5pt] (Query) -- (Context);
-            \draw[<->, >=stealth, line width=1.5pt, color=vermegblue] (Context) -- (Data);
-            \draw[->, >=stealth, line width=1.5pt] (Context) -- node[above, font=\tiny] {Prompt Enrichi} (Groq);
-            \node[circle, fill=green!60!black, text=white, right of=Groq, xshift=0.5cm] (Resp) {\checkmark};
-            \draw[->, >=stealth, line width=1.5pt] (Groq) -- (Resp);
+            \node[databox] (Data) at (5, -3) {
+                Extraction MySQL : \\
+                Tâches retard · Soldes congés \\
+                KPIs équipe · Projets actifs
+            };
+
+            \draw[->, >=stealth, line width=1.5pt] (Query)   -- (Context) node[midway, above, font=\small] {question};
+            \draw[<->, >=stealth, line width=1.5pt, color=vermegblue] (Context) -- (Data) node[midway, right] {fetch};
+            \draw[->, >=stealth, line width=1.5pt] (Context)  -- (Groq)    node[midway, above, font=\small] {Prompt enrichi};
+            \draw[->, >=stealth, line width=1.5pt] (Groq)     -- (Resp)    node[midway, right] {stream};
+            \draw[->, >=stealth, line width=1.5pt, dashed] (Resp.west) -- (Data.east) node[midway, below, font=\tiny] {affiché à l'utilisateur};
         \end{tikzpicture}
     }
-    \caption{Architecture RAG de l'assistant SIMEG AI}
+    \caption{Architecture du moteur SIMEG AI — Pattern RAG avec extraction de contexte MySQL}
+    \label{fig:rag_arch}
 \end{figure}
 
-\section{Réalisation des Interfaces}
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Sprint 10 : Intelligence Artificielle et RAG}
+% ─────────────────────────────────────────────────────────────────────────────
+Ce sprint dote SIMEG d'une interface conversationnelle contextuelle capable d'interpréter les besoins des utilisateurs en langage naturel. L'assistant SIMEG AI répond aux questions métier courantes (soldes congés, tâches en retard, KPIs d'équipe) avec une précision garantie par l'extraction en temps réel des données MySQL.
 
-\subsection{Sprint 10 : SIMEG AI et Tableaux de Bord natifs}
-Le Dashboard central offre une vue consolidée immédiate. L'assistant SIMEG AI permet de piloter le système en langage naturel, offrant un support 24/7 sur les questions liées au backlog ou aux politiques RH.
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\includegraphics[width=0.9\textwidth]{screenshots/simeg_ai_chat.png}}
-    \caption{Interface de l'assistant intelligent contextuel --- US15}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.75\textwidth]{screenshots/notifications_center.png}}
-    \caption{Centre de Notifications Temps Réel (Messenger WS) --- US04/US17}
-\end{figure}
-
-\subsection{Sprint 11 : Business Intelligence (Power BI)}
-SIMEG intègre des rapports \textbf{Power BI} pour l'analyse stratégique. En utilisant \textbf{DirectQuery}, les directeurs de VERMEG disposent d'une vision en temps réel sur la performance des projets, les analytics RH et la santé financière globale.
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\includegraphics[width=0.95\textwidth]{screenshots/Integration Power BI SIMEG.png}}
-    \caption{Cockpit stratégique Power BI : Vision holistique --- US16}
-\end{figure}
-
-\subsection{Sprint 12 : Communication et Support}
-La messagerie instantanée \textbf{Messenger} (WebSocket/STOMP) encourage la collaboration fluide. Le module \textbf{Global Support} centralise quant à lui les centres d'aide et le ticketing interne.
-
-\begin{figure}[H]
-    \centering
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \fcolorbox{vermegblue}{white}{\includegraphics[width=\textwidth]{screenshots/simeg_messenger.png}}
-        \caption{SIMEG Messenger}
-    \end{subfigure}
-    \hfill
-    \begin{subfigure}[b]{0.48\textwidth}
-        \centering
-        \fcolorbox{vermegblue}{white}{\includegraphics[width=\textwidth]{screenshots/global_support.png}}
-        \caption{Support Ticketing}
-    \end{subfigure}
-    \caption{Modules de communication et d'assistance --- US17/US18}
-\end{figure}
-
-\section{Tests de Validation Finale}
-La Release 4 a été validée par un test d'intégration de bout en bout, de la saisie d'une donnée en R1 jusqu'à son analyse en R4.
-
+\subsection{Backlog du Sprint 10}
 \begin{table}[H]
     \centering
-    \caption{Matrice de validation finale - Release 4}
-    \renewcommand{\arraystretch}{1.4}
-    \begin{tabular}{|l|p{8.5cm}|c|}
+    \caption{Backlog du Sprint 10}
+    \label{tab:backlog_sprint10}
+    \renewcommand{\arraystretch}{1.5}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8cm}|c|}
         \hline
-        \rowcolor{vermegred} \textbf{\textcolor{white}{Test Target}} & \textbf{\textcolor{white}{Vérification}} & \textbf{\textcolor{white}{Résultat}} \\
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
         \hline
-        AI Contextuality & L'IA connaît-elle le solde de congés de l'utilisateur ? & ✅ Pass \\
+        T30 & Configuration de l'infrastructure d'inférence : client Groq API, modèle Llama 3, gestion des tokens. & MOYENNE \\
         \hline
-        BI Real-time & Mise à jour d'un statut tâche -> Reflet immédiat BI & ✅ Pass \\
+        T31 & Implémentation du moteur d'extraction de contexte métier RAG (\texttt{buildUserContext()}). & HAUTE \\
         \hline
-        Messenger Latency & Temps de réception d'un message < 100ms & ✅ Pass \\
+        T32 & Développement de l'interface de chat intelligente (persistance de l'historique, streaming). & HAUTE \\
         \hline
-    \end{tabular}
+    \end{tabular}%
+    }
 \end{table}
 
+\subsection{Diagramme de Cas d'Utilisation — Sprint 10}
+\begin{figure}[H]
+    \centering
+    \resizebox{0.9\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, align=center},
+            usecase/.style={ellipse, draw=vermegred, fill=white, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
+            incl/.style={ellipse, draw=gray!60, fill=gray!5, line width=0.8pt, minimum width=4.5cm, minimum height=0.9cm, text centered, font=\scriptsize}
+        ]
+            \node[role] (Collab)  at (-6.5,  1.5) {\textbf{Collaborateur}};
+            \node[role] (Manager) at (-6.5, -1.5) {\textbf{Manager /}\\[-0.2em]\textbf{Directeur}};
+
+            \node[usecase] (UC1) at (2,  3)   {Poser une question (langue FR/EN)};
+            \node[usecase] (UC2) at (2,  1.5) {Consulter l'historique de conversation};
+            \node[usecase] (UC3) at (2,  0)   {Interroger ses KPIs personnels};
+            \node[usecase] (UC4) at (2, -1.5) {Interroger les KPIs d'équipe};
+            \node[usecase] (UC5) at (2, -3)   {Effacer l'historique de chat};
+
+            \node[incl] (UCi1) at (9.5, 3)   {Extraction contexte MySQL (RAG)};
+            \node[incl] (UCi2) at (9.5, 0)   {Appel Groq API (Llama 3)};
+
+            \draw (Collab)  -- (UC1.west); \draw (Collab)  -- (UC2.west);
+            \draw (Collab)  -- (UC3.west); \draw (Collab)  -- (UC5.west);
+            \draw (Manager) -- (UC4.west); \draw (Manager) -- (UC1.west);
+
+            \draw[dashed,-latex] (UC1.east) -- (UCi1.west) node[midway, above, font=\tiny] {«include»};
+            \draw[dashed,-latex] (UC1.east) -- (UCi2.north west) node[midway, below right, font=\tiny] {«include»};
+
+            \draw[vermegred!50, dashed, thick, rounded corners=8pt]
+                (-2.5, 4) rectangle (12, -4);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=vermegred] at (12,-4) {SIMEG AI — Assistant Intelligent};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation — Sprint 10 : SIMEG AI Conversationnel}
+    \label{fig:uc_sprint10}
+\end{figure}
+
+\subsection{Diagramme de Séquence — Cycle de Génération de Réponse IA Contextuelle}
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (U)    at (0,0)    {Utilisateur};
+            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (FE)   at (4,0)    {Angular (Chat UI)};
+            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (BE)   at (8.5,0)  {AI Service (Backend)};
+            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (DB)   at (13,0)   {MySQL DB};
+            \node[draw, fill=black, text=white, minimum height=0.7cm, minimum width=2.5cm] (Groq) at (17.5,0) {Groq API};
+
+            \foreach \x in {0, 4, 8.5, 13, 17.5} { \draw[dashed] (\x,-0.35) -- (\x,-10); }
+
+            \draw[-latex] (0,-1) -- (4,-1) node[midway, above, fill=white, inner sep=1.5pt] {1. Saisir question : « Quelles sont mes tâches en retard ? »};
+            \draw[fill=vermegred!25] (3.95,-1) rectangle (4.05,-2.5);
+            \draw[-latex] (4.05,-1.5) -- (8.4,-1.5) node[midway, above, fill=white, inner sep=1.5pt] {2. POST /api/ai/chat \{question, userId\}};
+
+            \draw[fill=gray!30] (8.4,-1.5) rectangle (8.6,-5.5);
+            \draw[-latex] (8.6,-2.2) -- (12.9,-2.2) node[midway, above, fill=white, inner sep=1.5pt] {3. SELECT tâches retard + solde + équipe};
+            \draw[dashed,-latex] (8.6,-2.8) -- (12.9,-2.8) node[midway, above, fill=white, inner sep=1.5pt] {4. Contexte métier (JSON)};
+
+            \draw[-latex] (8.6,-3.5) -- (9.5,-3.5) -- (9.5,-4) -- (8.6,-4) node[right, xshift=0.3cm] {5. buildUserContext()};
+
+            \draw[-latex] (8.6,-4.8) -- (17.4,-4.8) node[midway, above, fill=white, inner sep=1.5pt] {6. POST /chat/completions \{messages: [system+context+question]\}};
+            \draw[fill=black!20] (17.4,-4.8) rectangle (17.6,-6.5);
+            \draw[dashed,-latex] (8.6,-6.5) -- (17.4,-6.5) node[midway, above, fill=white, inner sep=1.5pt] {7. Llama 3 Response (stream)};
+
+            \draw[fill=gray!30] (8.4,-6.5) rectangle (8.6,-7.5);
+            \draw[-latex] (8.6,-7) -- (9.5,-7) -- (9.5,-7.5) -- (8.6,-7.5) node[right, xshift=0.3cm] {8. Persist chat history};
+
+            \draw[dashed,-latex] (4.05,-8) -- (8.4,-8) node[midway, above, fill=white, inner sep=1.5pt] {9. Réponse en langage naturel (streaming)};
+            \draw[-latex] (3.95,-9) -- (0,-9) node[midway, above, fill=white, inner sep=1.5pt] {10. Affichage progressif de la réponse};
+        \end{tikzpicture}
+    }
+    \caption{Flux complet de génération de réponse par SIMEG AI (RAG + Groq Llama 3)}
+    \label{fig:seq_sprint10}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Sprint 11 : Business Intelligence et Messenger}
+% ─────────────────────────────────────────────────────────────────────────────
+Ce sprint assure le pilotage stratégique de haut niveau via Power BI et la fluidité des communications internes via SIMEG Messenger. Power BI se connecte directement à MySQL via \textbf{DirectQuery}, garantissant des tableaux de bord toujours à jour sans extraction intermédiaire de données.
+
+\subsection{Backlog du Sprint 11}
+\begin{table}[H]
+    \centering
+    \caption{Backlog du Sprint 11}
+    \label{tab:backlog_sprint11}
+    \renewcommand{\arraystretch}{1.5}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8cm}|c|}
+        \hline
+        \rowcolor{vermegblue} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        T33 & Modélisation dimensionnelle Power BI : connexion DirectQuery MySQL, mesures DAX, visuels KPI. & MOYENNE \\
+        \hline
+        T34 & Intégration transparente des tableaux de bord Power BI dans SIMEG (iFrame Embed sécurisé). & HAUTE \\
+        \hline
+        T35 & Développement du module SIMEG Messenger : canal WebSocket STOMP dédié, historique, statut lu/non lu. & HAUTE \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{Diagramme de Cas d'Utilisation — Sprint 11}
+\begin{figure}[H]
+    \centering
+    \resizebox{0.9\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, align=center},
+            usecase/.style={ellipse, draw=vermegblue, fill=white, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
+            incl/.style={ellipse, draw=gray!60, fill=gray!5, line width=0.8pt, minimum width=4.5cm, minimum height=0.9cm, text centered, font=\scriptsize}
+        ]
+            \node[role] (Dir)    at (-6.5,  2) {\textbf{Directeur /}\\[-0.2em]\textbf{Financier}};
+            \node[role] (Collab) at (-6.5, -2) {\textbf{Collaborateur}};
+
+            \node[usecase] (UC1) at (2,  3.5) {Consulter les KPIs Power BI};
+            \node[usecase] (UC2) at (2,  2)   {Filtrer les visuels BI (période, projet)};
+            \node[usecase] (UC3) at (2,  0.5) {Envoyer un message (Messenger)};
+            \node[usecase] (UC4) at (2, -1)   {Consulter l'historique de messages};
+            \node[usecase] (UC5) at (2, -2.5) {Marquer un message comme lu};
+
+            \node[incl] (UCi1) at (9.5, 3.5)  {Charger rapport Power BI (iFrame)};
+            \node[incl] (UCi2) at (9.5, 0.5)  {STOMP SEND /app/chat};
+
+            \draw (Dir)    -- (UC1.west); \draw (Dir)    -- (UC2.west);
+            \draw (Collab) -- (UC3.west); \draw (Collab) -- (UC4.west);
+            \draw (Collab) -- (UC5.west); \draw (Dir)    -- (UC3.west);
+
+            \draw[dashed,-latex] (UC1.east) -- (UCi1.west) node[midway, above, font=\tiny] {«include»};
+            \draw[dashed,-latex] (UC3.east) -- (UCi2.west) node[midway, above, font=\tiny] {«include»};
+
+            \draw[vermegblue!50, dashed, thick, rounded corners=8pt]
+                (-2.5, 4.5) rectangle (12, -3.5);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=vermegblue] at (12,-3.5) {SIMEG — BI \& Messenger};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation — Sprint 11 : Power BI et Messenger}
+    \label{fig:uc_sprint11}
+\end{figure}
+
+\subsection{Diagramme de Séquence — Échange de Messages via SIMEG Messenger}
+\begin{figure}[H]
+    \centering
+    \resizebox{0.95\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (S)    at (0,0)    {Expéditeur};
+            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (FE)   at (4.5,0)  {Angular (Messenger)};
+            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (WS)   at (9,0)    {Spring WS Broker};
+            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (DB)   at (13.5,0) {MySQL};
+            \node[draw, fill=green!15,      minimum height=0.7cm, minimum width=2.5cm] (Dest) at (18,0)   {Destinataire};
+
+            \foreach \x in {0, 4.5, 9, 13.5, 18} { \draw[dashed] (\x,-0.35) -- (\x,-9.5); }
+
+            \draw[-latex] (0,-1) -- (4.5,-1) node[midway, above, fill=white, inner sep=1.5pt] {1. Saisir et envoyer message};
+            \draw[fill=vermegred!25] (4.45,-1) rectangle (4.55,-3);
+            \draw[-latex] (4.55,-1.5) -- (8.9,-1.5) node[midway, above, fill=white, inner sep=1.5pt] {2. STOMP SEND /app/chat \{to, contenu\}};
+            \draw[fill=gray!30] (8.9,-1.5) rectangle (9.1,-4.5);
+            \draw[-latex] (9.1,-2.2) -- (13.4,-2.2) node[midway, above, fill=white, inner sep=1.5pt] {3. INSERT message (senderId, receiverId, timestamp)};
+            \draw[dashed,-latex] (9.1,-2.8) -- (13.4,-2.8);
+            \draw[-latex] (9.1,-3.5) -- (10,-3.5) -- (10,-3.9) -- (9.1,-3.9) node[right, xshift=0.3cm] {Vérif relation / autorisation};
+            \draw[dashed,-latex] (4.45,-3) -- (8.9,-3) node[midway, above, fill=white, inner sep=1.5pt] {};
+            \draw[-latex, color=vermegblue, thick] (9,-4.5) -- (18,-4.5) node[midway, above, fill=white, inner sep=1.5pt] {4. STOMP PUSH /user/\{dest\}/queue/messages};
+            \draw[-latex] (18,-5.3) -- (18.8,-5.3) -- (18.8,-5.8) -- (18,-5.8) node[right, xshift=0.2cm] {5. Toast notification};
+            \draw[-latex] (18,-6.5) -- (18.8,-6.5) -- (18.8,-7) -- (18,-7) node[right, xshift=0.2cm] {6. Afficher message};
+            \draw[-latex] (18,-7.8) -- (9,-7.8) node[midway, above, fill=white, inner sep=1.5pt] {7. STOMP SEND /app/chat/read \{messageId\}};
+            \draw[-latex] (9,-8.4) -- (13.5,-8.4) node[midway, above, fill=white, inner sep=1.5pt] {8. UPDATE message SET isRead = true};
+            \draw[-latex, dashed] (4.5,-9) -- (9,-9) node[midway, above, fill=white, inner sep=1.5pt] {9. Accusé de lecture (double coche)};
+        \end{tikzpicture}
+    }
+    \caption{Flux d'échange temps réel via SIMEG Messenger (WebSocket STOMP)}
+    \label{fig:seq_sprint11}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Sprint 12 : Système de Notifications Push et Finalisation}
+% ─────────────────────────────────────────────────────────────────────────────
+Ce sprint final clôt la Release 4 en déployant un système de notifications push transverse couvrant tous les événements métiers critiques de SIMEG : validation de congé, attribution de tâche, message reçu, démarrage de campagne de performance. Les préférences de notification sont personnalisables par chaque collaborateur.
+
+\subsection{Backlog du Sprint 12}
+\begin{table}[H]
+    \centering
+    \caption{Backlog du Sprint 12}
+    \label{tab:backlog_sprint12}
+    \renewcommand{\arraystretch}{1.5}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{8cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        T36 & Implémentation du moteur de notifications transverse : déclenchement automatique sur tous les événements métiers. & HAUTE \\
+        \hline
+        T37 & Développement du centre de notifications (badge compteur, marquage lu/non-lu, filtres par type). & MOYENNE \\
+        \hline
+        T38 & Interface de paramétrage des préférences de notifications (push, email) via \texttt{NotificationSettings}. & HAUTE \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{Diagramme de Cas d'Utilisation — Sprint 12}
+\begin{figure}[H]
+    \centering
+    \resizebox{0.85\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, align=center},
+            usecase/.style={ellipse, draw=vermegred, fill=white, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
+            incl/.style={ellipse, draw=gray!60, fill=gray!5, line width=0.8pt, minimum width=5cm, minimum height=0.9cm, text centered, font=\scriptsize}
+        ]
+            \node[role] (Collab) at (-6.5, 0) {\textbf{Collaborateur}};
+
+            \node[usecase] (UC1) at (2,  3)   {Recevoir une notification push};
+            \node[usecase] (UC2) at (2,  1.5) {Consulter le centre de notifications};
+            \node[usecase] (UC3) at (2,  0)   {Marquer une notification comme lue};
+            \node[usecase] (UC4) at (2, -1.5) {Filtrer les notifications par type};
+            \node[usecase] (UC5) at (2, -3)   {Configurer les préférences de notifs};
+
+            \node[incl] (UCi1) at (9.5, 3)   {Broadcast WS /user/\{id\}/notifications};
+            \node[incl] (UCi2) at (9.5, 0)   {UPDATE notification.isRead = true};
+
+            \draw (Collab) -- (UC1.west); \draw (Collab) -- (UC2.west);
+            \draw (Collab) -- (UC3.west); \draw (Collab) -- (UC4.west);
+            \draw (Collab) -- (UC5.west);
+
+            \draw[dashed,-latex] (UC1.east) -- (UCi1.west) node[midway, above, font=\tiny] {«include»};
+            \draw[dashed,-latex] (UC3.east) -- (UCi2.west) node[midway, above, font=\tiny] {«include»};
+
+            \draw[vermegred!50, dashed, thick, rounded corners=8pt]
+                (-2.5, 4) rectangle (12, -4);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=vermegred] at (12,-4) {SIMEG — Notifications Push};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation — Sprint 12 : Centre de Notifications}
+    \label{fig:uc_sprint12}
+\end{figure}
+
+\subsection{Diagramme de Séquence — Déclenchement et Réception d'une Notification}
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (Event) at (0,0)    {Événement Métier};
+            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (NS)    at (4.5,0)  {NotifService};
+            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (WS)    at (9,0)    {WS Broker};
+            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (DB)    at (13,0)   {MySQL};
+            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (UI)    at (17.5,0) {Angular UI};
+
+            \foreach \x in {0, 4.5, 9, 13, 17.5} { \draw[dashed] (\x,-0.35) -- (\x,-8); }
+
+            \draw[-latex] (0,-1) -- (4.5,-1) node[midway, above, fill=white, inner sep=1.5pt] {1. Événement (ex: congé approuvé, tâche assignée)};
+            \draw[fill=gray!30] (4.4,-1) rectangle (4.6,-5);
+            \draw[-latex] (4.6,-1.6) -- (8.9,-1.6) node[midway, above, fill=white, inner sep=1.5pt] {2. Vérifier NotificationSettings (push activé ?)};
+            \draw[dashed,-latex] (4.6,-2.2) -- (8.9,-2.2);
+            \draw[-latex] (4.6,-2.9) -- (12.9,-2.9) node[midway, above, fill=white, inner sep=1.5pt] {3. INSERT notification (message, type, recipientId)};
+            \draw[dashed,-latex] (4.6,-3.5) -- (12.9,-3.5);
+            \draw[-latex, color=vermegred, thick] (4.6,-4.3) -- (8.9,-4.3) node[midway, above, fill=white, inner sep=1.5pt] {4. STOMP PUSH /user/\{id\}/queue/notifications};
+            \draw[dashed,-latex] (4.4,-5) -- (8.9,-5);
+
+            \draw[-latex, color=vermegblue, thick] (9,-5.8) -- (17.5,-5.8) node[midway, above, fill=white, inner sep=1.5pt] {5. Toast + badge compteur (Angular)};
+            \draw[-latex] (17.5,-6.5) -- (18.3,-6.5) -- (18.3,-7) -- (17.5,-7) node[right, xshift=0.2cm] {6. Afficher toast 3s};
+            \draw[-latex] (17.5,-7.5) -- (9,-7.5) node[midway, above, fill=white, inner sep=1.5pt] {7. PUT /notifications/\{id\}/read (au clic)};
+            \draw[-latex] (9,-7.5) -- (12.9,-7.5) node[midway, above, fill=white, inner sep=1.5pt] {8. UPDATE isRead = true};
+        \end{tikzpicture}
+    }
+    \caption{Flux de déclenchement et de réception d'une notification push temps réel}
+    \label{fig:seq_sprint12}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Réalisation}
+% ─────────────────────────────────────────────────────────────────────────────
+Cette section présente les interfaces finales de la Release 4, couvrant l'assistant IA, le cockpit Power BI, SIMEG Messenger et le centre de notifications.
+
+\subsection{SIMEG AI — Assistant Intelligent Contextuel}
+L'interface de chat SIMEG AI est un panneau flottant accessible depuis n'importe quelle page de l'application. L'assistant affiche une réponse enrichie du contexte métier de l'utilisateur (tâches en retard, soldes de congé, composition de l'équipe) en utilisant le pipeline RAG (Retrieval-Augmented Generation) sur le modèle Llama 3 via l'API Groq, avec un rendu en streaming pour une réactivité immédiate.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/simeg_ai_chat.png}}
+    \caption{Assistant SIMEG AI — Panneau conversationnel RAG Llama 3 contextuel — US16}
+    \label{fig:real_ai}
+\end{figure}
+
+\subsection{Cockpit Décisionnel Power BI}
+Les tableaux de bord Power BI sont intégrés nativement dans SIMEG via \textit{iFrame Embed}. Ils se connectent directement à MySQL en mode \textbf{DirectQuery}, affichant en temps réel les KPIs de projets (tâches par statut, délais, charge équipe), les indicateurs RH (absentéisme, performance) et les métriques financières (budget consommé, TJM moyen). L'accès est contrôlé par rôle RBAC (Directeur, Financier, Admin).
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/Integration Power BI SIMEG.png}}
+    \caption{Cockpit décisionnel Power BI intégré en DirectQuery MySQL — US17 : KPIs temps réel}
+    \label{fig:real_bi}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/statistics_powerbi.png}}
+    \caption{Module Statistiques SIMEG — Vue complète du tableau de bord Power BI embarqué}
+    \label{fig:real_bi2}
+\end{figure}
+
+\subsection{SIMEG Messenger — Communication Temps Réel}
+SIMEG Messenger est un système de messagerie interne instantané accessible via un panneau flottant persistant. L'interface affiche la liste des contacts avec leur statut de présence, les conversations actives et le statut de lecture des messages (double coche bleue = lu). Chaque message est acheminé via WebSocket STOMP avec persistence en base de données.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/simeg_messenger.png}}
+    \caption{SIMEG Messenger — US18 : Messagerie interne WebSocket STOMP et liste des conversations}
+    \label{fig:real_messenger}
+\end{figure}
+
+\subsection{Centre de Notifications Push}
+Le centre de notifications centralise tous les événements métiers transverses : congé approuvé ou refusé, tâche assignée ou en retard, message reçu, campagne de performance démarrée, modification de projet. Le badge numérique rouge sur l'icône \textit{bell} affiche le nombre de notifications non lues, avec mise à jour en temps réel via WebSocket.
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/notifications_open.png}}
+    \caption{Centre de notifications ouvert — US19 : Liste des événements avec badge et marquage lu}
+    \label{fig:real_notifs_open}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/notifications_center.png}}
+    \caption{Détail du centre de notifications — Types d'événements et navigation vers l'entité concernée}
+    \label{fig:real_notifs}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
 \section{Conclusion}
-La Release 4 achève la construction de SIMEG. Le passage d'un outil de gestion à un véritable centre de commande intelligent est désormais effectif. SIMEG n'est plus seulement un portail, c'est l'intelligence centrale qui anime et sécurise la gestion opérationnelle de VERMEG. Les perspectives d'évolution incluent désormais l'extension vers d'autres filiales mondiales du groupe.
+% ─────────────────────────────────────────────────────────────────────────────
+La Release 4 achève la construction de SIMEG et consacre son positionnement comme \textbf{Executive Command Center}. En intégrant l'intelligence artificielle générative (SIMEG AI / Llama 3), l'analytique décisionnelle (Power BI DirectQuery), la messagerie temps réel (Messenger WebSocket) et le système de notifications push transverse, SIMEG offre désormais une expérience utilisateur complète, intelligente et réactive. Le passage d'un outil de gestion à un véritable centre de commande intelligent est effectif : SIMEG n'est plus seulement un portail, c'est l'intelligence centrale qui anticipe et pilote l'activité opérationnelle de VERMEG.

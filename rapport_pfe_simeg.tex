@@ -63,6 +63,7 @@
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{subcaption}
+\usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{pdflscape} % Pour les pages en mode paysage (horizontal)
 
@@ -184,28 +185,40 @@
 \begin{description}[style=multiline, leftmargin=3cm, font=\bfseries]
     \item[API] Application Programming Interface
     \item[BI] Business Intelligence
+    \item[CI/CD] Intégration Continue / Déploiement Continu
+    \item[CORS] Cross-Origin Resource Sharing
     \item[CRUD] Create, Read, Update, Delete
+    \item[CSS] Cascading Style Sheets
     \item[DAX] Data Analysis Expressions
     \item[DTO] Data Transfer Object
     \item[ERP] Enterprise Resource Planning
     \item[HTTP] HyperText Transfer Protocol
     \item[IAM] Identity and Access Management
+    \item[IDE] Integrated Development Environment
+    \item[JPA] Java Persistence API
+    \item[JSON] JavaScript Object Notation
     \item[JWT] JSON Web Token
     \item[KPI] Key Performance Indicator
     \item[LLM] Large Language Model
     \item[MVC] Model-View-Controller
+    \item[ORM] Object-Relational Mapping
     \item[RAG] Retrieval-Augmented Generation
     \item[RBAC] Role-Based Access Control
     \item[REST] Representational State Transfer
     \item[RH] Ressources Humaines
     \item[SIMEG] Système Intégré de Management et d'Évaluation Globale
     \item[SIRH] Système d'Information des Ressources Humaines
+    \item[SMART] Specific, Measurable, Achievable, Relevant, Time-bound
     \item[SPA] Single Page Application
     \item[SQL] Structured Query Language
     \item[SSO] Single Sign-On
     \item[STOMP] Simple Text Oriented Messaging Protocol
     \item[TJM] Taux Journalier Moyen
+    \item[UI] User Interface
     \item[UML] Unified Modeling Language
+    \item[UX] User Experience
+    \item[VM] Virtual Machine
+    \item[WS] WebSocket
 \end{description}
 \newpage
 
@@ -219,8 +232,66 @@
 \input{./chapitre6_release4}
 \input{./conclusion_generale}
 
-% Bibliographie
-\bibliographystyle{plain}
-% \bibliography{references}
+% ===== BIBLIOGRAPHIE =====
+\newpage
+\section*{Bibliographie}
+\addcontentsline{toc}{section}{Bibliographie}
+
+\begin{thebibliography}{99}
+
+\bibitem{springboot}
+VMware (Broadcom), \textit{Spring Boot Reference Documentation}, version 3.x.
+Disponible en ligne : \url{https://docs.spring.io/spring-boot/docs/current/reference/html/}
+
+\bibitem{angular}
+Google LLC, \textit{Angular Documentation --- Angular 17 Developer Guide}.
+Disponible en ligne : \url{https://angular.io/docs}
+
+\bibitem{jwt_rfc}
+M. Jones, J. Bradley, N. Sakimura, \textit{JSON Web Token (JWT)}, RFC 7519.
+Internet Engineering Task Force (IETF), May 2015.
+Disponible en ligne : \url{https://tools.ietf.org/html/rfc7519}
+
+\bibitem{scrum_guide}
+K. Schwaber, J. Sutherland, \textit{The Scrum Guide --- The Definitive Guide to Scrum : The Rules of the Game}.
+Scrum.org, November 2020.
+Disponible en ligne : \url{https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-US.pdf}
+
+\bibitem{uml_spec}
+Object Management Group (OMG), \textit{Unified Modeling Language (UML) Specification}, version 2.5.1.
+OMG Document Number: formal/2017-12-05, December 2017.
+Disponible en ligne : \url{https://www.omg.org/spec/UML/2.5.1/}
+
+\bibitem{mysql_manual}
+Oracle Corporation, \textit{MySQL 8.0 Reference Manual}.
+Disponible en ligne : \url{https://dev.mysql.com/doc/refman/8.0/en/}
+
+\bibitem{llama3}
+Meta AI Research, \textit{Llama 3 Model Card and Technical Overview}.
+Meta Platforms Inc., 2024.
+Disponible en ligne : \url{https://ai.meta.com/blog/meta-llama-3/}
+
+\bibitem{powerbi_docs}
+Microsoft Corporation, \textit{Power BI Documentation --- Embedded Analytics}.
+Disponible en ligne : \url{https://learn.microsoft.com/en-us/power-bi/}
+
+\bibitem{docker_docs}
+Docker Inc., \textit{Docker Documentation --- Containerization Platform}.
+Disponible en ligne : \url{https://docs.docker.com/}
+
+\bibitem{groq_api}
+Groq Inc., \textit{Groq API Documentation --- Low-Latency AI Inference}.
+Disponible en ligne : \url{https://console.groq.com/docs/openai}
+
+\bibitem{oauth2_rfc}
+D. Hardt, \textit{The OAuth 2.0 Authorization Framework}, RFC 6749.
+Internet Engineering Task Force (IETF), October 2012.
+Disponible en ligne : \url{https://tools.ietf.org/html/rfc6749}
+
+\bibitem{stomp_protocol}
+\textit{STOMP Protocol Specification}, version 1.2.
+Disponible en ligne : \url{https://stomp.github.io/stomp-specification-1.2.html}
+
+\end{thebibliography}
 
 \end{document}

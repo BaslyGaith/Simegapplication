@@ -105,7 +105,7 @@ note right of LeaveRequest
   5. Notification retour à l'employé
 end note
 
-note bottom of LeaveRequest::calculateDays
+note bottom of LeaveRequest
   <b>Logique Half-Day:</b>
   - Full day = 1.0
   - Half day = 0.5

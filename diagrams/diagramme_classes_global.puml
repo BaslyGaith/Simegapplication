@@ -1,0 +1,298 @@
+@startuml
+scale 3.5
+title Diagramme de Classes Global - SIMEG ERP
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam RoundCorner 5
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 30
+skinparam defaultFontSize 14
+skinparam classHeaderFontSize 18
+skinparam classFontSize 14
+skinparam titleFontSize 24
+skinparam packageFontSize 18
+
+' ===================================================
+' MODULE UTILISATEURS & RH
+' ===================================================
+package "Module_Utilisateurs_RH" <<Rectangle>> {
+    class Utilisateur {
+        + id : Long
+        + nom : String
+        + prenom : String
+        + email : String
+        + password : String
+        + poste : String
+        + type : TypeUser
+        + departement : String
+        + status : boolean
+        + phone : String
+        + address : String
+        + dateNaissance : LocalDate
+        + dateEmbauche : LocalDate
+        + salaire : Double
+        + annualLeaveBalance : Double
+        + sickLeaveBalance : Double
+        + profileImage : String
+    }
+
+    class LeaveRequest {
+        + id : Long
+        + leaveType : LeaveType
+        + status : LeaveRequestStatus
+        + startDate : LocalDate
+        + endDate : LocalDate
+        + reason : String
+        + rejectionReason : String
+        + attachmentPath : String
+        + startHalfDay : String
+        + endHalfDay : String
+        + hoursPerDay : Integer
+        + createdAt : LocalDateTime
+        + approvalDate : LocalDateTime
+        + getTotalDays() : Double
+    }
+
+    class Notification {
+        + id : Long
+        + message : String
+        + type : String
+        + isRead : boolean
+        + createdAt : Date
+    }
+
+    class NotificationSettings {
+        + id : Long
+        + emailNotificationsEnabled : boolean
+        + pushNotificationsEnabled : boolean
+        + taskNotificationsEnabled : boolean
+        + projectNotificationsEnabled : boolean
+        + teamNotificationsEnabled : boolean
+    }
+
+    class Message {
+        + id : Long
+        + content : String
+        + timestamp : Long
+    }
+
+    class Presence {
+        + id : Long
+        + presence : boolean
+        + date : LocalDate
+    }
+
+    class FileEntity {
+        + id : Long
+        + fileName : String
+        + fileType : String
+        + data : byte[]
+        + category : String
+    }
+
+    class HierarchyHistory {
+        + id : Long
+        + actionType : String
+        + startDate : LocalDateTime
+        + endDate : LocalDateTime
+        + supervisorName : String
+        + userPoste : String
+    }
+}
+
+' ===================================================
+' MODULE OPERATIONS
+' ===================================================
+package "Module_Operations" <<Rectangle>> {
+    class Equipe {
+        + id : Long
+        + nom : String
+        + status : String
+        + domaine : String
+        + departement : Departement
+        + creationDate : LocalDate
+        + deleted : boolean
+        + nonRemovable : boolean
+    }
+
+    class Projet {
+        + id : Long
+        + projectName : String
+        + projectDesc : String
+        + status : String
+        + startDate : LocalDate
+        + endDate : LocalDate
+        + nonRemovable : boolean
+    }
+
+    class Tache {
+        + id : Long
+        + nom : String
+        + description : String
+        + status : TacheStatus
+        + priority : String
+        + progress : int
+        + dailyRate : Double
+        + cost : Double
+        + pricingModel : PricingModel
+        + billable : Boolean
+        + isSupportRequest : boolean
+        + supportRequestType : SupportRequestType
+        + dateDebut : LocalDate
+        + dateFin : LocalDate
+        + createdAt : LocalDateTime
+        + updatedAt : LocalDateTime
+    }
+
+    class SousTache {
+        + id : Long
+        + text : String
+        + isChecked : boolean
+        + updated : Date
+    }
+
+    class Commentaire {
+        + id : Long
+        + text : String
+        + createdAt : LocalDateTime
+    }
+
+    class TacheHistory {
+        + id : Long
+        + action : String
+        + description : String
+        + modifiedAt : LocalDateTime
+    }
+
+    class ProjetHistorique {
+        + id : Long
+        + type : TypeHistoriqueProjet
+        + action : String
+        + date : Date
+        + acteur : String
+    }
+
+    class EquipeHistorique {
+        + id : Long
+        + type : TypeHistoriqueEquipe
+        + action : String
+        + date : Date
+        + acteur : String
+    }
+}
+
+' ===================================================
+' MODULE PERFORMANCE
+' ===================================================
+package "Module_Performance" <<Rectangle>> {
+    class PerformanceCampaign {
+        + id : Long
+        + name : String
+        + description : String
+        + startDate : LocalDate
+        + endDate : LocalDate
+        + active : boolean
+        + dateCreation : LocalDate
+    }
+
+    class Evaluation {
+        + id : Long
+        + titre : String
+        + type : EvaluationType
+        + status : EvaluationStatus
+        + scoreGlobal : Integer
+        + commentaires : String
+        + objectifsAtteints : String
+        + pointsAmeliorer : String
+        + dateEvaluation : LocalDate
+        + dateCreation : LocalDate
+    }
+
+    class PerformanceObjective {
+        + id : Long
+        + title : String
+        + goals : String
+        + kpi : String
+        + timing : String
+        + weighting : Integer
+        + employeeEvaluation : Integer
+        + employeeComment : String
+    }
+
+    class Objectif {
+        + id : Long
+        + titre : String
+        + description : String
+        + status : ObjectifStatus
+        + priorite : ObjectifPriorite
+        + progressPercentage : Integer
+        + dateDebut : LocalDate
+        + dateFin : LocalDate
+        + dateCreation : LocalDate
+    }
+}
+
+' ===================================================
+' RELATIONS : UTILISATEUR
+' ===================================================
+Utilisateur "1" -- "0..*" Utilisateur : supervisor / subordinates
+
+Utilisateur "1" -- "0..*" LeaveRequest : requester
+Utilisateur "1" -- "0..*" LeaveRequest : approver
+Utilisateur "1" -- "0..*" Notification : user
+Utilisateur "1" -- "1" NotificationSettings : user
+Utilisateur "1" -- "0..*" Presence : utilisateur
+Utilisateur "1" -- "0..*" FileEntity : user
+Utilisateur "1" -- "0..*" HierarchyHistory : user
+Utilisateur "1" -- "0..*" Message : sender
+Utilisateur "1" -- "0..*" Message : receiver
+
+' ===================================================
+' RELATIONS : EQUIPE
+' ===================================================
+Equipe "1" -- "0..*" Utilisateur : membres
+Equipe "1" -- "0..1" Utilisateur : chef
+Equipe "1" -- "0..1" Utilisateur : director
+Equipe "1" -- "0..*" Projet : team
+Equipe "1" -- "0..*" EquipeHistorique : equipe
+
+' ===================================================
+' RELATIONS : PROJET
+' ===================================================
+Projet "1" *-- "0..*" Tache : projet
+Projet "1" -- "0..*" ProjetHistorique : projet
+
+' ===================================================
+' RELATIONS : TACHE
+' ===================================================
+Tache "1" *-- "0..*" SousTache : tache
+Tache "1" *-- "0..*" Commentaire : tache
+Tache "1" -- "0..*" TacheHistory : tache
+Tache "0..*" -- "0..*" Utilisateur : membres
+Tache "0..*" -- "0..*" Utilisateur : participants
+Tache "0..*" -- "1" Utilisateur : createdBy
+Tache "0..*" -- "0..1" Utilisateur : superviser
+SousTache "0..*" -- "0..1" Utilisateur : user
+Commentaire "0..*" -- "1" Utilisateur : author
+TacheHistory "0..*" -- "0..1" Utilisateur : modifiedBy
+
+' ===================================================
+' RELATIONS : PERFORMANCE
+' ===================================================
+PerformanceCampaign "1" *-- "0..*" Evaluation : campaign
+Evaluation "0..*" -- "1" Utilisateur : evalue
+Evaluation "0..*" -- "1" Utilisateur : evaluateur
+Evaluation "1" *-- "0..*" PerformanceObjective : evaluation
+Objectif "0..*" -- "1" Utilisateur : utilisateur
+Objectif "0..*" -- "0..1" Equipe : equipe
+Utilisateur "1" -- "0..*" Objectif : objectifs
+
+note bottom of Tache
+    Si isSupportRequest = true,
+    la tache devient un ticket
+    de support (SupportRequestType).
+end note
+
+@enduml

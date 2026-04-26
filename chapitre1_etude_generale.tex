@@ -228,9 +228,9 @@ Les critères de comparaison ont été sélectionnés en fonction des cinq enjeu
     \label{tab:comparatif_complet}
     \resizebox{\textwidth}{!}{%
     \renewcommand{\arraystretch}{1.4}
-    \setlength{\tabcolsep}{8pt}
+    \setlength{\tabcolsep}{6pt}
     \rowcolors{2}{white}{vermegtablegray}
-    \begin{tabular}{|l|c|c|c|c|c|}
+    \begin{tabular}{|l|c|c|c|c|c|c|c|}
         \hline
         \rowcolor{vermegred}
         \textbf{\textcolor{white}{Fonctionnalité}} &
@@ -238,59 +238,61 @@ Les critères de comparaison ont été sélectionnés en fonction des cinq enjeu
         \textbf{\textcolor{white}{SAP SF}} &
         \textbf{\textcolor{white}{Monday}} &
         \textbf{\textcolor{white}{MS Teams}} &
+        \textbf{\textcolor{white}{Chronos}} &
+        \textbf{\textcolor{white}{HR Access}} &
         \textbf{\textcolor{white}{\underline{SIMEG}}} \\
         \hline
         % ── GESTION DE PROJETS ──────────
-        \rowcolor{gray!15} \multicolumn{6}{|l|}{\small\textbf{Gestion de Projets et Tâches}} \\ \hline
-        Gestion de projets                   & \checkmark  & -           & \checkmark  & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        \rowcolor{gray!15} \multicolumn{8}{|l|}{\small\textbf{Gestion de Projets et Tâches}} \\ \hline
+        Gestion de projets                   & \checkmark  & -           & \checkmark  & $\sim$      & \checkmark  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Tableau Kanban                       & \checkmark  & -           & \checkmark  & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Tableau Kanban                       & \checkmark  & -           & \checkmark  & \checkmark  & \checkmark  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Diagramme de Gantt                   & $\sim$      & -           & \checkmark  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Diagramme de Gantt                   & $\sim$      & -           & \checkmark  & -           & \checkmark  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Gestion des équipes                  & $\sim$      & \checkmark  & $\sim$      & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Gestion des équipes                  & $\sim$      & \checkmark  & $\sim$      & \checkmark  & $\sim$      & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Suivi financier (TJM / Budget)       & -           & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Suivi financier (TJM / Budget)       & -           & -           & -           & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Audit Trail / Historique             & $\sim$      & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Audit Trail / Historique             & $\sim$      & \checkmark  & -           & -           & -           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
         % ── RH ET PERFORMANCE ───────────
-        \rowcolor{gray!15} \multicolumn{6}{|l|}{\small\textbf{Ressources Humaines et Performance}} \\ \hline
-        Gestion des congés                   & -           & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        \rowcolor{gray!15} \multicolumn{8}{|l|}{\small\textbf{Ressources Humaines et Performance}} \\ \hline
+        Gestion des congés                   & -           & \checkmark  & -           & -           & -           & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Workflow d'approbation N+1           & -           & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Workflow d'approbation N+1           & -           & \checkmark  & -           & -           & -           & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Analyse de risque congés (IA)        & -           & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Analyse de risque congés (IA)        & -           & -           & -           & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Évaluation de performance (SMART)    & -           & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Évaluation de performance (SMART)    & -           & \checkmark  & -           & -           & -           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Campagnes d'évaluation RH            & -           & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Campagnes d'évaluation RH            & -           & \checkmark  & -           & -           & -           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Organigramme hiérarchique (N+1)      & -           & \checkmark  & -           & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Organigramme hiérarchique (N+1)      & -           & \checkmark  & -           & \checkmark  & $\sim$      & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
         % ── IA ET COMMUNICATION ─────────
-        \rowcolor{gray!15} \multicolumn{6}{|l|}{\small\textbf{Intelligence Artificielle et Communication}} \\ \hline
-        Assistant IA conversationnel         & -           & -           & -           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        \rowcolor{gray!15} \multicolumn{8}{|l|}{\small\textbf{Intelligence Artificielle et Communication}} \\ \hline
+        Assistant IA conversationnel         & -           & -           & -           & $\sim$      & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Chat temps réel (WebSocket)          & -           & -           & -           & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Chat temps réel (WebSocket)          & -           & -           & -           & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Tableau de bord BI intégré           & -           & $\sim$      & $\sim$      & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Tableau de bord BI intégré           & -           & $\sim$      & $\sim$      & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        SSO Google / OAuth2                  & \checkmark  & \checkmark  & \checkmark  & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        SSO Google / OAuth2                  & \checkmark  & \checkmark  & \checkmark  & \checkmark  & $\sim$      & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Notifications push temps réel        & $\sim$      & -           & $\sim$      & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Notifications push temps réel        & $\sim$      & -           & $\sim$      & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Helpdesk / Support centralisé        & $\sim$      & $\sim$      & -           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Helpdesk / Support centralisé        & $\sim$      & $\sim$      & -           & $\sim$      & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
         % ── SYNTHÈSE ────────────────────
-        \rowcolor{gray!15} \multicolumn{6}{|l|}{\small\textbf{Synthèse}} \\ \hline
-        \textbf{Solution unifiée tout-en-un} & -           & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        \rowcolor{gray!15} \multicolumn{8}{|l|}{\small\textbf{Synthèse}} \\ \hline
+        \textbf{Solution unifiée tout-en-un} & -           & -           & -           & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
 
     \end{tabular}%
     }
     \vspace{0.3cm}\\
-    \footnotesize{\textbf{\textcolor{vermegblue}{\checkmark}} = Disponible (SIMEG) \quad \checkmark = Disponible \quad $\sim$ = Partiel / Via extension \quad - = Non disponible}
+    \footnotesize{\textbf{\textcolor{vermegblue}{\checkmark}} = Disponible (SIMEG) \quad \checkmark = Disponible \quad $\sim$ = Partiel / Via extension \quad - = Non disponible \quad \textit{Chronos \& HR Access : outils internes VERMEG}}
 \end{table}
 
 \subsection{Synthèse des Limites de l'Existant}
@@ -398,7 +400,8 @@ SIMEG s'organise autour de \textbf{six modules complémentaires} :
     \node[entity] (frontend) at (0, 0) {%
         \textbf{\large Frontend (Angular 17)}\\[0.25cm]
         \textit{Dashboard · Projets · Kanban}\\
-        \textit{Performance · SIMEG AI Chat}
+        \textit{Performance · SIMEG AI Chat}\\
+        \textit{État Financier · Leave Management}
     };
 
     \node[zonelabel, anchor=east] at (-3.8, -5.5) {Serveur Applicatif};
@@ -591,7 +594,7 @@ Pour mener à bien ce projet, nous avons opté pour la méthodologie \textbf{Scr
         font=\sffamily\small,
         box/.style={rectangle, rounded corners=10pt, draw=vermegdarkgray, line width=1.5pt, fill=white, minimum width=4cm, minimum height=1.8cm, align=center},
         sprint/.style={circle, draw=vermegred, line width=5pt, fill=white, minimum size=4.5cm, align=center},
-        step/.style={rectangle, rounded corners=15pt, fill=white, draw=vermegred, line width=1.5pt, minimum width=3.5cm, minimum height=1cm, font=\bfseries\small, align=center}
+        ceremony/.style={rectangle, rounded corners=15pt, fill=white, draw=vermegred, line width=1.5pt, minimum width=3.5cm, minimum height=1cm, font=\bfseries\small, align=center}
     ]
 
     % Main Sprint Loop
@@ -601,10 +604,10 @@ Pour mener à bien ce projet, nous avons opté pour la méthodologie \textbf{Scr
     \draw[dashed, gray!40, line width=1pt] (0,0) circle (3.5cm);
 
     % Satellite Ceremonies (Matching presentation)
-    \node[step] (planning) at (0, 3.5) {📅 Planning};
-    \node[step] (review)   at (0, -3.5) {🚀 Review \& Démo};
-    \node[step] (daily)    at (4.5, 0) {⚡ Daily Standup};
-    \node[step] (retro)    at (-4.5, 0) {⚙️ Retrospective};
+    \node[ceremony] (planning) at (0, 3.5) {Planning};
+    \node[ceremony] (review)   at (0, -3.5) {Review \& Démo};
+    \node[ceremony] (daily)    at (4.5, 0) {Daily Standup};
+    \node[ceremony] (retro)    at (-4.5, 0) {Retrospective};
 
     % Backlog (Left)
     \node[box, fill=vermegred!2, anchor=east] (backlog) at (-8,0) {
@@ -646,6 +649,7 @@ La mise en œuvre de la méthodologie Scrum nécessite une définition claire de
     \renewcommand{\arraystretch}{1.5}
     \setlength{\tabcolsep}{8pt}
     \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
     \begin{tabular}{|l|l|p{8cm}|}
         \hline
         \rowcolor{vermegred} \textbf{\textcolor{white}{Rôle}} & \textbf{\textcolor{white}{Responsable}} & \textbf{\textcolor{white}{Responsabilités}} \\
@@ -656,7 +660,8 @@ La mise en œuvre de la méthodologie Scrum nécessite une définition claire de
         \hline
         Development Team & Mohamed Gaith Basly & Concevoir, développer, tester et livrer les incréments fonctionnels (Full-Stack : Angular 17 + Spring Boot 3 + Power BI) \\
         \hline
-    \end{tabular}
+    \end{tabular}%
+    }
 \end{table}
 
 \subsection{Planning des Releases}
@@ -705,56 +710,56 @@ Le développement de SIMEG est structuré en \textbf{quatre Releases majeures}, 
     ]
 
     % Grid background
-    \fill[gray!8] (2,0) rectangle (14,-6);
+    \fill[gray!8] (2,0) rectangle (14,-8);
 
     % Vertical grid lines (1 per sprint)
     \foreach \x in {2,3,4,5,6,7,8,9,10,11,12,13,14} {
-        \draw[gray!30, dashed] (\x,0.5) -- (\x,-6);
+        \draw[gray!30, dashed] (\x,0.7) -- (\x,-8);
     }
 
     % Horizontal grid lines (1 per release)
-    \foreach \y in {0,-1.5,-3,-4.5,-6} {
+    \foreach \y in {0,-2,-4,-6,-8} {
         \draw[gray!30] (2,\y) -- (14,\y);
     }
 
     % Titre
-    \node[font=\bfseries\large] at (8,1.2) {Planning du Projet SIMEG --- 12 Sprints / 6 mois};
+    \node[font=\bfseries\Large] at (8,1.4) {Planning du Projet SIMEG --- 12 Sprints / 6 mois};
 
     % Sprint labels (S1 to S12)
     \foreach \s/\x in {S1/2.5,S2/3.5,S3/4.5,S4/5.5,S5/6.5,S6/7.5,S7/8.5,S8/9.5,S9/10.5,S10/11.5,S11/12.5,S12/13.5} {
-        \node[font=\small\bfseries, color=vermegdarkgray] at (\x,0.5) {\s};
+        \node[font=\normalsize\bfseries, color=vermegdarkgray] at (\x,0.7) {\s};
     }
 
     % Release labels (left column)
-    \node[font=\normalsize\bfseries, anchor=east] at (1.9,-0.75) {R1};
-    \node[font=\normalsize\bfseries, anchor=east] at (1.9,-2.25) {R2};
-    \node[font=\normalsize\bfseries, anchor=east] at (1.9,-3.75) {R3};
-    \node[font=\normalsize\bfseries, anchor=east] at (1.9,-5.25) {R4};
+    \node[font=\large\bfseries, anchor=east] at (1.9,-1.0) {R1};
+    \node[font=\large\bfseries, anchor=east] at (1.9,-3.0) {R2};
+    \node[font=\large\bfseries, anchor=east] at (1.9,-5.0) {R3};
+    \node[font=\large\bfseries, anchor=east] at (1.9,-7.0) {R4};
 
     % Barres de Gantt
-    \node[task, fill=vermegred,     minimum width=3cm] at (3.5,-0.75)  {Fondations \& IAM (R1)};
-    \node[task, fill=vermegblue,    minimum width=3cm] at (6.5,-2.25)  {Ops \& Support (R2)};
-    \node[task, fill=simegpurple,   minimum width=3cm] at (9.5,-3.75)  {RH \& Performance (R3)};
-    \node[task, fill=vermegdarkgray,minimum width=3cm] at (12.5,-5.25) {IA \& Temps Réel (R4)};
+    \node[task, fill=vermegred,     minimum width=3cm, minimum height=1.2cm] at (3.5,-1.0)  {Fondations \& IAM (R1)};
+    \node[task, fill=vermegblue,    minimum width=3cm, minimum height=1.2cm] at (6.5,-3.0)  {Ops \& Support (R2)};
+    \node[task, fill=simegpurple,   minimum width=3cm, minimum height=1.2cm] at (9.5,-5.0)  {RH \& Performance (R3)};
+    \node[task, fill=vermegdarkgray,minimum width=3cm, minimum height=1.2cm] at (12.5,-7.0) {IA \& Temps Réel (R4)};
 
     % Étiquettes mois
-    \node[font=\small, color=gray!70] at (3.5,-6.5)  {Mois 1-2};
-    \node[font=\small, color=gray!70] at (6.5,-6.5)  {Mois 2-3};
-    \node[font=\small, color=gray!70] at (9.5,-6.5)  {Mois 4-5};
-    \node[font=\small, color=gray!70] at (12.5,-6.5) {Mois 5-6};
+    \node[font=\normalsize, color=gray!70] at (3.5,-8.7)  {Mois 1--2};
+    \node[font=\normalsize, color=gray!70] at (6.5,-8.7)  {Mois 2--3};
+    \node[font=\normalsize, color=gray!70] at (9.5,-8.7)  {Mois 4--5};
+    \node[font=\normalsize, color=gray!70] at (12.5,-8.7) {Mois 5--6};
 
     % Légende
-    \node[task, fill=vermegred,     minimum width=1.5cm, minimum height=0.5cm] at (1.5,-7.8) {};
-    \node[font=\small\bfseries, anchor=west] at (2.4,-7.8) {Admin \& Comptes (R1)};
+    \node[task, fill=vermegred,     minimum width=1.8cm, minimum height=0.7cm] at (1.5,-10.0) {};
+    \node[font=\normalsize\bfseries, anchor=west] at (2.6,-10.0) {Admin \& Comptes (R1)};
 
-    \node[task, fill=vermegblue,    minimum width=1.5cm, minimum height=0.5cm] at (8.5,-7.8) {};
-    \node[font=\small\bfseries, anchor=west] at (9.4,-7.8) {Ops \& Finance (R2)};
+    \node[task, fill=vermegblue,    minimum width=1.8cm, minimum height=0.7cm] at (8.5,-10.0) {};
+    \node[font=\normalsize\bfseries, anchor=west] at (9.6,-10.0) {Ops \& Finance (R2)};
 
-    \node[task, fill=simegpurple,   minimum width=1.5cm, minimum height=0.5cm] at (1.5,-8.6) {};
-    \node[font=\small\bfseries, anchor=west] at (2.4,-8.6) {RH \& Performance (R3)};
+    \node[task, fill=simegpurple,   minimum width=1.8cm, minimum height=0.7cm] at (1.5,-11.2) {};
+    \node[font=\normalsize\bfseries, anchor=west] at (2.6,-11.2) {RH \& Performance (R3)};
 
-    \node[task, fill=vermegdarkgray,minimum width=1.5cm, minimum height=0.5cm] at (8.5,-8.6) {};
-    \node[font=\small\bfseries, anchor=west] at (9.4,-8.6) {IA \& BI / Communication (R4)};
+    \node[task, fill=vermegdarkgray,minimum width=1.8cm, minimum height=0.7cm] at (8.5,-11.2) {};
+    \node[font=\normalsize\bfseries, anchor=west] at (9.6,-11.2) {IA \& BI / Communication (R4)};
 
     \end{tikzpicture}%
     }
