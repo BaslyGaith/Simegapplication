@@ -885,9 +885,9 @@
 
                 % Zone 3 : RH
                 \node[usecase] (UC_Campagne) at (0, -2.5) {Gestion Campagnes Performance};
-                \node[usecase] (UC_Eval) at (0, -4.0) {Évaluation Équipe (N+1)};
-                \node[usecase] (UC_AutoEval) at (0, -5.5) {Auto-Évaluation};
-                \node[usecase] (UC_Conges) at (0, -7.0) {Workflow Congés};
+                \node[usecase] (UC_Eval) at (0, -4.0) {\'Evaluation \'Equipe (N+1)};
+                \node[usecase] (UC_AutoEval) at (0, -5.5) {Auto-\'Evaluation};
+                \node[usecase] (UC_Conges) at (0, -7.0) {Workflow Cong\'es};
                 \node[usecase] (UC_IA) at (0, -8.5) {Assistant Intelligent};
 
                 \begin{scope}[on background layer]
@@ -895,9 +895,18 @@
                     \node[package_label] at (Pkg_RH.north west) {CAPITAL HUMAIN};
                 \end{scope}
 
+                % Zone 4 : Communication
+                \node[usecase] (UC_Messenger) at (0, -10.2) {Messagerie Interne (Messenger)};
+                \node[usecase] (UC_Notifs)    at (0, -11.7) {Notifications Push (WebSocket)};
+
+                \begin{scope}[on background layer]
+                    \node[package_frame, fit=(UC_Messenger) (UC_Notifs)] (Pkg_Comm) {};
+                    \node[package_label] at (Pkg_Comm.north west) {COMMUNICATION};
+                \end{scope}
+
                 % --- FRAME GLOBAL ---
                 \begin{scope}[on background layer]
-                    \node[rectangle, draw=vermegred, line width=2.5pt, rounded corners=25pt, fit=(Pkg_Sec) (Pkg_RH), inner sep=25pt] (Systeme) {};
+                    \node[rectangle, draw=vermegred, line width=2.5pt, rounded corners=25pt, fit=(Pkg_Sec) (Pkg_Comm), inner sep=25pt] (Systeme) {};
                     \node[anchor=south east, font=\sffamily\Large\bfseries, color=vermegred, yshift=5pt] at (Systeme.north east) {SIMEG platform};
                 \end{scope}
 
@@ -937,6 +946,13 @@
                 \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=140, in=-10] (UC_AutoEval.east);
                 \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=160, in=0] (UC_Conges.east);
                 \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=170, in=0] (UC_IA.east);
+                \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=195, in=0] (UC_Messenger.east);
+                \draw[conn_line, draw=cyan!80!black, line width=0.7pt] (Collaborateur.west) to[out=200, in=0] (UC_Notifs.east);
+
+                % Messenger \& Notifications (tous r\^oles)
+                \draw[conn_line, draw=orange!90!black, line width=0.8pt] (Manager.west) to[out=215, in=0] (UC_Messenger.east);
+                \draw[conn_line, draw=orange!90!black, line width=0.8pt] (Manager.west) to[out=220, in=0] (UC_Notifs.east);
+                \draw[conn_line, draw=vermegred, line width=1pt] (Administrateur.east) to[out=-30, in=175] (UC_Notifs.west);
 
             \end{tikzpicture}
             }

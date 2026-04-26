@@ -155,9 +155,9 @@
 \contentsline {subsection}{\numberline {6.6.3}Diagramme de Séquence — Déclenchement et Réception d'une Notification}{118}{subsection.6.6.3}%
 \contentsline {section}{\numberline {6.7}Réalisation}{118}{section.6.7}%
 \contentsline {subsection}{\numberline {6.7.1}SIMEG AI — Assistant Intelligent Contextuel}{118}{subsection.6.7.1}%
-\contentsline {subsection}{\numberline {6.7.2}Cockpit Décisionnel Power BI}{119}{subsection.6.7.2}%
-\contentsline {subsection}{\numberline {6.7.3}SIMEG Messenger — Communication Temps Réel}{120}{subsection.6.7.3}%
+\contentsline {subsection}{\numberline {6.7.2}Cockpit D\'ecisionnel Power BI}{119}{subsection.6.7.2}%
+\contentsline {subsection}{\numberline {6.7.3}SIMEG Messenger — Communication Temps Réel}{121}{subsection.6.7.3}%
 \contentsline {subsection}{\numberline {6.7.4}Centre de Notifications Push}{121}{subsection.6.7.4}%
 \contentsline {section}{\numberline {6.8}Conclusion}{122}{section.6.8}%
-\contentsline {chapter}{Conclusion Générale}{124}{chapter*.157}%
-\contentsline {section}{Bibliographie}{126}{section*.158}%
+\contentsline {chapter}{Conclusion Générale}{124}{chapter*.158}%
+\contentsline {section}{Bibliographie}{126}{section*.159}%

@@ -462,22 +462,59 @@ L'interface de chat SIMEG AI est un panneau flottant accessible depuis n'importe
     \label{fig:real_ai}
 \end{figure}
 
-\subsection{Cockpit Décisionnel Power BI}
-Les tableaux de bord Power BI sont intégrés nativement dans SIMEG via \textit{iFrame Embed}. Ils se connectent directement à MySQL en mode \textbf{DirectQuery}, affichant en temps réel les KPIs de projets (tâches par statut, délais, charge équipe), les indicateurs RH (absentéisme, performance) et les métriques financières (budget consommé, TJM moyen). L'accès est contrôlé par rôle RBAC (Directeur, Financier, Admin).
+\subsection{Cockpit D\'ecisionnel Power BI}
+Les tableaux de bord Power BI sont int\'egr\'es nativement dans SIMEG via \textit{iFrame Embed} s\'ecuris\'e. La connexion s'effectue en mode \textbf{DirectQuery} directement sur la base MySQL de SIMEG, garantissant des donn\'ees toujours \`a jour sans extraction ni cache interm\'ediaire. L'acc\`es aux tableaux de bord est contr\^ol\'e par le syst\`eme RBAC : le \textbf{Directeur} et l'\textbf{Administrateur} voient l'ensemble des indicateurs, le \textbf{Financier} acc\`ede uniquement aux m\'etriques budg\'etaires.
+
+\noindent Le cockpit est organis\'e en trois th\'ematiques distinctes :
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Projets \& T\^aches} : taux de completion par projet, r\'epartition des t\^aches par statut (TODO / IN PROGRESS / DONE / BLOCKED), charge horaire par \'equipe, d\'etection des t\^aches en retard par rapport \`a leur deadline.
+    \item \textbf{Capital Humain (RH)} : taux d'absentéisme mensuel par d\'epartement, soldes de cong\'es restants par employ\'e, scores de performance par campagne d'\'evaluation, indice de completion des fiches SMART.
+    \item \textbf{Financier \& Budget} : co\^ut total par projet (somme TJM $\times$ jours), taux de facturation (ratio t\^aches billable/non-billable), TJM moyen par \'equipe, consommation budg\'etaire vs budget initial.
+\end{itemize}
+
+\noindent Les mesures sont calcul\'ees via des formules \textbf{DAX} (Data Analysis Expressions) directement dans Power BI Desktop, avant publication sur SIMEG via l'iFrame. Toute modification de donn\'ee dans l'application est imm\'ediatement refl\'et\'ee dans les visuels gr\^ace au mode DirectQuery.
 
 \begin{figure}[H]
     \centering
     \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/Integration Power BI SIMEG.png}}
-    \caption{Cockpit décisionnel Power BI intégré en DirectQuery MySQL — US17 : KPIs temps réel}
+    \caption{Cockpit d\'ecisionnel Power BI int\'egr\'e en DirectQuery MySQL --- US17 : KPIs temps r\'eel}
     \label{fig:real_bi}
 \end{figure}
 
 \begin{figure}[H]
     \centering
     \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.9\textwidth]{screenshots/statistics_powerbi.png}}
-    \caption{Module Statistiques SIMEG — Vue complète du tableau de bord Power BI embarqué}
+    \caption{Module Statistiques SIMEG --- Vue compl\`ete du tableau de bord Power BI embarqu\'e}
     \label{fig:real_bi2}
 \end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{KPIs principaux expos\'es dans le cockpit Power BI de SIMEG}
+    \label{tab:powerbi_kpis}
+    \renewcommand{\arraystretch}{1.4}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|l|l|l|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Th\'ematique}} & \textbf{\textcolor{white}{KPI}} & \textbf{\textcolor{white}{Source MySQL}} & \textbf{\textcolor{white}{Formule DAX}} \\
+        \hline
+        Projets & Taux de completion (\%) & table \texttt{taches} & \texttt{DIVIDE(DONE, TOTAL)} \\
+        \hline
+        Projets & T\^aches en retard & table \texttt{taches} & \texttt{FILTER(date\_fin < TODAY)} \\
+        \hline
+        RH & Absentéisme mensuel & table \texttt{leave\_requests} & \texttt{SUM(jours) / jours\_ouvrables} \\
+        \hline
+        RH & Score performance moyen & table \texttt{performance} & \texttt{AVERAGE(score\_final)} \\
+        \hline
+        Financier & Co\^ut total projet & table \texttt{taches} & \texttt{SUMX(daily\_rate * estimated\_days)} \\
+        \hline
+        Financier & TJM moyen \'equipe & table \texttt{taches} & \texttt{AVERAGE(daily\_rate)} \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
 
 \subsection{SIMEG Messenger — Communication Temps Réel}
 SIMEG Messenger est un système de messagerie interne instantané accessible via un panneau flottant persistant. L'interface affiche la liste des contacts avec leur statut de présence, les conversations actives et le statut de lecture des messages (double coche bleue = lu). Chaque message est acheminé via WebSocket STOMP avec persistence en base de données.
