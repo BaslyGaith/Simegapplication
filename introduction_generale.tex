@@ -1,30 +1,34 @@
+% ============================================
+% INTRODUCTION GÉNÉRALE
+% ============================================
+
 \chapter*{Introduction Générale}
 \addcontentsline{toc}{chapter}{Introduction Générale}
 
-Dans un environnement économique en constante mutation, la transformation numérique s'impose comme un levier stratégique incontournable pour les entreprises. \\La gestion efficace du capital humain et des opérations de projet ne se limite plus à un simple suivi administratif, mais exige désormais des outils de pilotage intelligents, intégrés et capables de fournir une vision globale sur l'activité de l'organisation.
+Dans un environnement \'economique caract\'eris\'e par une acc\'el\'eration technologique sans pr\'ec\'edent, la transformation num\'erique ne constitue plus un simple avantage comp\'etitif, mais un imp\'eratif de r\'esilience pour les organisations. Le secteur des \textbf{FinTech}, au sein duquel \'evolue notre organisme d'accueil \textbf{VERMEG}, exige une agilit\'e organisationnelle totale o\`u la gestion du capital humain et le pilotage des op\'erations doivent converger vers un \'ecosyst\`eme num\'erique unifi\'e. C'est de cette volont\'e de synergie strat\'egique que na\^it le projet \textbf{SIMEG} (\textit{Syst\`eme Int\'egr\'e de Management et d'\'Evaluation Globale}), fruit de mon stage de fin d'\'etudes.
 
-C'est dans ce contexte que s'inscrit le présent projet de fin d'études, réalisé au sein de \textbf{VERMEG}, société internationale spécialisée dans les solutions logicielles pour le secteur financier. \\Notre mission a consisté à concevoir et développer \textbf{SIMEG} (\textit{Système Intégré de Management et d'Évaluation Globale}), une plateforme ERP innovante qui unifie la gestion des ressources humaines, le pilotage de projets stratégiques et l'assistance intelligente par IA.
+Le d\'efi majeur de ce projet r\'eside dans le d\'epassement du \textbf{paradoxe de la fragmentation}. Dans de nombreuses structures, les donn\'ees relatives au Capital Humain (cong\'es, performance, comp\'etences) et celles li\'ees \`a l'ex\'ecution op\'erationnelle (t\^aches, projets, finances) stagnent dans des silos isol\'es, entravant la r\'eactivit\'e manag\'eriale. Comment optimiser la v\'elocit\'e d'un projet sans une vision en temps r\'eel de la disponibilit\'e des talents ? Comment transformer une \'evaluation annuelle en un levier de performance v\'eritablement \textit{data-driven} ? SIMEG apporte une r\'eponse concr\`ete \`a ces interrogations en int\'egrant des technologies d'avant-garde au service d'une vision holistique de l'entreprise.
 
-La problématique centrale réside dans la fragmentation des outils de gestion traditionnels. Comment assurer la cohérence entre les flux RH (congés, évaluations), les contraintes opérationnelles des projets et leur viabilité financière (suivi des TJM et budgets) ? \\Comment offrir aux collaborateurs un accès instantané et contextualisé à leurs données ? \\ \textbf{SIMEG} répond à ces enjeux en proposant une solution modulaire intégrant un assistant conversationnel intelligent (\textit{SIMEG AI}) basé sur Llama 3, une aide à la décision pour l'approbation des congés, un module de gestion financière centralisé, des tableaux de bord décisionnels Power BI et un système de traçabilité universelle (\textit{Audit Trail 360°}).
+La solution d\'evelopp\'ee ne se limite pas \`a l'automatisation administrative. Elle mat\'erialise le concept d'\textbf{Executive Command Center} en fusionnant trois piliers de l'informatique moderne :
+\begin{itemize}
+    \item \textbf{L'Intelligence Artificielle G\'en\'erative} : Gr\^ace au mod\`ele Llama 3 et \`a l'architecture RAG, offrant une assistance d\'ecisionnelle contextuelle in\'edite.
+    \item \textbf{La Business Intelligence Temps R\'eel} : Via une int\'egration Power BI native permettant un pilotage strat\'egique \`a 360\degre{}.
+    \item \textbf{L'Architecture Fullstack R\'esiliente} : Bas\'ee sur Spring Boot 3 et Angular 17, garantissant une robustesse et une fluidit\'e de haut niveau.
+\end{itemize}
 
-Le développement a été conduit selon la méthodologie Scrum, avec une organisation en \textbf{quatre Releases} correspondant aux grands axes fonctionnels du système.
+Ce rapport retrace le cycle complet d'ing\'enierie de SIMEG, de la gen\`ese conceptuelle \`a la r\'ealisation technique. Le d\'eveloppement a \'et\'e conduit selon la m\'ethodologie \textbf{Agile/Scrum}, structur\'e en \textbf{quatre Releases} strat\'egiques qui jalonnent ce document :
+\begin{itemize}
+    \item \textbf{Chapitre 1 \& 2} : Posent le cadre conceptuel, l'analyse de l'existant et la planification strat\'egique du projet.
+    \item \textbf{Chapitre 3 (Release 1)} : D\'etaille l'\'edification du socle IAM et la mod\'elisation de la structure organisationnelle.
+    \item \textbf{Chapitre 4 (Release 2)} : Pr\'esente le moteur op\'erationnel de gestion des projets et le pilotage financier associ\'e.
+    \item \textbf{Chapitre 5 (Release 3)} : Explore la digitalisation des flux RH et le moteur d'analyse de risque assist\'e par IA.
+    \item \textbf{Chapitre 6 (Release 4 + Déploiement)} : Consacre la convergence finale vers le centre de commandement intelligent (IA, BI et Messagerie), puis détaille la mise en production de SIMEG sur la VM Windows Server de VERMEG.
+\end{itemize}
 
-\vspace{0.5cm}
-Ce rapport s'articule ainsi autour de six chapitres. Les deux premiers posent le cadre stratégique et conceptuel, tandis que les quatre suivants détaillent la réalisation technique et fonctionnelle par cycle de livraison (\textit{Release}).
-
-\begin{enumerate}
-    \item \textbf{Étude Générale du Projet} : Présentation du contexte de \textbf{VERMEG}, analyse de la fragmentation des outils actuels  et définition de la proposition de valeur de \textbf{SIMEG}.
-    \item \textbf{Analyse Préliminaire et Planification} : Cartographie des acteurs, identification des besoins et définition de l'architecture technique unifiée et modulaire.
-    \item \textbf{Release 1 (Fondations \& IAM)} : Mise en place du socle de sécurité via l'\textbf{IAM}, gestion des profils et modélisation de la structure hiérarchique.
-    \item \textbf{Release 2 (Gestion Opérationnelle \& Support)} : Implémentation du moteur de gestion de projets (Kanban/Gantt), du module de suivi financier et du centre de support global.
-    \item \textbf{Release 3 (Gestion RH \& Performance)} : Digitalisation des flux de congés et déploiement du module d'évaluation par objectifs .
-    \item \textbf{Release 4 (Intelligence \& Temps Réel)} : Convergence technologique avec \textbf{SIMEG AI}, l'analytics Power BI et les communications unifiées (WebSocket).
-\end{enumerate}
-
-Chaque chapitre technique suit une rigueur méthodologique constante : \\Planification du backlog, Conception UML détaillée, Présentation des écrans réalisés et tests de validation.
+En cl\^oturant ce travail, SIMEG n'appara\^it pas comme un simple portail de gestion, mais comme l'intelligence centrale de l'organisation, capable d'anticiper les besoins et de s\'ecuriser les engagements de \textit{delivery} de VERMEG.
 
 \vspace{1.5cm}
 \begin{flushright}
     \textbf{Mohamed Gaith Basly} \\
-    Année Universitaire 2025/2026
+    Ann\'ee Universitaire 2025/2026
 \end{flushright}

@@ -1,0 +1,28 @@
+% ============================================================
+% RAPPORT FINAL ASSEMBLE - SIMEG
+% Structure : Page de garde | Page blanche | Rapport | Page finale
+% ============================================================
+\documentclass[a4paper]{article}
+\usepackage{pdfpages}
+\pdfoptionpdfminorversion=7
+
+\begin{document}
+
+% ---- PAGE 1 : Page de garde externe (PDF) ----
+\includepdf[pages=-]{page_de_garde.pdf}
+
+% ---- PAGE 2 : Page blanche ----
+\null
+\thispagestyle{empty}
+\newpage
+
+% ---- PAGE 3 : Page num 3 (dédicace / note) ----
+\includepdf[pages=-]{page_num3.pdf}
+
+% ---- PAGES 4+ : Rapport principal (on saute la page de titre LaTeX - page 1) ----
+\includepdf[pages={2-}]{rapport_pfe_simeg.pdf}
+
+% ---- PAGE N (dernière) : Page finale externe (PDF) ----
+\includepdf[pages=-]{page_final.pdf}
+
+\end{document}

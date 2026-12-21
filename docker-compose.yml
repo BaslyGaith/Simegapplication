@@ -1,53 +1,88 @@
 services:
+
   # --- DATABASE ---
   simeg-db:
     image: mysql:8
     container_name: simeg-db
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: data_simeg
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Simeg@2025!}
     ports:
-      - "3307:3306" # Use 3307 on host if 3306 is taken, internally 3306
+      - "3307:3306"
     volumes:
       - simeg-db-data:/var/lib/mysql
     networks:
       - simeg-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-Simeg@2025!}"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
-  # --- REDIS (Used by Backend) ---
+  # --- REDIS ---
   simeg-cache:
     image: redis:alpine
     container_name: simeg-cache
+    restart: unless-stopped
     networks:
       - simeg-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
   # --- BACKEND (Spring Boot) ---
   simeg-backend:
     build: ./simeg-backend
     container_name: simeg-backend
+    restart: unless-stopped
     ports:
       - "8082:8082"
     depends_on:
-      - simeg-db
-      - simeg-cache
+      simeg-db:
+        condition: service_healthy
+      simeg-cache:
+        condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://simeg-db:3306/data_simeg?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_URL: jdbc:mysql://simeg-db:3306/data_simeg?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-Simeg@2025!}
       SPRING_DATA_REDIS_HOST: simeg-cache
+      SPRING_DATA_REDIS_PORT: 6379
       SPRING_PROFILES_ACTIVE: prod
+      JVM_OPTS: "-Xms256m -Xmx512m"
     networks:
       - simeg-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "5"
 
   # --- FRONTEND (Angular + Nginx) ---
   simeg-frontend:
     build: ./simeg-frontend
     container_name: simeg-frontend
+    restart: unless-stopped
     ports:
       - "80:80"
     depends_on:
       - simeg-backend
     networks:
       - simeg-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "3"
 
 networks:
   simeg-network:

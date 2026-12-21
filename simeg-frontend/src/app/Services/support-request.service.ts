@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
     providedIn: 'root'
 })
 export class SupportRequestService {
-    private apiUrl = 'http://localhost:8082/api/support-requests';
+    private apiUrl = '/api/support-requests';
 
     constructor(private http: HttpClient) { }
 

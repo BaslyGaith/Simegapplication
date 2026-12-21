@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import { DataService } from "./data.service";
-const APIUrlTasks = "http://localhost:8082/api/Tasks";
+const APIUrlTasks = "/api/Tasks";
 
 
 @Injectable({

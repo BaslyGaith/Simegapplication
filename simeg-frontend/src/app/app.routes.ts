@@ -15,6 +15,7 @@ import { ProfileComponent } from "./Component/dashboard/profile/profile.componen
 import { StatisticsComponent } from "./Component/dashboard/statistics/statistics.component";
 import { UtilisateurComponent } from "./Component/dashboard/utilisateur/utilisateur.component";
 import { ForgetPasswordComponent } from "./Component/login/forget-password/forget-password.component";
+import { ResetPasswordComponent } from "./Component/login/reset-password/reset-password.component";
 import { HomeComponent } from "./Component/dashboard/home/home.component";
 import { AccessDeniedComponent } from './Component/access-denied/access-denied.component';
 import { GuideComponent } from './Component/dashboard/guide/guide.component';
@@ -22,6 +23,7 @@ import { GuideComponent } from './Component/dashboard/guide/guide.component';
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [SecureInnerPagesGuard] },
   { path: 'forget-password', component: ForgetPasswordComponent, canActivate: [SecureInnerPagesGuard] },
+  { path: 'reset-password', component: ResetPasswordComponent },
   { path: 'access-denied', component: AccessDeniedComponent },
   {
     path: '',
@@ -188,6 +190,14 @@ export const routes: Routes = [
       {
         path: 'Guide',
         component: GuideComponent,
+        canActivate: [AuthGuard],
+        data: {
+          role: ['RH', 'DIRECTOR', 'MANAGER', 'ADMINISTRATEUR', 'EMPLOYE', 'FINANCIAL']
+        }
+      },
+      {
+        path: 'AutoSOC',
+        loadComponent: () => import('./Component/dashboard/autosoc/autosoc.component').then(m => m.AutosocComponent),
         canActivate: [AuthGuard],
         data: {
           role: ['RH', 'DIRECTOR', 'MANAGER', 'ADMINISTRATEUR', 'EMPLOYE', 'FINANCIAL']

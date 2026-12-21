@@ -9,6 +9,7 @@ import java.util.Map;
 public interface EmailService {
     void sendSimpleEmail(String to, String subject, String text);
     void sendWelcomeEmail(Utilisateur user);
+    void sendPasswordResetEmail(String to, String resetLink);
     List<Message> getAllMessages();
     Message saveMessage(Message message);
     List<Message> getMessagesByUserIds(Long senderId, Long receiverId);

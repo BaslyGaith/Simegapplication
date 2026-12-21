@@ -40,7 +40,7 @@ public class TaskDueDateNotificationService {
 
             // Skip if task is already completed
             TacheStatus status = task.getStatus();
-            if (status == TacheStatus.RESOLVED || status == TacheStatus.REJECTED) {
+            if (status == TacheStatus.RESOLVED) {
                 continue;
             }
 

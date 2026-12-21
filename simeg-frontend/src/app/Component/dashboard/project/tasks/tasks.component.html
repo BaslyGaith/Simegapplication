@@ -29,9 +29,9 @@
                     <mat-label>Status Filter</mat-label>
                     <mat-select [(ngModel)]="statusChosen" (selectionChange)="getTodosByStatus($event.value)">
                         <mat-option value="all">All Statuses</mat-option>
-                        <mat-option value="Open">To Do</mat-option>
-                        <mat-option value="In Progress">In Progress</mat-option>
-                        <mat-option value="Resolved">Resolved</mat-option>
+                        <mat-option value="OPEN">To Do</mat-option>
+                        <mat-option value="IN_PROGRESS">In Progress</mat-option>
+                        <mat-option value="RESOLVED">Resolved</mat-option>
                     </mat-select>
                     <mat-icon matPrefix style="margin-right: 8px;">filter_list</mat-icon>
                 </mat-form-field>
@@ -64,7 +64,7 @@
 
             <div class="board-container">
                 <!-- To Do Column -->
-                <div class="board-column" *ngIf="statusChosen === 'all' || statusChosen === 'Open'">
+                <div class="board-column" *ngIf="statusChosen === 'all' || statusChosen === 'OPEN'">
                     <div class="column-header">
                         <h5><mat-icon style="color: #64748b;">hourglass_empty</mat-icon> To Do</h5>
                         <span class="badge-count">{{group.todo.length}}</span>
@@ -76,7 +76,7 @@
                                 <h3 class="task-name">{{item.nom}}</h3>
                                 <span class="priority-badge" *ngIf="item.priority"
                                     [ngClass]="'priority-' + item.priority.toLowerCase()">
-                                    {{item.priority}}
+                                    {{formatPriority(item.priority)}}
                                 </span>
                             </div>
 
@@ -118,7 +118,7 @@
 
                 <!-- In Progress Column -->
                 <div class="board-column" style="background: rgba(59, 130, 246, 0.05);"
-                    *ngIf="statusChosen === 'all' || statusChosen === 'In Progress'">
+                    *ngIf="statusChosen === 'all' || statusChosen === 'IN_PROGRESS'">
                     <div class="column-header">
                         <h5><mat-icon style="color: #3b82f6;">sync</mat-icon> In Progress</h5>
                         <span class="badge-count">{{group.inProgress.length}}</span>
@@ -130,7 +130,7 @@
                                 <h3 class="task-name">{{item.nom}}</h3>
                                 <span class="priority-badge" *ngIf="item.priority"
                                     [ngClass]="'priority-' + item.priority.toLowerCase()">
-                                    {{item.priority}}
+                                    {{formatPriority(item.priority)}}
                                 </span>
                             </div>
 
@@ -169,7 +169,7 @@
 
                 <!-- Resolved Column -->
                 <div class="board-column" style="background: rgba(16, 185, 129, 0.05);"
-                    *ngIf="statusChosen === 'all' || statusChosen === 'Resolved'">
+                    *ngIf="statusChosen === 'all' || statusChosen === 'RESOLVED'">
                     <div class="column-header">
                         <h5><mat-icon style="color: #10b981;">check_circle_outline</mat-icon> Resolved</h5>
                         <span class="badge-count">{{group.done.length}}</span>

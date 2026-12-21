@@ -7,12 +7,17 @@ import com.mission.simeg.Entites.Presence;
 import com.mission.simeg.Entites.Utilisateur;
 import com.mission.simeg.Repositories.PresenceRepository;
 import com.mission.simeg.Repositories.UtilisateurRepository;
+import com.mission.simeg.Services.EmailService;
 import com.mission.simeg.config.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +26,8 @@ public class AuthenticationService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final PresenceRepository presenceRepository;
+    private final EmailService emailService;
+    private final PasswordEncoder passwordEncoder;
 
     public AuthenticationResponse authenticate(AuthenticationRequest authenticationRequest) {
         authenticationManager.authenticate(
@@ -99,21 +106,38 @@ public class AuthenticationService {
         var jwt = jwtService.generateToken(user);
         return AuthenticationResponse.builder().token(jwt).build();
     }
-    // public AuthenticationResponse forgetPassword(ForgotPasswordRequest
-    // forgotPasswordRequest) {
-    // Utilisateur user =
-    // utilisateurRepository.findByEmail(forgotPasswordRequest.getEmail())
-    // .orElseThrow(() -> new RuntimeException("User not found"));
-    //
-    // String newPassword = generateRandomPassword();
-    //
-    // user.setPassword(passwordEncoder.encode(newPassword));
-    // utilisateurRepository.save(user);
-    //
-    // emailService.sendPasswordResetEmail(user.getEmail(), newPassword);
-    //
-    // return AuthenticationResponse.builder().message("Password reset successful.
-    // Check your email for the new password.").build();
-    // }
+    public Map<String, String> forgotPassword(String email) {
+        Utilisateur user = utilisateurRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException(
+                        "USER_NOT_FOUND: Aucun compte trouvé avec cet email."));
+
+        String token = UUID.randomUUID().toString();
+        user.setPasswordResetToken(token);
+        user.setPasswordResetTokenExpiry(LocalDateTime.now().plusHours(1));
+        utilisateurRepository.save(user);
+
+        String resetLink = System.getenv("FRONTEND_URL") != null ? System.getenv("FRONTEND_URL") + "/reset-password?token=" + token : "http://10.6.140.123/reset-password?token=" + token;
+        emailService.sendPasswordResetEmail(email, resetLink);
+
+        return Map.of("message", "Un email de réinitialisation a été envoyé à " + email);
+    }
+
+    public Map<String, String> resetPassword(String token, String newPassword) {
+        Utilisateur user = utilisateurRepository.findByPasswordResetToken(token)
+                .orElseThrow(() -> new RuntimeException(
+                        "TOKEN_INVALID: Lien invalide. Veuillez recommencer la procédure."));
+
+        if (user.getPasswordResetTokenExpiry() == null ||
+                LocalDateTime.now().isAfter(user.getPasswordResetTokenExpiry())) {
+            throw new RuntimeException("TOKEN_EXPIRED: Ce lien a expiré. Veuillez recommencer.");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setPasswordResetToken(null);
+        user.setPasswordResetTokenExpiry(null);
+        utilisateurRepository.save(user);
+
+        return Map.of("message", "Mot de passe réinitialisé avec succès.");
+    }
 
 }

@@ -8,7 +8,7 @@ import { LeaveRequest } from '../Models/leave-request';
 })
 export class LeaveRequestService {
 
-    private apiUrl = 'http://localhost:8082/api/leave-requests';
+    private apiUrl = '/api/leave-requests';
 
     constructor(private http: HttpClient) { }
 

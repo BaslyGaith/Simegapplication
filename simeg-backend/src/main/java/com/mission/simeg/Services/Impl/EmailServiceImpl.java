@@ -128,6 +128,39 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    public void sendPasswordResetEmail(String to, String resetLink) {
+        if (emailSender == null) {
+            System.err.println("Email service disabled: JavaMailSender not configured.");
+            return;
+        }
+        MimeMessage message = emailSender.createMimeMessage();
+        try {
+            MimeMessageHelper helper = new MimeMessageHelper(message, MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED, "UTF-8");
+            helper.setTo(to);
+            helper.setSubject("SIMEG — Réinitialisation de mot de passe");
+            String html = "<!DOCTYPE html><html><head><style>" +
+                ".container{font-family:Arial,sans-serif;padding:30px;background:#f9f9f9;color:#333;border:1px solid #ddd;border-radius:8px;max-width:600px;margin:auto}" +
+                "h2{color:#E21F26}a.btn{display:inline-block;padding:12px 24px;background:#E21F26;color:#fff;text-decoration:none;border-radius:5px;font-weight:bold;margin:16px 0}" +
+                ".footer{color:#999;font-size:12px;margin-top:24px}" +
+                "</style></head><body><div class='container'>" +
+                "<h2>Réinitialisation de mot de passe</h2>" +
+                "<p>Bonjour,</p>" +
+                "<p>Vous avez demandé la réinitialisation de votre mot de passe SIMEG.</p>" +
+                "<p>Cliquez sur le bouton ci-dessous pour définir un nouveau mot de passe :</p>" +
+                "<a class='btn' href='" + resetLink + "'>Réinitialiser mon mot de passe</a>" +
+                "<p>Ou copiez ce lien dans votre navigateur :<br><small>" + resetLink + "</small></p>" +
+                "<p>Ce lien est valable pendant <strong>1 heure</strong>.</p>" +
+                "<p>Si vous n'avez pas fait cette demande, ignorez cet email.</p>" +
+                "<div class='footer'>L'équipe SIMEG — VERMEG</div>" +
+                "</div></body></html>";
+            helper.setText(html, true);
+            emailSender.send(message);
+        } catch (MessagingException e) {
+            System.err.println("Failed to send password reset email to " + to + ": " + e.getMessage());
+        }
+    }
+
+    @Override
     public Message saveMessage(Message message) {
         Utilisateur sender = utilisateurRepository.findById(message.getSender().getId())
                 .orElseThrow(() -> new RuntimeException("Sender not found"));

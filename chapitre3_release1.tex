@@ -1,4 +1,4 @@
-% ============================================
+﻿% ============================================
 % CHAPITRE 3 : RELEASE 1 - ADMINISTRATION ET SOCLE TECHNIQUE
 % ============================================
 
@@ -7,21 +7,28 @@
 \setlength{\fboxrule}{0.5pt}
 
 \section{Introduction}
-Cette première Release du projet SIMEG est consacrée à l'édification du socle technologique et à la définition de la gouvernance des identités. L'enjeu majeur est de stabiliser la plateforme via un écosystème d'authentification robuste, capable de supporter la croissance future des modules métiers. Ce chapitre retrace le passage d'une architecture conceptuelle vers une infrastructure opérationnelle, centrée sur la sécurité, la modélisation hiérarchique et l'administration des ressources humaines de VERMEG.
+
+\chapterintro{%
+    \textbf{Objectif :} Établir le socle technique et sécuritaire de SIMEG.\\[4pt]
+    \textbf{Sprints :} S1 — Authentification JWT/SSO \quad|\quad S2 — Profils \& Organigramme \quad|\quad S3 — Administration\\[4pt]
+    \textbf{Livrables clés :} Infrastructure IAM, annuaire dynamique, organigramme N+1, panneau d'administration RBAC.
+}
+
+La Release 1 établit le socle stratégique de SIMEG en déployant une infrastructure IAM robuste (JWT, SSO Google/Azure AD), un organigramme hiérarchique interactif et un panneau d'administration complet. À travers les trois sprints de cette release, nous avons sécurisé les accès et modélisé la structure organisationnelle de VERMEG, préparant ainsi le terrain pour les modules transactionnels des releases suivantes.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Backlog de la Release 1}
 % ─────────────────────────────────────────────────────────────────────────────
-La Release 1 constitue la phase de fondation stratégique du projet SIMEG. Elle se concentre sur la mise en place d'une infrastructure robuste de gestion des identités et des accès (\textbf{IAM} — \textit{Identity and Access Management}), sur le déploiement d'un annuaire dynamique et sur la création d'un tableau de bord d'administration central. L'objectif premier est de garantir une authentification centralisée et sécurisée via des protocoles modernes (JWT, OAuth2) tout en modélisant précisément la structure organisationnelle de VERMEG.
+La Release 1 établit le socle stratégique de SIMEG en déployant une infrastructure IAM robuste, un annuaire dynamique et un tableau de bord d'administration. L'objectif est de sécuriser les accès (JWT/OAuth2) tout en modélisant la structure organisationnelle de VERMEG.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Backlog global de la Release 1}
     \label{tab:backlog_global_r1}
-    \renewcommand{\arraystretch}{1.5}
+    \renewcommand{\arraystretch}{1.3}
     \rowcolors{2}{white}{vermegtablegray}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{|c|p{8.5cm}|c|}
+    \begin{tabular}{|c|p{11.5cm}|c|}
         \hline
         \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Sprint}} \\
         \hline
@@ -31,31 +38,31 @@ La Release 1 constitue la phase de fondation stratégique du projet SIMEG. Elle 
         \hline
         US03 & Visualiser et gérer l'organigramme hiérarchique dynamique (N+1) & S2 \\
         \hline
-        US04 & Administrer les collaborateurs (CRUD, activation, réassignation de rôles) & S3 \\
+        US04 & Administrer les collaborateurs (CRUD, activation, réassignation de rôles) et exporter l'annuaire au format CSV/Excel & S3 \\
         \hline
     \end{tabular}%
     }
 \end{table}
 
-% ─────────────────────────────────────────────────────────────────────────────
+\FloatBarrier
 \section{Conception Générale de la Release 1}
 % ─────────────────────────────────────────────────────────────────────────────
 Avant la phase de mise en œuvre technique à travers les sprints, une étape cruciale de modélisation statique des données a été menée. Cette démarche permet de définir avec précision les objets métiers, leurs attributs et les dépendances structurelles qui régissent le référentiel des utilisateurs.
 
-\subsection{Diagramme de Classe}
-La modélisation statique de cette première Release définit les entités piliers nécessaires à la gestion des identités, de la sécurité et des notifications. La classe \texttt{Utilisateur} centralise les informations de profil et la relation hiérarchique N+1 (auto-association \textit{supervisor}), tandis que l'énumération \texttt{TypeUser} assure la gestion granulaire des rôles (RBAC). La classe \texttt{NotificationSettings} permet à chaque utilisateur de configurer ses préférences de notification.
+\subsection{Diagramme de Classe — Release 1 : Socle IAM et S\'ecurit\'e}
+Le diagramme de classe de la Release 1 pose les bases de la gouvernance des donn\'ees. Il se concentre sur l'entit\'e \texttt{Utilisateur}, le syst\`eme de r\^oles RBAC, et les m\'ecanismes transverses comme les notifications et l'audit trail.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{
         \begin{tikzpicture}[
-            font=\sffamily\scriptsize,
-            class/.style={rectangle split, rectangle split parts=2, draw=vermegblue, fill=white, line width=1pt, minimum width=4.5cm, text width=4.3cm, rounded corners=4pt},
-            enum/.style={rectangle split, rectangle split parts=2, draw=vermegred, fill=vermegred!5, line width=1pt, minimum width=3.8cm, text width=3.6cm, rounded corners=4pt}
+            font=\sffamily\small,
+            class/.style={rectangle split, rectangle split parts=2, draw=vermegblue, fill=white, line width=1.5pt, minimum width=6.8cm, text width=6.5cm, rounded corners=8pt},
+            enum/.style={rectangle split, rectangle split parts=2, draw=vermegred, fill=vermegred!5, line width=1.5pt, minimum width=4.8cm, text width=4.5cm, rounded corners=8pt}
         ]
             % Utilisateur (centre)
             \node[class] (User) at (0, 0) {
-                \nodepart{one} \textbf{Utilisateur}
+                \nodepart{one} \centering \textbf{\large Utilisateur}
                 \nodepart{two}
                 + id: Long \\
                 - nom, prenom: String \\
@@ -64,108 +71,146 @@ La modélisation statique de cette première Release définit les entités pilie
                 - poste: String \\
                 - departement: String \\
                 - phone, address: String \\
+                - city, zipCode: String \\
+                - gender: GenderEnum \\
                 - dateNaissance: LocalDate \\
                 - dateEmbauche: LocalDate \\
                 - salaire: Double \\
                 - profileImage: String \\
                 - type: TypeUser \\
-                - status: Boolean \\
+                - status: Boolean (Active) \\
+                - isAccountNonLocked: Boolean \\
+                - lastLogin: LocalDateTime \\
                 - annualLeaveBalance: Double \\
                 - sickLeaveBalance: Double \\
+                - preferredLanguage: String \\
                 - supervisorId: Long
             };
 
             % TypeUser (gauche)
-            \node[enum] (TypeUser) at (-7.5, 0) {
+            \node[enum] (TypeUser) at (-8.5, 0) {
                 \nodepart{one} \centering \textbf{«enumeration»} \\ \textbf{TypeUser}
                 \nodepart{two}
                 ADMINISTRATEUR \\
-                DIRECTEUR\_RH \\
+                RH \\
                 DIRECTEUR \\
                 MANAGER \\
                 EMPLOYE \\
-                FINANCIAL
+                FINANCIAL \\
+                GUEST
             };
 
             % Notification (bas gauche)
-            \node[class] (Notif) at (-4, -6.5) {
-                \nodepart{one} \textbf{Notification}
+            \node[class] (Notif) at (-4.5, -12) {
+                \nodepart{one} \centering \textbf{Notification}
                 \nodepart{two}
                 + id: Long \\
                 - message: String \\
-                - type: String \\
+                - type: NotifType \\
+                - priority: PriorityEnum \\
                 - isRead: Boolean \\
+                - readAt: LocalDateTime \\
                 - createdAt: LocalDateTime \\
-                - relatedEntityId: Long
+                - relatedEntityId: Long \\
+                - deepLink: String
             };
 
             % NotificationSettings (bas droite)
-            \node[class] (NotifSet) at (4, -6.5) {
-                \nodepart{one} \textbf{NotificationSettings}
+            \node[class] (NotifSet) at (4.5, -12) {
+                \nodepart{one} \centering \textbf{NotificationSettings}
                 \nodepart{two}
                 + id: Long \\
                 - emailNotif: Boolean \\
                 - pushNotif: Boolean \\
+                - smsNotif: Boolean \\
                 - taskNotif: Boolean \\
                 - leaveNotif: Boolean \\
-                - chatNotif: Boolean
+                - chatNotif: Boolean \\
+                - aiNotif: Boolean \\
+                - reportNotif: Boolean
             };
 
-            % Flèche TypeUser
+            % AuditTrail (droite)
+            \node[class] (AuditTrail) at (8.5, 0) {
+                \nodepart{one} \centering \textbf{AuditTrail}
+                \nodepart{two}
+                + id: Long \\
+                - userId: Long \\
+                - action: String \\
+                - entityType: String \\
+                - entityId: Long \\
+                - ipAddress: String \\
+                - browser: String \\
+                - osDevice: String \\
+                - status: Integer \\
+                - performedAt: LocalDateTime
+            };
+
+            % Flèche TypeUser → User (use)
             \draw[-latex, thick, color=vermegred] (User.west) -- (TypeUser.east)
-                node[midway, above, font=\tiny\bfseries] {type «use»};
+                node[midway, above, font=\scriptsize\bfseries] {type «use»};
 
-            % Flèche Notification (composition 1..*)
+            % Flèche User → Notification (1..*)
             \draw[-latex, thick] (User.south west) -- (Notif.north)
-                node[midway, left, font=\tiny] {1};
-            \node[font=\tiny] at (-3.2, -4.8) {0..*};
+                node[midway, left, font=\scriptsize] {1};
+            \node[font=\scriptsize] at (-3.8, -9.8) {0..*};
 
-            % Flèche NotificationSettings (composition 1..1)
+            % Flèche User → NotificationSettings (1..1)
             \draw[-latex, thick] (User.south east) -- (NotifSet.north)
-                node[midway, right, font=\tiny] {1};
-            \node[font=\tiny] at (3.3, -4.8) {0..1};
+                node[midway, right, font=\scriptsize] {1};
+            \node[font=\scriptsize] at (3.8, -9.8) {0..1};
 
-            % Auto-association supervisor (N+1)
-            \draw[-latex, thick, bend left=60, color=vermegblue]
-                (User.north east) to[out=60, in=30, looseness=3]
-                node[right, font=\tiny\bfseries, color=vermegblue, xshift=0.2cm] {supervisor (N+1)}
-                (User.east);
+            % Flèche User → AuditTrail (traçabilité 0..*)
+            \draw[-latex, thick, color=gray] (User.east) -- (AuditTrail.west)
+                node[midway, above, font=\scriptsize] {traçabilité\;0..*};
+
+            % Auto-association supervisor (N+1) — boucle au-dessus
+            \draw[-latex, thick, color=vermegblue]
+                (User.north west) to[out=120, in=60, looseness=1]
+                node[above, font=\scriptsize\bfseries, color=vermegblue] {supervisor (N+1)}
+                (User.north east);
         \end{tikzpicture}
     }
-    \caption{Diagramme de classes — Release 1 : Gestion des Identités et Sécurité}
-    \label{fig:dc_r1}
+    \caption{Diagramme de classes — Socle IAM et architecture de s\'ecurit\'e (Release 1)}
+    \label{fig:dc_r1_v2}
 \end{figure}
 
 % ─────────────────────────────────────────────────────────────────────────────
+\FloatBarrier
 \section{Sprint 1 : Socle Technique et Authentification}
 % ─────────────────────────────────────────────────────────────────────────────
-Ce premier sprint constitue le moteur technique du projet SIMEG. Il est dédié à l'initialisation de l'environnement de développement et à l'implémentation de la couche de sécurité transversale. La mise en place de l'authentification multi-provider (JWT local + SSO Google) permet de garantir un accès fluide et sécurisé, tout en établissant les standards de communication (REST API / JWT) nécessaires à l'interopérabilité entre Angular et Spring Boot.
+Ce premier sprint constitue le moteur technique du projet SIMEG. Il est dédié à l'initialisation de l'environnement de développement et à l'implémentation de la couche de sécurité transversale. La mise en place de l'authentification multi-provider (JWT local + SSO Google / Azure AD) permet de garantir un accès fluide et sécurisé, tout en établissant les standards de communication (REST API / JWT) nécessaires à l'interopérabilité entre Angular et Spring Boot.
 
 \subsection{Backlog du Sprint 1}
-\begin{table}[H]
+Ce sprint fondateur regroupe trois tâches critiques qui constituent les pierres angulaires de toute la plateforme SIMEG. La première tâche concerne l'initialisation complète de l'écosystème technique — Spring Boot 3, Angular 17, MySQL 8 et Redis — garantissant une base de développement homogène et reproductible. La deuxième tâche édifie le rempart de sécurité de l'application : mise en place du mécanisme d'authentification par jeton JWT, hachage des mots de passe via BCrypt et configuration de Spring Security avec filtres et intercepteurs. Enfin, la troisième tâche étend le périmètre d'authentification en intégrant les fournisseurs d'identité externes Google et Azure AD via le protocole OAuth2/OpenID Connect, permettant la fédération des identités VERMEG. Le tableau \ref{tab:backlog_sprint1} récapitule l'ensemble de ces tâches et leur niveau de priorité.
+
+\begin{table}[!htbp]
     \centering
     \caption{Backlog du Sprint 1}
     \label{tab:backlog_sprint1}
-    \renewcommand{\arraystretch}{1.5}
+    \renewcommand{\arraystretch}{1.3}
+    \rowcolors{2}{white}{vermegtablegray}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{|c|p{8cm}|c|}
+    \begin{tabular}{|c|p{11.5cm}|c|}
         \hline
-        \rowcolor{vermegblue} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
         \hline
         T01 & Configuration de l'environnement technique (Spring Boot 3, Angular 17, MySQL 8, Redis). & HAUTE \\
         \hline
         T02 & Implémentation de la couche de sécurité transversale (JWT, BCrypt, Spring Security). & HAUTE \\
         \hline
-        T03 & Intégration du SSO Google (OAuth2 / OpenID Connect) et configuration des Identity Providers. & MOYENNE \\
+        T03 & Intégration du SSO Google et Azure AD (OAuth2 / OpenID Connect) et configuration des Identity Providers externes. & MOYENNE \\
+        \hline
+        T04 & Développement du module de réinitialisation de mot de passe (\textit{Forgot Password}) : génération de Token JWT temporaire et service d'envoi d'emails SMTP. & MOYENNE \\
         \hline
     \end{tabular}%
     }
 \end{table}
 
 \subsection{Diagramme de Cas d'Utilisation — Sprint 1}
-L'authentification constitue le socle de confiance de la plateforme SIMEG. Ce diagramme expose les vecteurs d'accès sécurisés mis à disposition des collaborateurs, intégrant à la fois des mécanismes d'identité locaux (Email/Password) et une interopérabilité avec les solutions d'identité d'entreprise (SSO Google). La fonctionnalité de réinitialisation de mot de passe est incluse via une relation \texttt{<<include>>}.
+L'authentification constitue le socle de confiance de la plateforme SIMEG. Ce diagramme expose les vecteurs d'accès sécurisés mis à disposition des collaborateurs, intégrant à la fois des mécanismes d'identité locaux (Email/Password) et une interopérabilité avec les solutions d'identité d'entreprise (SSO Google et Azure AD). La fonctionnalité de réinitialisation de mot de passe est incluse via une relation \texttt{<<include>>}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{0.9\textwidth}{!}{
         \begin{tikzpicture}[
@@ -179,7 +224,7 @@ L'authentification constitue le socle de confiance de la plateforme SIMEG. Ce di
 
             % Use Cases principaux
             \node[usecase] (UC1) at (1.5, 2)   {S'authentifier (Email/Password)};
-            \node[usecase] (UC2) at (1.5, 0)   {Connexion via SSO (Google)};
+            \node[usecase] (UC2) at (1.5, 0)   {Connexion via SSO (Google/Azure)};
             \node[usecase] (UC3) at (1.5, -2)  {Réinitialiser le mot de passe};
 
             % Use Case inclus
@@ -205,76 +250,74 @@ L'authentification constitue le socle de confiance de la plateforme SIMEG. Ce di
     \label{fig:uc_sprint1}
 \end{figure}
 
-\subsection{Diagramme de Séquence — Authentification JWT}
-Le flux suivant modélise la cinématique technique de l'authentification multi-provider. Il met en évidence l'orchestration entre le client Angular, le moteur Spring Security et les services d'identité externes (Google) pour la génération et la distribution du token JWT final.
+\subsection{Diagramme de S\'equence — Authentification Multi-Provider}
+Ce flux mod\'elise la cin\'ematique de s\'ecurit\'e, distinguant l'authentification locale via JWT et la f\'ed\'eration d'identit\'e via SSO (Google / Azure AD).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{
         \begin{tikzpicture}[font=\sffamily\scriptsize]
             % Lifelines
-            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (User)   at (0,0)    {Collaborateur};
-            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (FE)     at (3.8,0)  {Angular UI};
-            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (BE)     at (8,0)    {Spring Boot API};
-            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (DB)     at (12,0)   {MySQL / BCrypt};
-            \node[draw, fill=vermegblue!10, minimum height=0.7cm, minimum width=2.5cm] (Google) at (16,0)   {Google / SSO};
+            \node[draw, fill=vermegblue!15, minimum height=0.6cm, minimum width=2.2cm] (Col) at (0,0) {Collaborateur};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (FE)  at (4.5,0) {Angular UI};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (BE)  at (9,0) {Auth Service};
+            \node[draw, fill=gray!15, minimum height=0.6cm, minimum width=2.2cm] (DB)  at (13.5,0) {Identity Provider};
 
-            \foreach \x in {0, 3.8, 8, 12, 16} { \draw[dashed] (\x,-0.35) -- (\x,-10); }
+            \foreach \x in {0, 4.5, 9, 13.5} { \draw[dashed] (\x,-0.3) -- (\x,-9); }
 
-            % ─ Authentification locale ─
-            \node[font=\sffamily\scriptsize\bfseries, color=vermegblue] at (8, -0.9) {\textit{[Flux 1 — Login local]}};
-            \draw[-latex] (0,-1.4) -- (3.8,-1.4) node[midway, above, fill=white, inner sep=1.5pt] {1. Saisie email + mot de passe};
-            \draw[fill=vermegred!25] (3.75,-1.4) rectangle (3.85,-4.5);
-            \draw[-latex] (3.85,-1.9) -- (7.9,-1.9) node[midway, above, fill=white, inner sep=1.5pt] {2. POST /api/v1/auth/login};
-            \draw[fill=gray!30] (7.9,-1.9) rectangle (8.0,-3.5);
-            \draw[-latex] (8.0,-2.4) -- (11.9,-2.4) node[midway, above, fill=white, inner sep=1.5pt] {3. Recherche user par email};
-            \draw[dashed,-latex] (8.0,-3.0) -- (11.9,-3.0) node[midway, above, fill=white, inner sep=1.5pt] {};
-            \draw[-latex] (11.9,-2.7) -- (12.1,-2.7) -- (12.1,-3.1) -- (11.9,-3.1)
-                node[right, xshift=0.2cm] {BCrypt.matches()};
-            \draw[dashed,-latex] (7.9,-3.5) -- (3.85,-3.5) node[midway, above, fill=white, inner sep=1.5pt] {4. JWT signé (10h)};
-            \draw[-latex] (3.75,-4.5) -- (0,-4.5) node[midway, above, fill=white, inner sep=1.5pt] {5. Redirection Dashboard};
+            % Activation boxes
+            \draw[fill=vermegblue!20] (-0.1,-1) rectangle (0.1,-3.5);
+            \draw[fill=vermegred!20] (4.4,-1) rectangle (4.6,-8.5);
+            \draw[fill=vermegred!20] (8.9,-1.5) rectangle (9.1,-8);
 
-            % ─ Authentification SSO ─
-            \node[font=\sffamily\scriptsize\bfseries, color=vermegblue] at (8, -5.2) {\textit{[Flux 2 — SSO Google / OAuth2]}};
-            \draw[-latex, color=vermegblue, thick] (0,-5.7) -- (3.8,-5.7) node[midway, above, fill=white, inner sep=1.5pt] {1. Clic « Login with Google »};
-            \draw[-latex, color=vermegblue, thick] (3.8,-6.2) -- (16,-6.2) node[midway, above, fill=white, inner sep=1.5pt] {2. Redirect OAuth2 Request};
-            \draw[fill=vermegblue!20] (15.9,-6.2) rectangle (16.1,-7.2);
-            \draw[dashed,-latex, color=vermegblue, thick] (3.8,-7.2) -- (16,-7.2) node[midway, above, fill=white, inner sep=1.5pt] {3. Authorization Code};
-            \draw[-latex] (3.8,-7.8) -- (7.9,-7.8) node[midway, above, fill=white, inner sep=1.5pt] {4. POST /api/v1/auth/google \{code\}};
-            \draw[fill=gray!30] (7.9,-7.8) rectangle (8.0,-9.2);
-            \draw[-latex] (8.0,-8.2) -- (11.9,-8.2) node[midway, above, fill=white, inner sep=1.5pt] {5. Upsert user (email VERMEG)};
-            \draw[dashed,-latex] (8.0,-8.8) -- (11.9,-8.8);
-            \draw[dashed,-latex] (7.9,-9.2) -- (3.8,-9.2) node[midway, above, fill=white, inner sep=1.5pt] {6. SIMEG JWT émis};
-            \draw[-latex] (3.8,-9.7) -- (0,-9.7) node[midway, above, fill=white, inner sep=1.5pt] {7. Accès Dashboard autorisé};
+            % Messages - Local Login
+            \draw[-latex] (0,-1) -- (4.5,-1) node[midway, above] {Login (Email/Pass)};
+            \draw[-latex] (4.5,-1.5) -- (9,-1.5) node[midway, above] {POST /api/auth/login};
+            \draw[-latex] (9.1,-2) -- (10.2,-2) -- (10.2,-2.5) -- (9.1,-2.5) node[right, xshift=0.3cm] {BCrypt Check};
+            \draw[dashed,-latex] (9,-3) -- (4.5,-3) node[midway, above] {JWT (signed)};
+            \draw[dashed,-latex] (4.5,-3.5) -- (0,-3.5) node[midway, above] {Dashboard Access};
+
+            % Messages - SSO
+            \draw[-latex, color=vermegblue, thick] (0,-5) -- (4.5,-5) node[midway, above] {Clic SSO Login};
+            \draw[-latex, color=vermegblue] (4.5,-5.5) -- (13.5,-5.5) node[midway, above] {OAuth2 Authorization Code};
+            \draw[dashed,-latex, color=vermegblue] (13.5,-6.5) -- (4.5,-6.5) node[midway, above] {Access Token};
+            \draw[-latex] (4.5,-7) -- (9,-7) node[midway, above] {Upsert User / Issue JWT};
+            \draw[dashed,-latex] (9,-8) -- (4.5,-8) node[midway, above] {SIMEG JWT};
+            \draw[dashed,-latex] (4.5,-8.5) -- (0,-8.5) node[midway, above] {Authenticated};
+
         \end{tikzpicture}
     }
-    \caption{Flux d'authentification multi-provider — JWT local et échange SSO Google}
-    \label{fig:seq_sprint1}
+    \caption{Flux d'authentification multi-provider — JWT local et f\'ed\'eration SSO}
+    \label{fig:seq_sprint1_v2}
 \end{figure}
-
+\FloatBarrier
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Sprint 2 : Gestion des Profils et Organigramme}
 % ─────────────────────────────────────────────────────────────────────────────
 Une fois la sécurité périmétrique stabilisée, le second sprint s'attache à donner vie à l'identité métier des collaborateurs au sein de SIMEG. Ce cycle de développement transforme un simple compte utilisateur en un profil professionnel complet, intégré au sein de la structure hiérarchique de VERMEG, avec un organigramme interactif permettant la réassignation dynamique des collaborateurs.
 
 \subsection{Backlog du Sprint 2}
-\begin{table}[H]
+Le second sprint de cette Release marque une étape déterminante dans la personnalisation de l'expérience utilisateur et la consolidation de la structure organisationnelle au sein de SIMEG. Le tableau \ref{tab:backlog_sprint2} ci-dessous expose de manière exhaustive les exigences fonctionnelles et techniques traitées au cours de ce cycle de développement. L'effort s'est concentré prioritairement sur la création d'un espace profil complet et sur l'intégration d'un organigramme hiérarchique dynamique et interactif, facilitant la navigation et la gestion des relations managériales au sein de VERMEG.
+
+
+\begin{table}[!htbp]
     \centering
     \caption{Backlog du Sprint 2}
     \label{tab:backlog_sprint2}
     \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{|c|p{8cm}|c|}
+    \begin{tabular}{|c|p{11.5cm}|c|}
         \hline
-        \rowcolor{vermegblue} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
         \hline
-        T04 & Développement de l'espace « Mon Profil » : édition des informations personnelles et upload d'avatar. & HAUTE \\
+        T05 & Développement de l'espace « Mon Profil » : édition des informations personnelles et upload d'avatar (ou bien photo de profil). & HAUTE \\
         \hline
-        T05 & Sécurisation des routes Angular via les \textit{Guards} (AuthGuard, RoleGuard) et \textit{Interceptors} JWT. & HAUTE \\
+        T06 & Sécurisation des routes Angular via les \textit{Guards} (AuthGuard, RoleGuard) et \textit{Interceptors} JWT. & HAUTE \\
         \hline
-        T06 & Visualisation et interaction avec l'organigramme hiérarchique dynamique (Drag \& Drop, réassignation N+1). & HAUTE \\
+        T07 & Visualisation et interaction avec l'organigramme hiérarchique dynamique (Réassignation N+1). & HAUTE \\
         \hline
-        T07 & Gestion des paramètres de notification et des préférences utilisateur. & MOYENNE \\
+        T08 & Gestion des paramètres de notification et des préférences utilisateur. & MOYENNE \\
         \hline
     \end{tabular}%
     }
@@ -283,7 +326,7 @@ Une fois la sécurité périmétrique stabilisée, le second sprint s'attache à
 \subsection{Diagramme de Cas d'Utilisation — Sprint 2}
 Le second sprint se concentre sur l'identité numérique et la visibilité organisationnelle. Ce diagramme détaille les interactions permettant aux collaborateurs de gérer leur profil et de se positionner dans la hiérarchie VERMEG, et aux administrateurs d'orchestrer les relations managériales.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{0.9\textwidth}{!}{
         \begin{tikzpicture}[
@@ -300,7 +343,7 @@ Le second sprint se concentre sur l'identité numérique et la visibilité organ
             \node[usecase] (UC1) at (1.5,  3.5) {Réassigner un collaborateur (N+1)};
             \node[usecase] (UC2) at (1.5,  2)   {Visualiser l'Organigramme};
             \node[usecase] (UC3) at (1.5,  0.5) {Mettre à jour son Profil};
-            \node[usecase] (UC4) at (1.5, -1)   {Changer l'avatar / photo de profil};
+            \node[usecase] (UC4) at (1.5, -1)   {Changer l'avatar (ou bien photo de profil)};
             \node[usecase] (UC5) at (1.5, -2.5) {Configurer les préférences notifs};
 
             % UC inclus
@@ -332,50 +375,45 @@ Le second sprint se concentre sur l'identité numérique et la visibilité organ
     \label{fig:uc_sprint2}
 \end{figure}
 
-\subsection{Diagramme de Séquence — Chargement et Réassignation dans l'Organigramme}
-Ce diagramme modélise deux flux : le chargement de l'organigramme hiérarchique et la réassignation d'un collaborateur à un nouveau manager (N+1). Il illustre l'enchaînement des appels entre le client Angular, l'intercepteur JWT et le backend Spring Boot pour récupérer et mettre à jour les relations hiérarchiques.
+\subsection{Diagramme de S\'equence — Organigramme et R\'eassignation}
+Ce diagramme d\'etaille le chargement de la hi\'erarchie N+1 et le m\'ecanisme de r\'eassignation s\'ecuris\'e par intercepteur JWT.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{
         \begin{tikzpicture}[font=\sffamily\scriptsize]
             % Lifelines
-            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (User) at (0,0)    {Administrateur};
-            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (FE)   at (4,0)    {Angular UI};
-            \node[draw, fill=yellow!20,     minimum height=0.7cm, minimum width=2.5cm] (Int)  at (8,0)    {JWT Interceptor};
-            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (BE)   at (12,0)   {Spring Boot API};
+            \node[draw, fill=vermegblue!15, minimum height=0.6cm, minimum width=2.2cm] (Adm) at (0,0) {Administrateur};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (FE)  at (4.5,0) {Angular UI};
+            \node[draw, fill=gray!15, minimum height=0.6cm, minimum width=2.2cm] (Int)  at (9,0) {JWT Interceptor};
+            \node[draw, fill=gray!15, minimum height=0.6cm, minimum width=2.2cm] (BE)  at (13.5,0) {User Service};
 
-            \foreach \x in {0, 4, 8, 12} { \draw[dashed] (\x,-0.35) -- (\x,-10.5); }
+            \foreach \x in {0, 4.5, 9, 13.5} { \draw[dashed] (\x,-0.3) -- (\x,-10); }
 
-            % ─ Chargement organigramme ─
-            \node[font=\scriptsize\bfseries, color=vermegblue] at (6, -0.8) {\textit{[Flux 1 — Chargement de l'organigramme]}};
-            \draw[-latex] (0,-1.3) -- (4,-1.3) node[midway, above, fill=white, inner sep=1.5pt] {1. Navigate /org-chart};
-            \draw[fill=vermegred!25] (3.95,-1.3) rectangle (4.05,-4.5);
-            \draw[-latex] (4.05,-1.8) -- (7.9,-1.8) node[midway, above, fill=white, inner sep=1.5pt] {2. GET /api/users/org-hierarchy};
-            \draw[fill=yellow!40] (7.9,-1.8) rectangle (8.1,-3.2);
-            \draw[-latex] (8.1,-2.2) -- (8.8,-2.2) -- (8.8,-2.7) -- (8.1,-2.7) node[right, xshift=0.3cm] {Inject Bearer JWT};
-            \draw[-latex] (8.1,-3.2) -- (11.9,-3.2) node[midway, above, fill=white, inner sep=1.5pt] {3. Secured Request};
-            \draw[fill=gray!30] (11.9,-3.2) rectangle (12.1,-4.0);
-            \draw[-latex] (12.1,-3.6) -- (12.8,-3.6) -- (12.8,-3.9) -- (12.1,-3.9) node[right, xshift=0.2cm] {Query N+1 (MySQL)};
-            \draw[dashed,-latex] (3.95,-4.5) -- (11.9,-4.5) node[midway, above, fill=white, inner sep=1.5pt] {4. JSON Hierarchy Tree};
-            \draw[-latex] (3.95,-5) -- (0,-5) node[midway, above, fill=white, inner sep=1.5pt] {5. Render Org Chart};
+            % Activation boxes
+            \draw[fill=vermegblue!20] (-0.1,-1) rectangle (0.1,-3);
+            \draw[fill=vermegred!20] (4.4,-1) rectangle (4.6,-9.5);
+            \draw[fill=gray!20] (8.9,-1.5) rectangle (9.1,-9);
+            \draw[fill=gray!20] (13.4,-2) rectangle (13.6,-8.5);
 
-            % ─ Réassignation ─
-            \node[font=\scriptsize\bfseries, color=vermegred] at (6, -5.8) {\textit{[Flux 2 — Réassignation Drag \& Drop]}};
-            \draw[-latex] (0,-6.3) -- (4,-6.3) node[midway, above, fill=white, inner sep=1.5pt] {6. Drag user → new manager};
-            \draw[fill=vermegred!25] (3.95,-6.3) rectangle (4.05,-9.5);
-            \draw[-latex] (4.05,-6.8) -- (7.9,-6.8) node[midway, above, fill=white, inner sep=1.5pt] {7. PATCH /api/users/\{id\}/supervisor};
-            \draw[fill=yellow!40] (7.9,-6.8) rectangle (8.1,-7.8);
-            \draw[-latex] (8.1,-7.2) -- (8.8,-7.2) -- (8.8,-7.6) -- (8.1,-7.6) node[right, xshift=0.3cm] {Inject Bearer JWT};
-            \draw[-latex] (8.1,-7.8) -- (11.9,-7.8) node[midway, above, fill=white, inner sep=1.5pt] {8. Secured PATCH};
-            \draw[fill=gray!30] (11.9,-7.8) rectangle (12.1,-8.8);
-            \draw[-latex] (12.1,-8.2) -- (12.8,-8.2) -- (12.8,-8.6) -- (12.1,-8.6) node[right, xshift=0.2cm] {UPDATE supervisorId};
-            \draw[dashed,-latex] (3.95,-9.5) -- (11.9,-9.5) node[midway, above, fill=white, inner sep=1.5pt] {9. 200 OK — Hiérarchie mise à jour};
-            \draw[-latex] (3.95,-10) -- (0,-10) node[midway, above, fill=white, inner sep=1.5pt] {10. Org Chart rafraîchi};
+            % Messages - Load
+            \draw[-latex] (0,-1) -- (4.5,-1) node[midway, above] {Ouvrir Organigramme};
+            \draw[-latex] (4.5,-1.5) -- (9,-1.5) node[midway, above] {GET /api/users/hierarchy};
+            \draw[-latex] (9.1,-2) -- (10.2,-2) -- (10.2,-2.5) -- (9.1,-2.5) node[right, xshift=0.3cm] {Inject Bearer JWT};
+            \draw[-latex] (9,-3) -- (13.5,-3) node[midway, above] {fetchTree()};
+            \draw[dashed,-latex] (13.5,-4) -- (4.5,-4) node[midway, above] {JSON Hierarchy Tree};
+
+            % Messages - Reassign
+            \draw[-latex, color=vermegred, thick] (0,-5.5) -- (4.5,-5.5) node[midway, above] {Réassignation (New N+1)};
+            \draw[-latex] (4.5,-6) -- (9,-6) node[midway, above] {PATCH /api/users/\{id\}/supervisor};
+            \draw[-latex] (9,-7) -- (13.5,-7) node[midway, above] {updateSupervisor(id, supId)};
+            \draw[dashed,-latex] (13.5,-8.5) -- (4.5,-8.5) node[midway, above] {200 OK (Updated)};
+            \draw[dashed,-latex] (4.5,-9.5) -- (0,-9.5) node[midway, above] {Vue rafra\^ichie};
+
         \end{tikzpicture}
     }
-    \caption{Flux de chargement et de réassignation dans l'organigramme hiérarchique}
-    \label{fig:seq_sprint2}
+    \caption{Flux de gestion hi\'erarchique et r\'eassignation dynamique}
+    \label{fig:seq_sprint2_v2}
 \end{figure}
 
 % ─────────────────────────────────────────────────────────────────────────────
@@ -384,41 +422,45 @@ Ce diagramme modélise deux flux : le chargement de l'organigramme hiérarchique
 Ce troisième sprint finalise la Release 1 en dotant le système d'une interface d'administration complète. L'administrateur dispose ainsi d'un panneau de contrôle centralisé permettant de gérer l'intégralité du cycle de vie des comptes collaborateurs : création, modification, activation/désactivation et consultation de l'annuaire.
 
 \subsection{Backlog du Sprint 3}
-\begin{table}[H]
+Le tableau \ref{tab:backlog_sprint3} récapitule les exigences fonctionnelles à implémenter pour le panneau d'administration centralisé et la gestion des collaborateurs.
+
+\begin{table}[!htbp]
     \centering
     \caption{Backlog du Sprint 3}
     \label{tab:backlog_sprint3}
     \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{|c|p{8cm}|c|}
+    \begin{tabular}{|c|p{11.5cm}|c|}
         \hline
         \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
         \hline
-        T08 & Développement du panneau d'administration : liste filtrée des collaborateurs (par département, rôle, statut). & HAUTE \\
+        T09 & Développement du panneau d'administration : liste filtrée des collaborateurs (par département, rôle, statut). & HAUTE \\
         \hline
-        T09 & Implémentation du CRUD complet des comptes (création avec envoi d'invitation, modification, suppression logique). & HAUTE \\
+        T10 & Implémentation du CRUD complet des comptes (création avec envoi d'invitation, modification, suppression logique). & HAUTE \\
         \hline
-        T10 & Fonctionnalité d'activation/désactivation des comptes et de réassignation des rôles RBAC. & MOYENNE \\
+        T11 & Fonctionnalité d'activation/désactivation des comptes et de réassignation des rôles RBAC. & MOYENNE \\
         \hline
     \end{tabular}%
     }
 \end{table}
 
 \subsection{Diagramme de Cas d'Utilisation — Sprint 3}
-Ce diagramme modélise les interactions de l'administrateur avec le panneau de gestion des collaborateurs. L'accès à chaque fonctionnalité est conditionné par le rôle \textbf{ADMINISTRATEUR} ou \textbf{DIRECTEUR\_RH}, vérification réalisée via un \texttt{@PreAuthorize} Spring Security.
+Ce diagramme modélise les interactions des responsables avec le panneau de gestion des collaborateurs. L'accès à chaque fonctionnalité est conditionné par le rôle \textbf{ADMINISTRATEUR}, \textbf{DIRECTEUR} ou \textbf{RH}, vérification réalisée via un \texttt{@PreAuthorize} Spring Security.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{0.9\textwidth}{!}{
         \begin{tikzpicture}[
             font=\sffamily,
-            role/.style={font=\bfseries\small, align=center},
+            role/.style={font=\bfseries\small, align=center, draw, rounded corners, inner sep=3pt, fill=white},
             usecase/.style={ellipse, draw=vermegred, fill=white, line width=1.1pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
             incl/.style={ellipse, draw=gray!60, fill=gray!5, line width=0.8pt, minimum width=4cm, minimum height=0.9cm, text centered, font=\scriptsize}
         ]
             % Acteurs
-            \node[role] (Admin) at (-6,  1.5) {\textbf{Administrateur}};
-            \node[role] (RH)    at (-6, -1.5) {\textbf{Directeur RH}};
+            \node[role, fill=vermegred!5] (Admin) at (-6,  2.5) {\textbf{Administrateur}};
+            \node[role, fill=vermegblue!5] (Dir)   at (-6,  0)   {\textbf{Directeur}};
+            \node[role, fill=teal!5]       (RH)    at (-6, -2.5) {\textbf{RH}};
 
             % Use cases
             \node[usecase] (UC1) at (2,  3.5) {Consulter l'annuaire (filtres)};
@@ -430,21 +472,26 @@ Ce diagramme modélise les interactions de l'administrateur avec le panneau de g
             % UC inclus
             \node[incl] (UCi1) at (8, 2) {Vérifier rôle Admin (@PreAuthorize)};
 
-            % Liens Admin
-            \draw (Admin) -- (UC1.west);
-            \draw (Admin) -- (UC2.west);
-            \draw (Admin) -- (UC3.west);
-            \draw (Admin) -- (UC4.west);
-            \draw (Admin) -- (UC5.west);
+            % Liens Admin (vermegred)
+            \draw[vermegred, thick] (Admin.east) -- (UC1.west);
+            \draw[vermegred, thick] (Admin.east) -- (UC2.west);
+            \draw[vermegred, thick] (Admin.east) -- (UC3.west);
+            \draw[vermegred, thick] (Admin.east) -- (UC4.west);
+            \draw[vermegred, thick] (Admin.east) -- (UC5.west);
 
-            % Liens RH
-            \draw (RH) -- (UC1.west);
-            \draw (RH) -- (UC3.west);
-            \draw (RH) -- (UC4.west);
+            % Liens Directeur (vermegblue)
+            \draw[vermegblue, thick] (Dir.east) -- (UC1.west);
+            \draw[vermegblue, thick] (Dir.east) -- (UC3.west);
+            \draw[vermegblue, thick] (Dir.east) -- (UC4.west);
+            
+            % Liens RH (teal)
+            \draw[teal, thick] (RH.east) -- (UC1.west);
+            \draw[teal, thick] (RH.east) -- (UC3.west);
+            \draw[teal, thick] (RH.east) -- (UC4.west);
 
             % Includes
-            \draw[dashed,-latex] (UC2.east) -- (UCi1.west) node[midway, above, font=\tiny] {«include»};
-            \draw[dashed,-latex] (UC5.east) -- (UCi1.south west) node[midway, below right, font=\tiny] {«include»};
+            \draw[dashed,-latex, gray] (UC2.east) -- (UCi1.west) node[midway, above, font=\tiny] {«include»};
+            \draw[dashed,-latex, gray] (UC5.east) -- (UCi1.south west) node[midway, below right, font=\tiny] {«include»};
 
             % Frontière
             \draw[vermegred!50, dashed, thick, rounded corners=8pt]
@@ -455,39 +502,46 @@ Ce diagramme modélise les interactions de l'administrateur avec le panneau de g
     \caption{Diagramme de cas d'utilisation — Sprint 3 : Administration des Collaborateurs}
     \label{fig:uc_sprint3}
 \end{figure}
+\FloatBarrier
+\subsection{Diagramme de S\'equence — Cr\'eation de Compte Administrateur}
+Ce flux d\'etaille le processus de cr\'eation d'un nouveau collaborateur, incluant le hachage s\'ecuris\'e du mot de passe et l'initialisation de ses param\`etres par d\'efaut.
 
-\subsection{Diagramme de Séquence — Création d'un Compte Collaborateur}
-Ce diagramme détaille le flux de création d'un nouveau compte collaborateur par l'administrateur. Il illustre les validations successives (unicité de l'email, encodage du mot de passe, assignation du rôle) avant la persistance en base de données.
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{
         \begin{tikzpicture}[font=\sffamily\scriptsize]
-            \node[draw, fill=vermegblue!15, minimum height=0.7cm, minimum width=2.5cm] (Admin) at (0,0)    {Administrateur};
-            \node[draw, fill=vermegred!15,  minimum height=0.7cm, minimum width=2.5cm] (FE)    at (4,0)    {Angular UI};
-            \node[draw, fill=gray!15,       minimum height=0.7cm, minimum width=2.5cm] (BE)    at (8.5,0)  {Spring Boot API};
-            \node[draw, fill=orange!15,     minimum height=0.7cm, minimum width=2.5cm] (DB)    at (13,0)   {MySQL};
+            % Lifelines
+            \node[draw, fill=vermegblue!15, minimum height=0.6cm, minimum width=2.2cm] (Adm) at (0,0) {Administrateur};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (FE)  at (4.5,0) {Admin UI};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (BE)  at (9,0) {User Service};
+            \node[draw, fill=gray!15, minimum height=0.6cm, minimum width=2.2cm] (DB)  at (13.5,0) {MySQL DB};
 
-            \foreach \x in {0, 4, 8.5, 13} { \draw[dashed] (\x,-0.35) -- (\x,-9); }
+            \foreach \x in {0, 4.5, 9, 13.5} { \draw[dashed] (\x,-0.3) -- (\x,-9); }
 
-            \draw[-latex] (0,-1) -- (4,-1) node[midway, above, fill=white, inner sep=1.5pt] {1. Saisir formulaire (nom, email, rôle, dept)};
-            \draw[fill=vermegred!25] (3.95,-1) rectangle (4.05,-8.2);
-            \draw[-latex] (4.05,-1.6) -- (8.4,-1.6) node[midway, above, fill=white, inner sep=1.5pt] {2. POST /api/admin/users \{RegisterRequest\}};
-            \draw[fill=gray!30] (8.4,-1.6) rectangle (8.6,-6.5);
-            \draw[-latex] (8.6,-2.2) -- (12.9,-2.2) node[midway, above, fill=white, inner sep=1.5pt] {3. SELECT * WHERE email = ?};
-            \draw[dashed,-latex] (8.6,-2.8) -- (12.9,-2.8) node[midway, above, fill=white, inner sep=1.5pt] {4. Résultat (vide → email libre)};
-            \draw[-latex] (8.6,-3.5) -- (9.5,-3.5) -- (9.5,-4) -- (8.6,-4) node[right, xshift=0.3cm] {BCrypt.encode(password)};
-            \draw[-latex] (8.6,-4.7) -- (12.9,-4.7) node[midway, above, fill=white, inner sep=1.5pt] {5. INSERT utilisateur};
-            \draw[-latex] (8.6,-5.4) -- (12.9,-5.4) node[midway, above, fill=white, inner sep=1.5pt] {6. INSERT notification\_settings};
-            \draw[dashed,-latex] (8.4,-6.5) -- (4.05,-6.5) node[midway, above, fill=white, inner sep=1.5pt] {7. 201 Created \{userId, token\}};
-            \draw[-latex] (4.05,-7.2) -- (8.4,-7.2) node[midway, above, fill=white, inner sep=1.5pt] {8. Envoyer email d'invitation (async)};
-            \draw[-latex] (3.95,-8.2) -- (0,-8.2) node[midway, above, fill=white, inner sep=1.5pt] {9. Confirmation + annuaire mis à jour};
+            % Activation boxes
+            \draw[fill=vermegblue!20] (-0.1,-1) rectangle (0.1,-8.5);
+            \draw[fill=vermegred!20] (4.4,-1) rectangle (4.6,-8);
+            \draw[fill=vermegred!20] (8.9,-1.5) rectangle (9.1,-7.5);
+            \draw[fill=gray!20] (13.4,-2) rectangle (13.6,-6.5);
+
+            % Messages
+            \draw[-latex] (0,-1) -- (4.5,-1) node[midway, above] {Formulaire (Email, R\^ole)};
+            \draw[-latex] (4.5,-1.5) -- (9,-1.5) node[midway, above] {POST /api/admin/users};
+            \draw[-latex] (9,-2) -- (13.5,-2) node[midway, above] {Check Email Uniqueness};
+            \draw[-latex] (9.1,-3) -- (10.2,-3) -- (10.2,-3.5) -- (9.1,-3.5) node[right, xshift=0.3cm] {BCrypt.encode()};
+            \draw[-latex] (9,-4.5) -- (13.5,-4.5) node[midway, above] {INSERT User};
+            \draw[-latex] (9,-5.5) -- (13.5,-5.5) node[midway, above] {INIT NotificationSettings};
+            \draw[dashed,-latex] (9,-7) -- (4.5,-7) node[midway, above] {201 Created};
+            \draw[-latex, color=vermegblue] (4.5,-7.5) -- (0,-7.5) node[midway, above] {Invitation Email Sent};
+            \draw[dashed,-latex] (4.5,-8) -- (0,-8) node[midway, above] {Annuaire mis \`a jour};
+
         \end{tikzpicture}
     }
-    \caption{Flux de création d'un compte collaborateur par l'administrateur}
-    \label{fig:seq_sprint3}
+    \caption{Flux d'administration : processus de cr\'eation s\'ecuris\'ee d'un compte collaborateur}
+    \label{fig:seq_sprint3_v2}
 \end{figure}
 
+\FloatBarrier
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Réalisation}
 % ─────────────────────────────────────────────────────────────────────────────
@@ -496,108 +550,228 @@ La phase de réalisation concrète a permis de valider les choix ergonomiques et
 \subsection{Interface d'Authentification}
 L'interface de connexion offre une expérience utilisateur (UX) épurée et sécurisée. Elle présente deux modes d'accès : l'authentification locale (Email/Mot de passe) et la fédération d'identité via le bouton SSO Google, gérant dynamiquement la redirection selon le provider choisi.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/interface de connexion SIMEG.png}}
     \caption{Interface de Connexion SIMEG — US01 : Authentification multi-provider}
     \label{fig:real_login}
 \end{figure}
 
-\subsection{Récupération de Mot de Passe}
-Le module de récupération de mot de passe permet à un collaborateur ayant perdu ses accès de déclencher un flux de réinitialisation sécurisé. L'utilisateur saisit son adresse e-mail et reçoit un lien à usage unique valide 15 minutes, généré par le backend Spring Security et transmis via un service SMTP configuré dans \texttt{application.properties}.
 
-\begin{figure}[H]
+\FloatBarrier
+\subsection{Réinitialisation du Mot de Passe (Forgot Password)}
+Afin de garantir l'autonomie des utilisateurs et la s\'ecurit\'e des acc\`es, SIMEG int\`egre un workflow complet de r\'einitialisation de mot de passe. En cas d'oubli, le collaborateur peut d\'eclencher une demande de r\'ecup\'eration par email. Le syst\`eme g\'en\`ere alors un \textit{Password Reset Token} unique, horodat\'e et \`a usage unique, exp\'edi\'e via le service SMTP de la plateforme.
+
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/forget_password.png}}
-    \caption{Formulaire de récupération de mot de passe — Flux de réinitialisation sécurisé}
-    \label{fig:real_forget_pwd}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/forgot_password_request.png}}
+        \caption{Saisie de l'email professionnel}
+        \label{fig:real_forgot_request}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/forgot_password_email.png}}
+        \caption{Email contenant le jeton temporaire}
+        \label{fig:real_forgot_email}
+    \end{subfigure}
+    \caption{Workflow de r\'einitialisation du mot de passe — Demande et email de r\'ecup\'eration}
+    \label{fig:forgot_password_flow}
 \end{figure}
 
+\begin{figure}[!htbp]
+    \centering
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.75\textwidth]{screenshots/new_password_form.png}}
+    \caption{Formulaire de nouveau mot de passe --- D\'efinition et hachage s\'ecuris\'e (BCrypt)}
+    \label{fig:real_new_password}
+\end{figure}
+
+\FloatBarrier
 \subsection{Gestion du Profil Utilisateur}
 L'espace « Mon Profil » permet à chaque collaborateur de consulter et mettre à jour ses informations professionnelles : photo de profil, coordonnées, département, poste et paramètres de notification. Les données sont synchronisées en temps réel avec le backend via des appels REST sécurisés par JWT. Un sélecteur d'avatar intégré offre un choix parmi une bibliothèque d'images prédéfinies, avec possibilité de télécharger une photo personnelle.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/Profil Utilisateur SIMEG.png}}
-    \caption{Espace « Mon Profil » — US02 : Gestion de l'identité numérique}
-    \label{fig:real_profil}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/Profil Utilisateur SIMEG.png}}
+        \caption{Profil principal — Identité et avatar}
+        \label{fig:real_profil}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/Profil Utilisateur SIMEG 2.png}}
+        \caption{Informations contractuelles et compétences}
+        \label{fig:real_profil2}
+    \end{subfigure}
+    \caption{Espace « Mon Profil » — US02 : Gestion de l'identité numérique et informations contractuelles}
+    \label{fig:profil_combined}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/Profil Utilisateur SIMEG 2.png}}
-    \caption{Vue secondaire du profil — Informations contractuelles et compétences}
-    \label{fig:real_profil2}
-\end{figure}
 
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/avatar_selection_modal.png}}
-    \caption{Sélecteur d'avatar — Bibliothèque d'avatars et upload de photo personnalisée}
-    \label{fig:real_avatar}
-\end{figure}
 
+\FloatBarrier
 \subsection{Paramètres de l'Application}
 Le module \textit{Application Settings} centralise toutes les préférences de l'utilisateur connecté. Il permet de configurer finement les canaux de notification (e-mail, push web, messages directs, assistant IA), les préférences de workflow et les paramètres de sécurité du compte. Chaque préférence est persistée en base via le service \texttt{NotificationSettingsService}, garantissant leur cohérence entre sessions.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/settings_page.png}}
     \caption{Paramètres de l'Application — Configuration des canaux de notification et préférences utilisateur}
     \label{fig:real_settings}
 \end{figure}
 
+\FloatBarrier
 \subsection{Organigramme Hiérarchique Dynamique}
-L'organigramme interactif visualise en temps réel les relations N+1 entre collaborateurs. L'administrateur peut réassigner un collaborateur à un nouveau manager via un simple glisser-déposer (\textit{Drag \& Drop}), avec propagation immédiate des changements dans la base de données. Un module de recherche en temps réel permet de localiser instantanément tout collaborateur dans l'arborescence hiérarchique, avec indicateurs de présence (en ligne / hors ligne) basés sur l'activité WebSocket.
+L'organigramme interactif visualise en temps réel les relations N+1 entre collaborateurs. L'administrateur peut réassigner un collaborateur à un nouveau manager de manière intuitive, avec propagation immédiate des changements dans la base de données. Un module de recherche en temps réel permet de localiser instantanément tout collaborateur dans l'arborescence hiérarchique, avec indicateurs de présence (en ligne / hors ligne) basés sur l'activité WebSocket.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/SIMEG_Org_Reassign.png}}
-    \caption{Organigramme N+1 et réassignation dynamique — US03}
-    \label{fig:real_org}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/SIMEG_Org_Reassign.png}}
+        \caption{Réassignation hiérarchique N+1}
+        \label{fig:real_org}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/SIMEG_Org_Add_Member.png}}
+        \caption{Ajout d'un membre à un nœud}
+        \label{fig:real_org_add}
+    \end{subfigure}
+    \caption{Organigramme N+1 dynamique — US03 : Réassignation et gestion des membres}
+    \label{fig:org_combined}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/SIMEG_Org_Add_Member.png}}
-    \caption{Ajout d'un membre à un nœud hiérarchique dans l'organigramme}
-    \label{fig:real_org_add}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/orgchart_search.png}}
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.75\textwidth]{screenshots/orgchart_search.png}}
     \caption{Recherche en temps réel dans l'organigramme — Indicateurs de présence et navigation rapide}
     \label{fig:real_org_search}
 \end{figure}
 
+% ── Indicateurs de Présence ──────────────────────────────────────────────────
+\FloatBarrier
+\subsection{Indicateurs de Présence et Statut de Connexion}
+\label{sec:presence_r1}
+
+Chaque nœud de l'organigramme affiche en temps réel le statut de connexion du collaborateur grâce à une \textbf{bulle de présence} positionnée sur son avatar. Ce mécanisme repose sur une logique de priorité à trois niveaux implémentée côté frontend (\texttt{getPresenceStatus()}) :
+
+\begin{enumerate}
+    \item \textbf{Connexion WebSocket active} : Si le collaborateur possède une session WebSocket ouverte, il est immédiatement marqué \textit{En ligne}.
+    \item \textbf{Cache du service de présence} : Les données de pointage quotidien (\texttt{PresenceService}) sont consultées pour confirmer une activité récente.
+    \item \textbf{Dernière connexion (\texttt{lastLogin})} : En dernier recours, l'horodatage de la dernière session est analysé pour déterminer le statut.
+\end{enumerate}
+
+\noindent Le tableau suivant détaille les trois états de présence et leur signification opérationnelle :
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Système d'indicateurs de présence — Signification des statuts de connexion}
+    \label{tab:presence_status}
+    \renewcommand{\arraystretch}{1.6}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|>{\centering\bfseries}p{2cm}|p{4cm}|p{6cm}|p{5cm}|}
+        \hline
+        \rowcolor{vermegred}
+        \textbf{\textcolor{white}{Couleur}} &
+        \textbf{\textcolor{white}{Statut}} &
+        \textbf{\textcolor{white}{Condition déclenchante}} &
+        \textbf{\textcolor{white}{Tooltip affiché}} \\
+        \hline
+        \textcolor{green!60!black}{\rule{0.8cm}{0.8cm}} \newline \small\texttt{\#10b981} &
+        \textbf{En ligne} \newline \textit{(Online)} &
+        Session WebSocket active \textbf{OU} dernière connexion il y a moins de \textbf{60 minutes} (aujourd'hui) &
+        \textit{``Disponible • En ligne''} \\
+        \hline
+        \textcolor{orange!80!black}{\rule{0.8cm}{0.8cm}} \newline \small\texttt{\#f59e0b} &
+        \textbf{Inactif} \newline \textit{(Away)} &
+        Dernière connexion aujourd'hui mais il y a \textbf{plus de 60 min}, \textbf{ou} hier &
+        \textit{``Inactif • Déconnecté ou en pause''} \\
+        \hline
+        \textcolor{gray!60}{\rule{0.8cm}{0.8cm}} \newline \small\texttt{\#94a3b8} &
+        \textbf{Hors ligne} \newline \textit{(Offline)} &
+        Aucune session récente (dernière connexion antérieure à hier, ou jamais connecté) &
+        \textit{``Hors ligne • Session fermée''} \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\noindent La bulle \textbf{verte} est animée avec un effet de pulsation (\textit{pulse-green}) pour signaler visuellement une présence active. La bulle \textbf{jaune} utilise une animation plus lente (\textit{pulse-yellow}) indiquant une activité récente mais interrompue. La bulle \textbf{grise}, sans animation, confirme l'absence totale de session.
+
+Un compteur agrégé \textbf{«~X~Online~»} est également affiché en haut de la liste des membres de chaque équipe, offrant au manager une vue instantanée du nombre de collaborateurs disponibles sans avoir à inspecter les nœuds individuellement.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/orgchart_presence_status.png}}
+        \caption{Compteur «~X~Online~» et bulles de statut}
+        \label{fig:presence_status_dots}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/orgchart_member_profile_status.png}}
+        \caption{Fiche collaborateur et statut temps réel}
+        \label{fig:presence_profile_dialog}
+    \end{subfigure}
+    \caption{Indicateurs de présence WebSocket — Statuts Online/Away/Offline sur l'organigramme}
+    \label{fig:presence_combined}
+\end{figure}
+
+\FloatBarrier
 \subsection{Administration des Collaborateurs}
 Le panneau d'administration centralise la gestion complète du cycle de vie des comptes. L'administrateur dispose d'une vue tabulaire filtrée par département ou rôle, avec des actions directes : activation, modification des droits RBAC et suppression logique.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/Gestion des Utilisateurs SIMEG.png}}
-    \caption{Panneau d'administration — US04 : Annuaire et filtrage des collaborateurs}
-    \label{fig:real_admin}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/Gestion des Utilisateurs SIMEG.png}}
+        \caption{Annuaire et filtrage des collaborateurs}
+        \label{fig:real_admin}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/Gestion des Utilisateurs SIMEG 2.png}}
+        \caption{Formulaire de création et RBAC}
+        \label{fig:real_admin2}
+    \end{subfigure}
+    \caption{Panneau d'administration — US04 : Gestion du cycle de vie des comptes collaborateurs}
+    \label{fig:admin_combined}
 \end{figure}
 
-\begin{figure}[H]
+\FloatBarrier
+\subsection{Exportation des Données de l'Annuaire}
+Afin de répondre aux besoins de reporting transverses et de faciliter l'interopérabilité avec les systèmes tiers de VERMEG, SIMEG intègre un module d'exportation de l'annuaire. L'administrateur peut extraire l'intégralité ou une sélection filtrée des collaborateurs au format \textbf{CSV} ou \textbf{Excel}. Ce module garantit que les données de la plateforme peuvent être exploitées hors-ligne pour des audits ou des intégrations de masse.
+
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/Gestion des Utilisateurs SIMEG 2.png}}
-    \caption{Formulaire de création et modification d'un compte collaborateur — RBAC et activation}
-    \label{fig:real_admin2}
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/hr_export_directory.png}}
+    \caption{Interface d'exportation de l'annuaire — US04 : Génération de rapports CSV/Excel}
+    \label{fig:real_export}
 \end{figure}
 
+\FloatBarrier
 \subsection{Guide Utilisateur Intégré}
 SIMEG embarque un guide utilisateur natif accessible depuis le menu latéral. Ce guide interactif documente l'écosystème de rôles (Administrateur, RH, Directeur, Manager, Financial, Employé), les entités métiers clés et l'architecture fonctionnelle de la plateforme, permettant à tout nouveau collaborateur de prendre en main l'outil sans formation externe.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/guide_page.png}}
     \caption{Guide Utilisateur intégré — Documentation des rôles et de l'écosystème fonctionnel SIMEG}
     \label{fig:real_guide}
 \end{figure}
 
+\FloatBarrier
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Conclusion}
 % ─────────────────────────────────────────────────────────────────────────────

@@ -35,7 +35,7 @@ public class TacheServiceImpl implements TacheService {
 
                         // Check Project Status - Project must be ACTIVE to create tasks
                         // We also allow OPEN if a team is assigned
-                        String projectStatus = project.getStatus() != null ? project.getStatus() : "";
+                        String projectStatus = project.getStatus() != null ? project.getStatus().name() : "";
                         boolean hasTeam = project.getTeam() != null;
 
                         if (!"ACTIVE".equalsIgnoreCase(projectStatus)
@@ -83,7 +83,6 @@ public class TacheServiceImpl implements TacheService {
                                 }
                         }
                 }
-
 
                 // Automatic progress calculation based on subtasks
                 if (tache.getSousTaches() != null && !tache.getSousTaches().isEmpty()) {
@@ -204,7 +203,6 @@ public class TacheServiceImpl implements TacheService {
                         String projectName = existingTask.getProjet() != null
                                         ? existingTask.getProjet().getProjectName()
                                         : "Unknown Project";
-
 
                         // Detect assignee changes (handle null collections)
                         java.util.Set<Long> oldAssigneeIds = existingTask.getMembres() != null

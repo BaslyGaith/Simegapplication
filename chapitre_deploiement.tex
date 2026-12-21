@@ -1,0 +1,399 @@
+% ============================================================
+% CHAPITRE DÉPLOIEMENT : VM WINDOWS SERVER VERMEG
+% ============================================================
+
+\chapter{Déploiement et Mise en Production}
+
+\section{Introduction}
+
+La Release 4 ayant complété le développement fonctionnel de SIMEG, l'étape finale consiste à rendre la plateforme accessible à l'ensemble des collaborateurs de \textbf{VERMEG}. Ce chapitre détaille la stratégie de déploiement adoptée : un \textbf{déploiement natif sur Windows Server} directement sur la \textbf{machine virtuelle dédiée} au sein du réseau privé VERMEG.
+
+L'objectif est de garantir que tout employé VERMEG connecté au réseau interne puisse accéder à SIMEG via un simple navigateur, sans installation locale, à l'adresse \texttt{http://10.6.140.123:8080}.
+
+\section{Architecture de Déploiement}
+
+\subsection{Choix du Déploiement Natif Windows}
+
+La machine virtuelle mise à disposition par VERMEG fonctionnant sous \textbf{Windows Server 2019}, le déploiement a été réalisé en \textbf{mode natif} : chaque composant est installé directement sur le système d'exploitation hôte, sans couche de virtualisation supplémentaire. Cette approche présente plusieurs avantages dans ce contexte :
+
+\begin{itemize}
+    \item \textbf{Compatibilité immédiate} : Tous les composants (Java, MySQL, Nginx, Memurai) disposent de versions natives Windows stables et performantes.
+    \item \textbf{Gestion simplifiée} : Les services Windows (MySQL80, Memurai) démarrent automatiquement avec le système via le Gestionnaire de Services Windows.
+    \item \textbf{Performance} : Absence de couche de virtualisation supplémentaire, accès direct aux ressources de la VM.
+    \item \textbf{Automatisation} : L'ensemble du déploiement est orchestré par un script PowerShell unique (\texttt{2-DEPLOY-VM.ps1}).
+\end{itemize}
+
+\subsection{Architecture des Services}
+
+SIMEG est déployé via \textbf{4 composants natifs Windows} orchestrés par des scripts PowerShell :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Inventaire des services de déploiement SIMEG sur Windows Server}
+    \label{tab:windows_services}
+    \renewcommand{\arraystretch}{1.6}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|l|c|p{6cm}|}
+        \hline
+        \rowcolor{vermegred}
+        \textbf{\textcolor{white}{Composant}} &
+        \textbf{\textcolor{white}{Type}} &
+        \textbf{\textcolor{white}{Port}} &
+        \textbf{\textcolor{white}{Rôle}} \\
+        \hline
+        Nginx 1.26 (Windows) & Processus Windows & 8080 & Serveur web — sert le SPA Angular et proxifie les appels \texttt{/api/} vers le backend \\
+        \hline
+        Spring Boot (java.exe) & Processus Java & 8082 & API REST — logique métier, JWT, WebSocket, IA \\
+        \hline
+        MySQL 8 (service MySQL80) & Service Windows & 3306 & Persistance des données métier \\
+        \hline
+        Memurai (Redis Windows) & Service Windows & 6379 & Cache Redis pour les sessions et les présences \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\subsection{Diagramme d'Architecture}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[
+        font=\small\sffamily,
+        box/.style={draw, rounded corners=4pt, minimum height=1.1cm, text centered, text width=3.2cm},
+        svcbox/.style={box, fill=vermegblue!10, draw=vermegblue},
+        dbbox/.style={box, fill=orange!10, draw=orange!70!black},
+        cachebox/.style={box, fill=red!10, draw=vermegred},
+        frontbox/.style={box, fill=green!10, draw=green!60!black},
+        vmbox/.style={draw=vermegdarkgray, rounded corners=8pt, fill=gray!5, dashed},
+        arrow/.style={->, >=Stealth, thick},
+    ]
+
+    % --- USER ---
+    \node[box, fill=vermegblue!25, draw=vermegblue, text width=2.6cm] (user) at (0, 0) {\faDesktop\\[2pt]\textbf{Navigateur}\\Poste VERMEG};
+
+    % --- VM WINDOWS SERVER BOX ---
+    \begin{scope}
+        \node[vmbox, minimum width=11.5cm, minimum height=8.5cm] (vm) at (7.5, -0.5) {};
+        \node[anchor=north west, font=\footnotesize\bfseries\sffamily, text=vermegdarkgray] at (vm.north west) {VM Windows Server 2019 — 10.6.140.123};
+
+        % --- NGINX ---
+        \node[frontbox, text width=3.4cm] (nginx) at (5.2, 0.7) {
+            \textbf{Nginx 1.26}\\
+            \texttt{:8080}\\
+            \footnotesize Reverse Proxy + SPA
+        };
+
+        % --- ANGULAR FRONTEND ---
+        \node[frontbox, text width=3.4cm] (frontend) at (5.2, -1.4) {
+            \textbf{Angular 17 (SPA)}\\
+            \texttt{C:\textbackslash simeg\textbackslash}\\
+            \footnotesize\texttt{frontend\textbackslash browser}
+        };
+
+        % --- SPRING BOOT ---
+        \node[svcbox, text width=3.4cm] (backend) at (9.8, 0.7) {
+            \textbf{Spring Boot 3}\\
+            \texttt{:8082}\\
+            \footnotesize API REST / JWT / WS
+        };
+
+        % --- MYSQL ---
+        \node[dbbox, text width=3.4cm] (mysql) at (9.8, -1.4) {
+            \textbf{MySQL 8}\\
+            \footnotesize Service Windows\\
+            \texttt{MySQL80 :3306}
+        };
+
+        % --- MEMURAI ---
+        \node[cachebox, text width=3.4cm] (redis) at (9.8, -3.2) {
+            \textbf{Memurai (Redis)}\\
+            \footnotesize Service Windows\\
+            \texttt{:6379}
+        };
+
+        % --- STATIC FILES ---
+        \draw[arrow, green!60!black] (nginx.south) -- (frontend.north) node[midway, right, font=\tiny] {fichiers statiques};
+
+        % --- NGINX TO BACKEND ---
+        \draw[arrow, vermegblue] (nginx.east) -- (backend.west) node[midway, above, font=\tiny] {/api/ proxy};
+
+        % --- BACKEND TO MYSQL ---
+        \draw[arrow, orange!70!black] (backend.south) -- (mysql.north) node[midway, right, font=\tiny] {JPA/Hibernate};
+
+        % --- BACKEND TO REDIS ---
+        \draw[arrow, vermegred] (backend.south) -- ++(0,-0.5) -- (redis.north) node[midway, right, font=\tiny] {Sessions};
+
+    \end{scope}
+
+    % --- USER TO NGINX ---
+    \draw[arrow, thick, vermegblue] (user.east) -- (nginx.west) node[midway, above, font=\footnotesize] {\texttt{HTTP :8080}};
+
+    \end{tikzpicture}
+    \caption{Architecture de déploiement SIMEG — Services natifs sur VM Windows Server VERMEG}
+    \label{fig:deploy_architecture}
+\end{figure}
+
+\section{Configuration des Composants}
+
+\subsection{Nginx — Reverse Proxy}
+
+Nginx remplit un double rôle : servir les fichiers statiques Angular (SPA) depuis \texttt{C:\textbackslash simeg\textbackslash frontend\textbackslash browser} et \textbf{proxifier} les requêtes \texttt{/api/} vers le backend Spring Boot sur le port 8082. Grâce à cette architecture, le frontend utilise des \textbf{URLs relatives} qui sont automatiquement redirigées vers Spring Boot sans exposer le port 8082 directement.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[
+        colback=gray!5,
+        colframe=vermegdarkgray,
+        fonttitle=\bfseries\ttfamily\small,
+        title={C:\textbackslash nginx\textbackslash conf\textbackslash nginx.conf}
+    ]
+\begin{verbatim}
+worker_processes  1;
+events { worker_connections 1024; }
+
+http {
+    include      mime.types;
+    default_type application/octet-stream;
+    sendfile     on;
+    keepalive_timeout 65;
+
+    server {
+        listen 8080;
+        server_name localhost;
+
+        # SPA Angular
+        location / {
+            root   C:/simeg/frontend/browser;
+            index  index.html index.htm;
+            try_files $uri $uri/ /index.html;
+        }
+
+        # Proxy transparent vers le backend Spring Boot
+        location /api/ {
+            proxy_pass         http://127.0.0.1:8082/api/;
+            proxy_set_header   Host              $host;
+            proxy_set_header   X-Real-IP         $remote_addr;
+            proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header   X-Forwarded-Proto $scheme;
+            proxy_set_header   Origin "";
+            proxy_read_timeout 120s;
+        }
+    }
+}
+\end{verbatim}
+    \end{tcolorbox}
+    \caption{Configuration Nginx — Routage SPA et Reverse Proxy API}
+    \label{fig:nginx_conf}
+\end{figure}
+
+\subsection{Script de Démarrage PowerShell}
+
+L'ensemble de la stack est géré par le script \texttt{start-simeg.ps1}, exécuté en tant qu'administrateur sur la VM. Ce script assure un démarrage ordonné des services :
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[
+        colback=gray!5,
+        colframe=vermegdarkgray,
+        fonttitle=\bfseries\ttfamily\small,
+        title={start-simeg.ps1 — Démarrage ordonné des services}
+    ]
+\begin{verbatim}
+# 1. Démarrage MySQL (service Windows)
+Start-Service "MySQL80"
+
+# 2. Arrêt des anciens processus Java et Nginx
+Get-Process nginx -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process java  -ErrorAction SilentlyContinue | Stop-Process -Force
+
+# 3. Lancement du backend Spring Boot
+$java = "C:\Program Files\Eclipse Adoptium\jdk-21.0.7.6-hotspot\bin\java.exe"
+Start-Process -FilePath $java `
+    -ArgumentList "-jar `"C:\simeg\backend\simeg-backend.jar`"
+                  --spring.profiles.active=prod" `
+    -RedirectStandardOutput "C:\simeg\logs\backend-stdout.log" `
+    -WindowStyle Hidden
+Start-Sleep -Seconds 55  # Attente initialisation Spring Boot
+
+# 4. Lancement Nginx
+Start-Process "C:\nginx\nginx.exe" -WorkingDirectory "C:\nginx" `
+    -WindowStyle Hidden
+\end{verbatim}
+    \end{tcolorbox}
+    \caption{Script PowerShell de démarrage — Orchestration des services SIMEG}
+    \label{fig:start_script}
+\end{figure}
+
+\section{Déploiement sur la VM VERMEG}
+
+\subsection{Informations de la Machine Virtuelle}
+
+L'application SIMEG est hébergée sur une machine virtuelle dédiée au sein du réseau privé de VERMEG :
+
+\begin{table}[htbp]
+    \centering
+    \caption{Caractéristiques de la VM de production SIMEG}
+    \label{tab:vm_specs}
+    \renewcommand{\arraystretch}{1.5}
+    \rowcolors{2}{white}{vermegtablegray}
+    \begin{tabular}{|p{4.5cm}|p{8cm}|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{Paramètre}} & \textbf{\textcolor{white}{Valeur}} \\
+        \hline
+        Adresse IP & \texttt{10.6.140.123} (réseau interne VERMEG) \\
+        \hline
+        URL d'accès & \texttt{http://10.6.140.123:8080} \\
+        \hline
+        Système d'exploitation & Windows Server 2019 \\
+        \hline
+        Runtime Java & Eclipse Adoptium JDK 17 (Temurin) \\
+        \hline
+        Serveur web & Nginx 1.26 pour Windows \\
+        \hline
+        Base de données & MySQL 8.0 (service Windows \texttt{MySQL80}) \\
+        \hline
+        Cache & Memurai 3.x (Redis natif Windows, port 6379) \\
+        \hline
+        Port exposé (Frontend + API) & \texttt{8080} (HTTP via Nginx) \\
+        \hline
+        Accès & Réseau interne VERMEG uniquement \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Procédure de Déploiement}
+
+Le déploiement initial est entièrement automatisé via le script PowerShell \texttt{2-DEPLOY-VM.ps1}, exécuté \textbf{en tant qu'Administrateur} directement sur la VM Windows Server. Il installe et configure l'ensemble de la stack en une seule exécution :
+
+\begin{enumerate}
+    \item \textbf{Installation de Java 17} (Eclipse Adoptium JDK 17 Temurin) si absent
+    \item \textbf{Vérification de MySQL 8} et import de la base \texttt{data\_simeg}
+    \item \textbf{Vérification de Memurai} (Redis pour Windows)
+    \item \textbf{Installation de Nginx 1.26} dans \texttt{C:\textbackslash nginx}
+    \item \textbf{Copie des fichiers SIMEG} (JAR backend + build Angular + config Nginx) vers \texttt{C:\textbackslash simeg\textbackslash}
+    \item \textbf{Configuration du pare-feu Windows} (ouverture des ports 80, 8080, 8082)
+    \item \textbf{Démarrage de tous les services}
+\end{enumerate}
+
+\begin{tcolorbox}[colback=gray!5, colframe=vermegdarkgray, fonttitle=\bfseries\ttfamily\small, title={PowerShell Administrateur — VM Windows Server}]
+\begin{verbatim}
+# Déploiement complet (première installation)
+.\2-DEPLOY-VM.ps1
+
+# Démarrages ultérieurs
+.\start-simeg.ps1
+\end{verbatim}
+\end{tcolorbox}
+
+\subsection{Captures de la VM et de l'Application en Production}
+
+Les captures suivantes illustrent le déploiement réel de SIMEG sur la VM VERMEG.
+
+% ── CAPTURE 1 : Services Windows en cours d'exécution ──
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[
+        colback=vermegblue!4,
+        colframe=vermegblue,
+        fonttitle=\bfseries\sffamily,
+        title={Capture — Services Windows actifs sur la VM 10.6.140.123},
+        halign=center,
+        height=5.5cm
+    ]
+        \vfill
+        \textcolor{vermegblue!70}{\large Services \texttt{MySQL80} et \texttt{Memurai} — statut \textbf{Running} dans le Gestionnaire de Services Windows}
+        \vfill
+    \end{tcolorbox}
+    \caption{Services Windows actifs — MySQL80 et Memurai (Redis) sur la VM VERMEG}
+    \label{fig:windows_services}
+\end{figure}
+
+% ── CAPTURE 2 : Script PowerShell en cours d'exécution ──
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[
+        colback=vermegblue!4,
+        colframe=vermegblue,
+        fonttitle=\bfseries\sffamily,
+        title={Capture — Exécution de \texttt{start-simeg.ps1} sur la VM},
+        halign=center,
+        height=5.5cm
+    ]
+        \vfill
+        \textcolor{vermegblue!70}{\large Sortie PowerShell : MySQL OK $\rightarrow$ Backend démarré $\rightarrow$ Nginx démarré}
+        \vfill
+    \end{tcolorbox}
+    \caption{Démarrage de la stack SIMEG via PowerShell — Sortie du script \texttt{start-simeg.ps1}}
+    \label{fig:powershell_start}
+\end{figure}
+
+% ── CAPTURE 3 : Processus Java et Nginx actifs ──
+\begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[
+        colback=vermegblue!4,
+        colframe=vermegblue,
+        fonttitle=\bfseries\sffamily,
+        title={Capture — Processus actifs dans le Gestionnaire des tâches Windows},
+        halign=center,
+        height=4.5cm
+    ]
+        \vfill
+        \textcolor{vermegblue!70}{\large \texttt{java.exe} (Spring Boot) et \texttt{nginx.exe} visibles et actifs}
+        \vfill
+    \end{tcolorbox}
+    \caption{Vérification des processus — \texttt{java.exe} et \texttt{nginx.exe} actifs sur la VM}
+    \label{fig:task_manager}
+\end{figure}
+
+% ── CAPTURE 4 : Application accessible via IP ──
+\begin{figure}[htbp]
+    \centering
+    \safeincludegraphics[width=0.85\textwidth]{screenshots/deployment.png}
+    \caption{SIMEG en production — Interface accessible via \texttt{http://10.6.140.123:8080}}
+    \label{fig:simeg_prod_ip}
+\end{figure}
+
+\clearpage
+% ─────────────────────────────────────────────────────────────
+\section{Bilan du Déploiement}
+% ─────────────────────────────────────────────────────────────
+
+\begin{table}[htbp]
+    \centering
+    \caption{Bilan technique du déploiement SIMEG en production}
+    \label{tab:deploy_bilan}
+    \renewcommand{\arraystretch}{1.6}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|p{4.5cm}|p{4.5cm}|p{6cm}|}
+        \hline
+        \rowcolor{vermegred}
+        \textbf{\textcolor{white}{Aspect}} &
+        \textbf{\textcolor{white}{Solution}} &
+        \textbf{\textcolor{white}{Bénéfice}} \\
+        \hline
+        Compatibilité système & Déploiement natif Windows Server & Aucune couche de virtualisation supplémentaire \\
+        \hline
+        Disponibilité continue & Services Windows (\texttt{restart: Always}) & Redémarrage automatique de MySQL et Memurai après reboot \\
+        \hline
+        Persistance des données & Volume MySQL natif Windows & Base de données préservée entre les redémarrages \\
+        \hline
+        Démarrage ordonné & Script PowerShell séquentiel & MySQL démarré avant Spring Boot, délai d'initialisation géré \\
+        \hline
+        Proxy HTTP / Routing SPA & Nginx reverse proxy (port 8080) & Un seul point d'entrée exposé aux utilisateurs \\
+        \hline
+        Sécurité des appels API & URLs relatives + proxy Nginx & Port 8082 (backend) jamais exposé directement \\
+        \hline
+        Accessibilité réseau & IP interne VERMEG & Accès depuis tout poste du réseau VERMEG \\
+        \hline
+        Automatisation & Script \texttt{2-DEPLOY-VM.ps1} & Déploiement complet en une seule commande PowerShell \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\section{Conclusion}
+
+Ce chapitre a présenté la stratégie de mise en production de SIMEG, fondée sur un \textbf{déploiement natif Windows Server} adapté à l'infrastructure de VERMEG. Les quatre composants de la stack — Nginx, Spring Boot, MySQL 8 et Memurai (Redis) — fonctionnent directement sur la VM Windows Server 2019, orchestrés par des scripts PowerShell. Cette approche garantit une compatibilité totale avec l'environnement VERMEG et permet à l'ensemble des collaborateurs d'accéder à la plateforme via un simple navigateur à l'adresse \texttt{http://10.6.140.123:8080}, sans aucune installation locale.

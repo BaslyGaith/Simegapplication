@@ -1,8 +1,14 @@
-    % ============================================
+﻿    % ============================================
     % CHAPITRE 2 : ANALYSE PRÉLIMINAIRE ET PLANIFICATION
     % ============================================
 
     \chapter{Analyse Préliminaire et Planification}
+
+    \chapterintro{%
+        \textbf{Objectif :} Définir les acteurs, les besoins fonctionnels et non-fonctionnels, et établir le backlog produit global de SIMEG.\\[4pt]
+        \textbf{Contenu :} Identification des acteurs (6 rôles RBAC) \quad|\quad Besoins fonctionnels \quad|\quad Modélisation UML \quad|\quad Architecture technique\\[4pt]
+        \textbf{Livrables :} Backlog produit (US01–US20), diagramme de classes global, environnement de développement.
+    }
 
     \section{Introduction}
     Ce chapitre présente l'analyse préliminaire du projet SIMEG. Nous identifierons les différents acteurs du système avec leurs responsabilités, les besoins fonctionnels détaillés par module, les besoins non-fonctionnels, ainsi que le Backlog Produit global. \\Nous présenterons également la modélisation UML (cas d'utilisation, diagramme de classes et diagramme de séquence), l'architecture technique et l'environnement de développement.
@@ -10,10 +16,10 @@
 
     \section{Identification des Acteurs}
 
-    Les acteurs du système SIMEG sont les utilisateurs qui interagissent avec la plateforme. Chaque acteur dispose de permissions spécifiques définissant son périmètre d'action.\\ Le système implémente un modèle hiérarchique où les rôles supérieurs héritent de certaines permissions des rôles inférieurs, tout en disposant de privilèges exclusifs.
+    Les acteurs du système SIMEG sont les utilisateurs qui interagissent avec la plateforme. Chaque acteur dispose de permissions spécifiques définissant son périmètre d'action. Le système implémente un modèle hiérarchique où les rôles supérieurs héritent de certaines permissions des rôles inférieurs, tout en disposant de privilèges exclusifs.
 
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \resizebox{\textwidth}{!}{
             \begin{tikzpicture}
@@ -25,7 +31,7 @@
                 \foreach \x/\role/\desc/\col [count=\i] in {
                     0/Administrateur/{Gestion des comptes, configuration globale, audit trail et accès illimité.}/col_admin,
                     1/Directeur/{Stratégie projets, création d'équipes et validation finale des performances.}/col_directeur,
-                    2/Directeur RH/{Pilotage des campagnes, gestion des soldes et analytique RH Power BI.}/col_rh,
+                    2/RH/{Pilotage des campagnes, gestion des soldes et analytique RH Power BI.}/col_rh,
                     3/Financier/{Gestion des TJM, facturabilité, marges et rapports financiers consolidés.}/col_admin,
                     4/Manager/{Planification des tâches, approbation des congés et évaluation opérationnelle.}/col_directeur,
                     5/Collaborateur/{Exécution des tâches, soumission des congés et interaction IA bilingue.}/col_rh%
@@ -63,21 +69,22 @@
 
 
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
         \caption{Identification et description des acteurs du système SIMEG.}
         \label{tab:acteurs}
         \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
-        \begin{tabular}{|l|p{11cm}|}
+        \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|l|p{12cm}|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{Acteur}} & \textbf{\textcolor{white}{Responsabilités}} \\
             \hline
             \textbf{Administrateur} & Gestion complète des comptes. Configure les paramètres globaux. Lance les campagnes de performance. Accès à tous les modules. \\
             \hline
-            \textbf{Directeur RH} & Pilote les campagnes de performance. Gère les soldes de congés de tout le personnel. Valide les évaluations finales. Accès aux dashboards Power BI de pilotage (RH \& Congés). \\
+            \textbf{RH} & Pilote les campagnes de performance. Gère les soldes de congés de tout le personnel. Valide les évaluations finales. Accès aux dashboards Power BI de pilotage (RH \& Congés). \\
             \hline
-            \textbf{Directeur} & Crée les projets stratégiques et associe les équipes. Peut créer des tâches. Valide les évaluations de ses N-1. Voit le calendrier de ses subordonnés. \\
+            \textbf{Directeur} & Assure la \textbf{création des équipes} et les associe aux projets stratégiques. Peut créer des tâches. Valide les évaluations de ses N-1. Voit le calendrier de ses subordonnés. \\
             \hline
             \textbf{Manager} & Crée et assigne les tâches aux membres de son équipe. Approuve les congés de ses N-1. Supervise les évaluations. Voit ses projets dans l'écran financier. \\
             \hline
@@ -85,19 +92,20 @@
             \hline
             \textbf{Collaborateur (Employé)} & Peut créer des tâches dans les projets. Exécute ses tâches assignées. Soumet ses congés. Réalise son auto-évaluation. Soumet des tickets de support. Interagit avec le chatbot IA. \\
             \hline
-        \end{tabular}
+        \end{tabular}%
+        }
     \end{table}
 
     \textbf{Hiérarchie des rôles :} Le système SIMEG définit six rôles principaux organisés selon une structure pyramidale. L'Administrateur occupe le sommet avec un contrôle total, suivi du RH pour les aspects ressources humaines, puis des Directeurs et Managers pour l'encadrement opérationnel. Le Financier dispose d'un accès transversal aux données économiques, tandis que le Collaborateur représente l'utilisateur standard du système.
     \vspace{1cm}
 
     \textbf{Principe de gouvernance :} Chaque action dans SIMEG est tracée et attribuée à un acteur identifié. Les workflows d'approbation (congés, évaluations) suivent la chaîne hiérarchique N+1, garantissant une validation par le supérieur direct avant toute prise d'effet.
-    \newpage
+ 
     \section{Besoins Fonctionnels}
 
-    Les besoins fonctionnels décrivent les fonctionnalités que le système doit implémenter pour répondre aux attentes des utilisateurs. \\Ils sont organisés par module pour faciliter la traçabilité avec l'architecture technique.\\ Chaque besoin est identifié par un code unique (BF\#\#) et classé selon trois niveaux de priorité : Haute (indispensable), Moyenne (importante) et Basse (souhaitable).
+    Les besoins fonctionnels décrivent les fonctionnalités que le système doit implémenter pour répondre aux attentes des utilisateurs. Ils sont organisés par module pour faciliter la traçabilité avec l'architecture technique. Chaque besoin est identifié par un code unique (BF\#\#) et classé selon trois niveaux de priorité : Haute (indispensable), Moyenne (importante) et Basse (souhaitable).
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \begin{tikzpicture}[
                 scale=0.7, transform shape,
@@ -147,14 +155,14 @@
 
     \subsubsection{Module Authentification et Sécurité}
 
-    Le module d'authentification constitue le point d'entrée sécurisé de la plateforme.\\ Il gère l'identification des utilisateurs via plusieurs mécanismes : authentification classique (email/mot de passe), Single Sign-On (SSO) avec Google, et préparation pour Azure AD. La sécurité repose sur des tokens JWT signés avec une gouvernance stricte interdisant la création automatique de comptes.
+    Le module d'authentification sécurise l'accès à la plateforme via email/mot de passe ou SSO (Google/Azure AD). La sécurité est assurée par des tokens JWT signés, sous une gouvernance stricte interdisant la création automatique de comptes.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
         \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -162,7 +170,7 @@
             \hline
             BF02 & Le système doit supporter l'authentification Multi-Provider (Google/Microsoft) restreinte aux comptes pré-enregistrés & Haute \\
             \hline
-            BF03 & Le système doit générer des tokens JWT avec expiration configurable & Haute \\
+            BF03 & Le système doit gérer la génération des tokens JWT (expiration configurable) et les procédures de sécurité (mot de passe oublié, réinitialisation) & Haute \\
             \hline
             BF04 & Le système doit proposer une interface interactive de sélection d'identité (Provider Selector) & Moyenne \\
             \hline
@@ -178,13 +186,12 @@
     Ce module centralise la gestion du cycle de vie des collaborateurs et la structuration des services. L'administrateur dispose des droits complets pour créer, modifier, activer ou désactiver les comptes via un modèle RBAC strict définissant six rôles (Employé, Manager, Directeur, RH, Financier et Administrateur). En plus des profils individuels (photo, avatar DiceBear), le module permet la création d'équipes opérationnelles (Teams). 
     \\Un Directeur gère ses équipes, y nomme un Manager (Chef d'équipe) et affecte des membres, tout en conservant un historique complet des mouvements. \\L'organigramme interactif visualise dynamiquement cette hiérarchie et affiche le badge de présence (Online/Away/Offline) de chaque collaborateur.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -209,15 +216,14 @@
 
     \subsubsection{Module Tableau de Bord Exécutif (Home)}
 
-    La page d'accueil constitue un tableau de bord décisionnel et opérationnel personnalisé par rôle. Elle agrège en temps réel des indicateurs clés de performance (KPIs) stratégiques : effectif total actif, projets en cours et volume de tâches traitées. \\La section analytique met en avant un \textbf{graphique d’engagement} (statuts Online/Away/Offline) couplé à une \textbf{carte de profil interactive} offrant un accès direct aux informations personnelles de l'utilisateur. Pour le suivi quotidien, une vue Kanban des tâches prioritaires ainsi qu'une alerte sur les \textbf{deadlines imminentes} (à 7 jours) sont intégrées. Enfin, les profils décisionnels bénéficient d'une intégration directe de rapports \textbf{Power BI} pour un pilotage approfondi des données de l'entreprise.
+    La page d'accueil constitue un tableau de bord décisionnel et opérationnel personnalisé par rôle. Elle agrège en temps réel des indicateurs clés de performance (KPIs) stratégiques : effectif total actif, projets en cours et volume de tâches traitées. \\La section analytique met en avant un graphique d’engagement (statuts Online/Away/Offline) couplé à une carte de profil interactive offrant un accès direct aux informations personnelles de l'utilisateur. Pour le suivi quotidien, une vue Kanban des tâches prioritaires ainsi qu'une alerte sur les deadlines imminentes (à 7 jours) sont intégrées. Enfin, les profils décisionnels bénéficient d'une intégration directe de rapports \textbf{Power BI} pour un pilotage approfondi des données de l'entreprise.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -238,7 +244,7 @@
 
     \subsubsection{Module Gestion des Projets et Tâches}
 
-    Le cœur opérationnel de SIMEG repose sur ce module. Le Directeur crée des projets associés à une équipe dédiée. Les tâches sont créées par le Directeur ou le Manager et gérées via un tableau Kanban interactif aux statuts : \textbf{Open} (À faire), \textbf{In Progress} (En cours) et \textbf{Resolved} (Résolu). Chaque tâche peut avoir des membres assignés (contraints aux membres de l'équipe du projet) et des participants (toute personne active dans le système). Les tâches sont également visualisables sous forme de diagramme de Gantt exportable.\\ Un \textbf{historique complet} trace toutes les modifications (statut, assignation, description, commentaires). \\Afin de garantir un suivi précis et objectif, l'avancement de chaque \textbf{tâche}(\( T \)) est calculé automatiquement en fonction du statut de ses \textbf{sous-tâches (checklist)}. Le système évalue cette progression (\( P \)) à l'aide de la formule suivante :
+    Le cœur opérationnel de SIMEG repose sur ce module. Le Directeur crée des projets associés à une équipe dédiée. Les tâches sont créées par le Directeur ou le Manager et gérées via un tableau Kanban interactif aux statuts : \textbf{Open} (À faire), \textbf{In Progress} (En cours) et \textbf{Resolved} (Résolu). Chaque tâche peut avoir des membres assignés (contraints aux membres de l'équipe du projet) et des participants (toute personne active dans le système). Les tâches sont également visualisables sous forme de diagramme de Gantt exportable. Un \textbf{historique complet} trace toutes les modifications (statut, assignation, description, commentaires). Afin de garantir un suivi précis et objectif, l'avancement de chaque \textbf{tâche} (\( T \)) est calculé automatiquement en fonction du statut de ses \textbf{sous-tâches} (checklist). Le système évalue cette progression (\( P \)) à l'aide de la formule suivante :
 
     \vspace{0.2cm}
     \begin{equation}
@@ -248,13 +254,12 @@
 
     Où \( N_{\text{Sous-tâches-Cochées}} \) est le nombre d'éléments cochés dans la checklist et \( N_{\text{Sous-tâches-Totales}} \) est le nombre total de sous-tâches définies. Cette automatisation empêche toute saisie manuelle arbitraire et assure que le KPI reflète l'état d'avancement réel au niveau atomique.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -287,13 +292,12 @@
 
     Le module de gestion des congés implémente un workflow complet de demande et d'approbation. Chaque employé acquiert automatiquement 1,83 jours de congé par mois. Il peut soumettre une demande de congé (Annuel, Maladie, Sans Solde, etc.) en précisant le type (journée complète ou demi-journée matin/après-midi). Pour les congés maladie uniquement, un justificatif médical (fichier) peut être joint. \\Le superviseur N+1 reçoit une notification et statue sur la demande après consultation d'une analyse de risque générée par l'IA. Le solde de congés est automatiquement déduit après approbation. Le RH dispose d'une vue globale sur les soldes de tous les employés, les demandes en attente et le calendrier des absences.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -322,15 +326,14 @@
 
     \subsubsection{Module Performance}
 
-    Ce module digitalise le processus d'évaluation annuelle des collaborateurs selon un workflow structuré en trois étapes. Le RH lance une campagne de performance globale. L'employé accède à sa fiche d'évaluation, saisit ses objectifs SMART avec pondérations (dont le total doit atteindre 100\%) et son auto-évaluation, puis soumet sa fiche.\\ Le superviseur N+1 consulte la fiche soumise, peut la renvoyer en modification avec un commentaire, ou la valider. Le RH effectue la validation finale qui clôture la fiche. \\L'employé peut consulter l'historique de toutes ses évaluations passées, et le RH dispose de filtres pour accéder aux performances de l'ensemble du personnel.
+    Ce module digitalise le processus d'évaluation annuelle des collaborateurs selon un workflow structuré en trois étapes. Le RH lance une campagne de performance globale. L'employé accède à sa fiche d'évaluation, saisit ses objectifs SMART avec pondérations (dont le total doit atteindre 100\%) et son auto-évaluation, puis soumet sa fiche. Le superviseur N+1 consulte la fiche soumise, peut la renvoyer en modification avec un commentaire, ou la valider. Le RH effectue la validation finale qui clôture la fiche. L'employé peut consulter l'historique de toutes ses évaluations passées, et le RH dispose de filtres pour accéder aux performances de l'ensemble du personnel.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -357,21 +360,23 @@
 
     \subsubsection{Module Financier}
 
-    L'écran Financier est accessible aux rôles autorisés (FINANCIAL, ADMINISTRATEUR, DIRECTOR, MANAGER). Il permet au responsable financier de sélectionner un projet et de saisir pour chaque tâche les paramètres économiques spécifiques. Le système gère deux modèles de tarification distincts via l'énumération \textbf{PricingModel} :
-    \newpage
+    L'écran Financier est accessible aux rôles autorisés (FINANCIAL, ADMINISTRATEUR, DIRECTEUR, MANAGER). Il permet au responsable financier de sélectionner un projet et de saisir pour chaque tâche les paramètres économiques spécifiques. Le système gère deux modèles de tarification distincts via l'énumération PricingModel :
+ 
     \begin{itemize}
-        \item \textbf{Le Forfait (FIXED PRICE) :} Le coût de la prestation est déterminé et figé à l'avance. Ce modèle est idéal pour les tâches dont le périmètre est strictement défini, garantissant un budget fixe au client indépendamment du temps réellement consommé.
-        \item \textbf{La Régie (TIME AND MATERIAL) :} La facturation est basée sur l'effort réel fourni. Le montant final est calculé en fonction du \textbf{taux journalier} (Daily Rate) appliqué au nombre de jours travaillés par les collaborateurs. Ce modèle offre une grande flexibilité pour les projets évolutifs.
+        \item Le Forfait (FIXED PRICE) : Le coût de la prestation est déterminé et figé à l'avance. Ce modèle est idéal pour les tâches dont le périmètre est strictement défini, garantissant un budget fixe au client indépendamment du temps réellement consommé.
+        \item La Régie (TIME AND MATERIAL) : La facturation est basée sur l'effort réel fourni. Le montant final est calculé en fonction du taux journalier (Daily Rate) appliqué au nombre de jours travaillés par les collaborateurs. Ce modèle offre une grande flexibilité pour les projets évolutifs.
     \end{itemize}
-    Le système permet également de définir le \textbf{statut de facturabilité} (billable/non-billable) pour chaque tâche. Le coût total du projet est agrégé automatiquement par le système, facilitant ainsi le suivi de la rentabilité. Des fonctionnalités avancées comme la mise à jour en lot (\textbf{Bulk Update}) et l'exportation du rapport financier détaillé au format \textbf{CSV} permettent un pilotage financier précis et une intégration facile avec les outils comptables externes. Pour garantir la confidentialité, l'accès aux projets est filtré : les Managers et Directeurs ne visualisent que les données financières des équipes dont ils ont la charge.
+        \FloatBarrier
+    Le système permet également de définir le \textbf{statut de facturabilité} (billable/non-billable) pour chaque tâche. Le coût total du projet est agrégé automatiquement par le système, facilitant ainsi le suivi de la rentabilité.
 
-    \begin{table}[H]
+    Des fonctionnalités avancées comme la mise à jour en lot  et l'exportation du rapport financier détaillé au format CSV permettent un pilotage financier précis et une intégration facile avec les outils comptables externes. Pour garantir la confidentialité, l'accès aux projets est filtré : les Managers et Directeurs ne visualisent que les données financières des équipes dont ils ont la charge.
+
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -390,19 +395,18 @@
         \caption{Besoins fonctionnels - Module Financier}
     \end{table}
 
-\newpage
+
 
     \subsubsection{Module Calendrier Interactif}
 
-    Chaque utilisateur dispose d'un calendrier interactif personnel (propulsé par FullCalendar) affichant ses tâches assignées et ses congés approuvés.\\ Les tâches chevauchant des périodes de congé sont automatiquement découpées en segments adjacents. \\L'affichage est adapté au rôle : un Manager ou Directeur peut consulter le calendrier de ses N-1 (via l'organigramme hiérarchique). \\Les rôles FINANCIAL, ADMINISTRATEUR et RH peuvent consulter tout le monde et \textbf{exporter les calendriers} (par utilisateur, par équipe ou globalement) en \textbf{CSV ou Excel} avec les informations financières (Daily Rate, coût, type de facturation).
+    Chaque utilisateur dispose d'un calendrier interactif personnel (propulsé par FullCalendar) affichant ses tâches assignées et ses congés approuvés. Les tâches chevauchant des périodes de congé sont automatiquement découpées en segments adjacents. L'affichage est adapté au rôle : un Manager ou Directeur peut consulter le calendrier de ses N-1 (via l'organigramme hiérarchique). Les rôles FINANCIAL, ADMINISTRATEUR et RH peuvent consulter tout le monde et exporter les calendriers (par utilisateur, par équipe ou globalement) en CSV ou Excel avec les informations financières (Daily Rate, coût, type de facturation).
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -419,23 +423,22 @@
 
     \subsubsection{Module IA, Notifications et Communication}
 
-    SIMEG intègre un assistant IA conversationnel alimenté par le modèle Llama 3 via l'API Groq. \\L'IA conçoit ses réponses en tenant compte du contexte métier de l'utilisateur (projets, équipes, congés) et répond en français ou en anglais. \\Elle propose des boutons d'action navigables.
- \\Le système de \textbf{notifications in-app en temps réel} (via WebSocket) alerte les utilisateurs lors d'événements importants :
+    SIMEG intègre un assistant IA conversationnel alimenté par le modèle Llama 3 via l'API Groq. L'IA conçoit ses réponses en tenant compte du contexte métier de l'utilisateur (projets, équipes, congés) et répond en français ou en anglais. Elle propose des boutons d'action navigables.
+ Le système de \textbf{notifications in-app en temps réel} (via WebSocket) alerte les utilisateurs lors d'événements importants :
     \begin{itemize}
         \item Assignation d'une tâche
         \item Approbation ou rejet d'une demande de congé
         \item Soumission d'une évaluation de performance
         \item Mise à jour de la photo de profil
     \end{itemize}
-    Chaque utilisateur peut configurer ses préférences de notifications (activer/désactiver par type).\\Un \textbf{chat en temps réel} entre utilisateurs est disponible via WebSocket.
+    Chaque utilisateur peut configurer ses préférences de notifications (activer/désactiver par type).Un \textbf{chat en temps réel} entre utilisateurs est disponible via WebSocket.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
@@ -464,21 +467,20 @@
     \end{itemize}
     L'utilisateur choisit l'équipe et le type de demande, puis soumet un ticket qui est automatiquement routté dans le projet support dédié.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
-            BF57 & Tout utilisateur doit pouvoir soumettre un ticket de support en sélectionnant l'équipe (IT, RH, Admin) et le type de demande & Haute \\
+            BF58 & Tout utilisateur doit pouvoir soumettre un ticket de support en sélectionnant l'équipe (IT, RH, Admin) et le type de demande & Haute \\
             \hline
-            BF58 & L'utilisateur doit pouvoir consulter ses tickets soumis et leur statut (Open, In Progress, Resolved) & Haute \\
+            BF59 & L'utilisateur doit pouvoir consulter ses tickets soumis et leur statut (Open, In Progress, Resolved) & Haute \\
             \hline
-            BF59 & Le responsable de l'équipe concernée doit pouvoir voir et traiter les tickets assignés à son équipe & Haute \\
+            BF60 & Le responsable de l'équipe concernée doit pouvoir voir et traiter les tickets assignés à son équipe & Haute \\
             \hline
         \end{tabular}%
         }
@@ -498,21 +500,20 @@
 
     L'ensemble des dashboards est accessible directement depuis la page d'accueil de la plateforme SIMEG via un \textbf{iframe sécurisé}, permettant une interaction fluide (drill-down/drill-through) sans quitter l'environnement de l'ERP.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
-        \small
-        \renewcommand{\arraystretch}{1.3}
+        \renewcommand{\arraystretch}{1.5}
         \rowcolors{2}{white}{vermegtablegray}
         \resizebox{\textwidth}{!}{%
-        \begin{tabular}{|c|p{8.5cm}|c|}
+        \begin{tabular}{|c|p{11.5cm}|c|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Description}} & \textbf{\textcolor{white}{Priorité}} \\
             \hline
-            BF60 & Le système doit intégrer un tableau de bord Power BI (DirectQuery) pour le suivi d'avancement, de charge et d'alertes de retard des projets et tâches & Haute \\
+            BF61 & Le système doit intégrer un tableau de bord Power BI (DirectQuery) pour le suivi d'avancement, de charge et d'alertes de retard des projets et tâches & Haute \\
             \hline
-            BF61 & Le système doit offrir un tableau de bord Power BI pour l'analyse de l'absentéisme, la répartition des types de congés et les pics d'absence & Haute \\
+            BF62 & Le système doit offrir un tableau de bord Power BI pour l'analyse de l'absentéisme, la répartition des types de congés et les pics d'absence & Haute \\
             \hline
-            BF62 & Les tableaux de bord doivent être intégrés dans la page d'accueil et embarqués (iframe) avec filtres croisés (drill-down/through) & Moyenne \\
+            BF63 & Les tableaux de bord doivent être intégrés dans la page d'accueil et embarqués (iframe) avec filtres croisés (drill-down/through) & Moyenne \\
             \hline
         \end{tabular}%
         }
@@ -523,7 +524,7 @@
 
     Les besoins non-fonctionnels (BNF) définissent les contraintes qualitatives du système. Contrairement aux besoins fonctionnels qui décrivent \textit{ce que} le système fait, les BNF spécifient \textit{comment} il le fait. Ces exigences transversales impactent l'architecture technique et les choix technologiques.
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \resizebox{0.7\textwidth}{!}{
             \begin{tikzpicture}[
@@ -567,7 +568,7 @@
     \end{figure}
     Le tableau ci-dessous présente les principales catégories de besoins non-fonctionnels identifiées pour SIMEG, avec les exigences correspondantes qui guideront la phase de développement.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
         \caption{Besoins non-fonctionnels du système SIMEG}
         \label{tab:bnf}
@@ -596,20 +597,15 @@
 
     \section{Backlog Produit Global}
 
-    Le Backlog Produit constitue la liste exhaustive et priorisée de toutes les fonctionnalités à développer pour SIMEG. Chaque élément est exprimé sous forme de User Story suivant le format standard : \textit{"En tant que [rôle], je veux [action] pour [bénéfice]"}. 
+    Le Backlog Produit constitue la liste exhaustive et priorisée de toutes les fonctionnalités à développer pour SIMEG. Chaque élément est exprimé sous forme de User Story suivant le format standard : \textit{"En tant que [rôle], je veux [action] pour [bénéfice]"}. Ce document sert de référentiel unique pour l'équipe de développement et assure que chaque fonctionnalité répond à un besoin utilisateur concret.
 
-    Ce document sert de référentiel unique pour l'équipe de développement et assure que chaque fonctionnalité répond à un besoin utilisateur concret.
+Le backlog est organisé en quatre Releases majeures, chacune représentant un jalon clé dans l'évolution de la plateforme. Les User Stories sont classées par priorité (Haute, Moyenne, Basse) selon leur valeur métier, leur importance stratégique pour VERMEG et leur complexité technique. Cette approche itérative permet une livraison progressive de la valeur tout en garantissant une flexibilité face aux changements.
 
-    Le backlog est organisé en quatre Releases majeures, chacune représentant un jalon clé dans l'évolution de la plateforme.
-
-    Les User Stories sont classées par priorité (Haute, Moyenne, Basse) selon leur valeur métier, leur importance stratégique pour Vermeg, et leur complexité technique. 
-    Cette approche itérative permet une livraison progressive de la valeur tout en garantissant une flexibilité face aux changements.
-
-    Le tableau ci-dessous détaille l'ensemble des besoins fonctionnels traduits en histoires utilisateurs, structurés par release et priorisés pour guider la phase de réalisation technique.
+Le tableau ci-dessous détaille l'ensemble des besoins fonctionnels traduits en histoires utilisateurs, structurés par release et priorisés pour guider la phase de réalisation technique.
 
     \renewcommand{\arraystretch}{1.5}
     \rowcolors{2}{white}{vermegtablegray}
-    \begin{longtable}{|c|p{7cm}|c|c|}
+    \begin{longtable}{|c|p{10.5cm}|c|c|}
         \caption{Backlog Produit SIMEG} \label{tab:backlog_global} \\
         \hline
         \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorité}} & \textbf{\textcolor{white}{Release}} \\
@@ -623,9 +619,10 @@
         \hline
         US01 & En tant qu'utilisateur, je veux me connecter avec mon email/mot de passe pour accéder à mes données & Haute & R1 \\
         \hline
-        US02 & En tant qu'utilisateur, je veux me connecter via Google SSO pour une authentification simplifiée & Haute & R1 \\
+        US02 & En tant qu'utilisateur, je veux me connecter via Google SSO / Azure AD pour une authentification simplifiée & Haute & R1 \\
         \hline
-
+        US03 & En tant que manager/admin, je veux visualiser et gérer l'organigramme hiérarchique interactif (N+1) & Haute & R1 \\
+        \hline
         US04 & En tant qu'admin, je veux créer un nouvel utilisateur avec son rôle & Haute & R1 \\
         \hline
         US05 & En tant qu'admin, je veux modifier/supprimer un utilisateur existant & Haute & R1 \\
@@ -709,7 +706,7 @@
 
     Le schéma ci-dessous illustre cette feuille de route (Roadmap), montrant la progression logique depuis les fondations du système (Release 1) jusqu'aux fonctionnalités avancées d'intelligence artificielle (Release 4).
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \resizebox{0.8\textwidth}{!}{
             \begin{tikzpicture}[
@@ -752,37 +749,42 @@
         \caption{Roadmap de réalisation des Releases du projet SIMEG}
         \label{fig:roadmap_releases}
     \end{figure}
-    \newpage
+    \FloatBarrier
     \subsection{Planification des Sprints (Agile Scrum)}
 
     Le projet a été mené selon la méthodologie Agile Scrum, avec un découpage en sprints de 2 semaines. Ce rythme soutenu a permis des livraisons fréquentes et une adaptation continue aux retours. Le tableau ci-dessous synthétise le planning prévisionnel des releases.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
         \caption{Planification détaillée des Sprints et Releases}
         \label{tab:sprint_planning}
         \renewcommand{\arraystretch}{1.4}
         \rowcolors{2}{white}{vermegtablegray}
-        \begin{tabular}{|c|c|p{8.5cm}|}
+        \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|c|c|p{9cm}|}
             \hline
             \rowcolor{vermegred} \textbf{\textcolor{white}{Release}} & \textbf{\textcolor{white}{Sprint}} & \textbf{\textcolor{white}{Objectif Principal}} \\
             \hline
-            \multirow{2}{*}{\textbf{R1 : Socle}} & Sprint 1 & Mise en place de l'environnement, Authentification JWT, Base de données Utilisateurs. \\ \cline{2-3}
-                                        & Sprint 2 & Gestion des profils, Sécurisation des routes, Organigramme hiérarchique. \\
+            \multirow{3}{*}{\textbf{R1 : Fondations \& IAM}} & Sprint 1 & Mise en place de l'environnement (Spring Boot 3, Angular 17, MySQL 8), Authentification JWT, SSO Google / Azure AD. \\ \cline{2-3}
+                                        & Sprint 2 & Gestion des profils utilisateurs, Sécurisation des routes Angular (Guards/Interceptors), Organigramme hiérarchique N+1. \\ \cline{2-3}
+                                        & Sprint 3 & Panneau Administration : CRUD Collaborateurs, Activation/désactivation, Réassignation des rôles RBAC. \\
             \hline
-            \multirow{3}{*}{\textbf{R2 : Gestion}} & Sprint 3 & CRUD Projets, Création des Équipes, Logique métier de base. \\ \cline{2-3}
-                                        & Sprint 4 & Tableau Kanban, Assignation intelligente des tâches (IA), Tâches. \\ \cline{2-3}
-                                        & Sprint 5 & Diagramme de Gantt, Statistiques d'avancement, Clôture automatique. \\
+            \multirow{3}{*}{\textbf{R2 : Ops \& Support}} & Sprint 4 & CRUD Projets et Équipes, Historique des équipes, Logique métier de base. \\ \cline{2-3}
+                                        & Sprint 5 & Tableau Kanban, Assignation des tâches, Sous-tâches (checklist), Commentaires. \\ \cline{2-3}
+                                        & Sprint 6 & Diagramme de Gantt, Module Financier (TJM, facturabilité, export CSV), Global Support (Helpdesk). \\
             \hline
-            \multirow{2}{*}{\textbf{R3 : RH}} & Sprint 6 & Workflow des Congés, Analyse de risque IA (Impact Projet), Solde. \\ \cline{2-3}
-                                        & Sprint 7 & Campagnes de Performance, Évaluation des collaborateurs, Objectifs. \\
+            \multirow{3}{*}{\textbf{R3 : RH \& Performance}} & Sprint 7 & Workflow des Congés, Analyse de risque IA (Impact Projet), Gestion des soldes et Calendrier des absences. \\ \cline{2-3}
+                                        & Sprint 8 & Campagnes de Performance, Évaluation des collaborateurs, Objectifs SMART pondérés. \\ \cline{2-3}
+                                        & Sprint 9 & Calendrier interactif (FullCalendar), HR Administration, Export des données RH (CSV/Excel). \\
             \hline
-            \multirow{2}{*}{\textbf{R4 : IA}} & Sprint 8 & Intégration API Groq (Llama 3), Assistant Chatbot contextuel (RAG). \\ \cline{2-3}
-                                        & Sprint 9 & BI (Power BI Analytics), Notifications Temps Réel (WebSocket), UI/UX Polish. \\
+            \multirow{3}{*}{\textbf{R4 : IA \& Temps Réel}} & Sprint 10 & Intégration API Groq (Llama 3), Assistant Chatbot contextuel (RAG), Boutons d'action intelligents. \\ \cline{2-3}
+                                        & Sprint 11 & Power BI Embedded (DirectQuery) : dashboards Projets, RH \& Absentéisme. \\ \cline{2-3}
+                                        & Sprint 12 & Notifications push en temps réel (WebSocket/STOMP), Chat Messenger, Polish UI/UX final. \\
             \hline
-        \end{tabular}
+        \end{tabular}%
+        }
     \end{table}
-
+\FloatBarrier
     \noindent \textbf{Suivi méthodologique (Rituels Scrum) :}
     Afin de garantir la tenue de ces délais et la qualité des livraisons, les rituels Scrum suivants ont été appliqués tout au long du projet :
     \begin{itemize}
@@ -791,14 +793,25 @@
         \item \textbf{Sprint Review \& Retrospective} : Démonstration des fonctionnalités livrées et analyse des axes d'amélioration en fin de cycle.
     \end{itemize}
 
-    De plus, une \textbf{Definition of Done (DoD)} stricte a été respectée : une fonctionnalité n'est considérée comme \textit{"Terminée"} que si elle est développée, testée et validée sur l'environnement de recette.
+    De plus, une \textbf{Definition of Done }(DoD) stricte a été respectée : une fonctionnalité n'est considérée comme \textit{"Terminée"} que si elle est développée, testée et validée sur l'environnement de recette.
 
     \section{Diagramme de Cas d'Utilisation Général}
 
-    Le diagramme suivant présente une vue globale des interactions entre les acteurs et le système.
+    \vspace{0.5cm}
+    \textbf{Description des principaux cas d'utilisation :}
+    \begin{itemize}
+        \item \textbf{S’authentifier} : L’utilisateur accède au système sécurisé via un token JWT (ou SSO Google / Azure AD).
+        \item \textbf{Gérer Utilisateurs et Équipes} : L’Administrateur gère de manière centralisée les profils globaux du système. En revanche, la création et l’assignation des Équipes (Teams) sont réservées au Directeur.
+        \item \textbf{Pilotage et Planification} : Le Directeur supervise la stratégie globale des projets. Le Manager orchestre spécifiquement la planification grâce à la vue Gantt.
+        \item \textbf{Gestion des Tâches} : Les collaborateurs s’appuient sur la vue Kanban pour faire avancer le statut et l’exécution de leurs spécifications.
+        \item \textbf{Processus RH (Congés \& Évaluations)} : L’employé soumet ses requêtes d’absences. Le Manager (N+1) s’appuie sur une aide à la décision de l’IA (évaluation de l’impact) pour approuver le congé, et évalue ses collaborateurs lors des campagnes de performance organisées par le RH.
+        \item \textbf{Assistant Intelligent} : Tout utilisateur peut interagir avec la Smart Simulation pour identifier instantanément ses tâches et obtenir des raccourcis vers ses modules en cours.
+    \end{itemize}
+
+    La modélisation fonctionnelle à travers le diagramme de cas d'utilisation ci-dessous constitue une étape charnière pour définir les interactions dynamiques entre les différents acteurs et le système SIMEG. Ce diagramme expose de manière structurée l'ensemble des services offerts par la plateforme, tout en délimitant précisément les périmètres d'action et les privilèges d'accès associés à chaque profil utilisateur. Il agit comme un référentiel visuel permettant de valider la couverture exhaustive des besoins métiers identifiés lors de la phase d'analyse.
 
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \resizebox{1\textwidth}{!}{
             % Définition Macro Acteur (Hors TikZ)
@@ -959,77 +972,65 @@
         \caption{Diagramme de cas d'utilisation général de SIMEG}
         \label{fig:usecase_general}
     \end{figure}
-    \newpage
-    \textbf{Description des principaux cas d'utilisation :}
-    \begin{itemize}
-        \item \textbf{S'authentifier} : L'utilisateur accède au système sécurisé via un token JWT (ou SSO Google / Azure AD).
-        \item \textbf{Gérer Utilisateurs et Équipes} : L'Administrateur gère de manière centralisée les profils globaux du système. En revanche, la création et l'assignation des Équipes (Teams) sont réservées au Directeur.
-        \item \textbf{Pilotage et Planification} : Le Directeur supervise la stratégie globale des projets. Le Manager orchestre spécifiquement la planification grâce à la vue Gantt.
-        \item \textbf{Gestion des Tâches} : Les collaborateurs s'appuient sur la vue Kanban pour faire avancer le statut et l'exécution de leurs spécifications.
-        \item \textbf{Processus RH (Congés \& Évaluations)} : L'employé soumet ses requêtes d'absences. Le Manager (N+1) s'appuie sur une aide à la décision de l'IA (évaluation de l'impact) pour approuver le congé, et évalue ses collaborateurs lors des campagnes de performance organisées par le RH.
-        \item \textbf{Assistant Intelligent} : Tout utilisateur peut interagir avec la Smart Simulation pour identifier instantanément ses tâches et obtenir des raccourcis vers ses modules en cours.
-    \end{itemize}
 
 
-
+    \FloatBarrier
     \section{Diagramme de Classe Global}
 
-    Le diagramme de classes ci-dessous modélise la structure statique du système SIMEG, détaillant les entités principales, leurs attributs et leurs relations. Ce modèle sert de fondement à la base de données relationnelle de la plateforme.
-
-
+    Le diagramme de classes global ci-dessous représente la vue statique et la structure logique des données qui soutiennent l'ensemble de l'écosystème SIMEG. En détaillant les entités fondamentales, leurs propriétés techniques ainsi que les relations sémantiques qui les unissent, ce modèle offre une abstraction fidèle et rigoureuse du domaine métier. Il constitue le fondement architectural indispensable à la conception de la couche de persistance, garantissant une cohérence structurale absolue et une scalabilité optimale lors de l'exécution des processus automatisés de la plateforme.
 
     \vspace{0.5cm}
-    \textbf{Principales entités et relations :}
+    \textbf{Analyse détaillée des principales entités et de leurs interactions :}
     \begin{itemize}
-        \item \textbf{Utilisateur} : Entité centrale liée à son superviseur (N+1), son équipe, ses assignations de tâches et ses congés.
-        \item \textbf{Equipe} : Groupe fonctionnel rattaché à un projet et contenant plusieurs utilisateurs.
-        \item \textbf{Projet} : Entité racine contenant des tâches et associée à une équipe (pilotée au niveau macro).
-        \item \textbf{Tache} : Entité opérationnelle rattachée à un projet ; elle contient des sous-tâches et des commentaires interactifs.
-        \item \textbf{SousTache} (\textit{Checklist}) : Permet le calcul automatique du pourcentage d'avancement d'une tâche.
-        \item \textbf{Commentaire} \& \textbf{Notification} : Assurent la traçabilité des échanges et l'alerte en temps réel (WebSocket).
-        \item \textbf{DemandeConge} : Requête d'absence liée à un émetteur et un approbateur (N+1), avec pièces justificatives.
-        \item \textbf{CampagnePerf} \& \textbf{Evaluation} : Gèrent le workflow RH d'évaluation annuelle (objectifs SMART et notation).
-        \item \textbf{AuditTrail} : Historique traçant toutes les modifications métier (statut, assignation, etc.) imposées par la Release 2.
+        \item \textbf{Utilisateur} : Représente l’entité pivot du système. Elle intègre les informations de profil (avatar DiceBear, rôles RBAC) et gère la hiérarchie organisationnelle via une relation réflexive (N+1). Elle centralise les interactions avec tous les autres modules : exécution des tâches, cumul des soldes de congés et participation active aux campagnes de performance.
+        \item \textbf{Equipe} : Agit comme une structure de regroupement logique et fonctionnelle. Une équipe est rattachée à un projet stratégique et permet de définir un périmètre de collaboration restreint. Elle facilite l’allocation des ressources humaines et la diffusion des responsabilités au sein des différents départements de l'entreprise.
+        \item \textbf{Projet} : Constitue l’unité macro-économique et stratégique de l'ERP. Un projet encadre une période temporelle définie et regroupe un ensemble de tâches opérationnelles. Il est piloté par un Directeur et sert de base au calcul de la rentabilité globale via l’agrégation automatique des données financières et des taux journaliers.
+        \item \textbf{Tache} : Définit l’unité atomique d’exécution au sein du système. Chaque tâche dispose d’un cycle de vie structuré (Open, In Progress, Resolved) et de métadonnées critiques (priorité, dates d’échéance). Elle établit une distinction précise entre les « Membres » (responsables directs) et les « Participants » (contributeurs ou observateurs).
+        \item \textbf{SousTache (Checklist)} : Permet une décomposition granulaire des livrables au sein d’une tâche. Le système s’appuie sur cette entité pour automatiser le calcul du pourcentage d’avancement réel, évitant ainsi les estimations manuelles subjectives et garantissant une mesure objective de la progression de chaque tâche.
+        \item \textbf{Commentaire \& Notification} : Ces entités assurent la dimension collaborative et interactive de SIMEG. Les commentaires tracent les échanges textuels au sein des tâches, tandis que les notifications, propulsées par la technologie WebSocket (STOMP), alertent les utilisateurs en temps réel des événements critiques (assignations, approbations, alertes de deadlines).
+        \item \textbf{DemandeConge} : Modélise le flux complet des absences des collaborateurs. Elle gère les différents types de congés et le workflow d’approbation hiérarchique N+1. Elle est couplée à un moteur de gestion documentaire pour les justificatifs et interagit avec le module IA pour l’évaluation de l’impact sur la planification des projets.
+        \item \textbf{CampagnePerf \& Evaluation} : Structurent le processus annuel de gestion des talents et de la performance. La « Campagne » définit le cadre temporel global, tandis que l'« Evaluation » héberge les objectifs SMART pondérés, l’auto-évaluation de l’employé et le feedback managérial, jusqu’à la validation finale par le service RH.
+        \item \textbf{AuditTrail} : Garantit la traçabilité universelle et la transparence des actions au sein de la plateforme. Cette entité enregistre chaque modification d’état critique sur les entités métier, capturant l’identité de l’auteur, l’horodatage précis et le détail des modifications effectuées pour un audit complet.
     \end{itemize}
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \resizebox{\textwidth}{!}{
             \begin{tikzpicture}[
-                node distance=2.2cm and 4.0cm,
+                node distance=4.2cm and 4.8cm,
                 class/.style={
                     rectangle,
                     draw=vermegred,
                     fill=white,
-                    line width=1.3pt,
-                    rounded corners=4pt,
+                    line width=2pt,
+                    rounded corners=10pt,
                     text centered,
-                    minimum width=4.8cm,
-                    font=\sffamily\small,
-                    inner sep=7pt
+                    minimum width=8cm,
+                    font=\sffamily\large,
+                    inner sep=15pt
                 },
                 class_title/.style={
-                    font=\sffamily\bfseries\footnotesize,
+                    font=\sffamily\bfseries\normalsize,
                     fill=vermegred!10,
-                    minimum width=4.8cm,
-                    minimum height=0.7cm,
+                    minimum width=8cm,
+                    minimum height=1.2cm,
                     draw=vermegred,
-                    rounded corners=3pt
+                    rounded corners=6pt
                 },
                 attr/.style={
-                    font=\sffamily\footnotesize,
+                    font=\sffamily\normalsize,
                     align=left,
-                    text width=4.5cm
+                    text width=7.5cm
                 },
                 relation/.style={
                     draw=vermegblack!70, 
-                    line width=0.8pt, 
+                    line width=1.2pt, 
                     -latex, 
-                    font=\tiny\itshape
+                    font=\normalsize\itshape
                 },
                 inheritance/.style={
                     draw=vermegblack!70, 
-                    line width=0.8pt, 
+                    line width=1.2pt, 
                     -{Triangle[open]},
                 }
             ]
@@ -1040,10 +1041,13 @@
                         - id : Long \\
                         - email : String \\
                         - nom : String \\
+                        - password : String \\
                         - role : RoleEnum \\
                         - status : PresenceEnum \\
                         - soldeConge : Double \\ 
-                        - profilePic : String
+                        - profilePic : String \\
+                        - createdAt : Date \\
+                        - updatedAt : Date
                     \end{tabular}
                 };
 
@@ -1052,7 +1056,10 @@
                         \rowcolor{vermegred!15} \textbf{Equipe} \\ \hline
                         - id : Long \\
                         - nom : String \\
-                        - description : String
+                        - description : String \\
+                        - teamCode : String \\
+                        - maxMembers : Integer \\
+                        - createdAt : Date
                     \end{tabular}
                 };
 
@@ -1062,28 +1069,34 @@
                         \rowcolor{vermegred!15} \textbf{Projet} \\ \hline
                         - id : Long \\
                         - nom : String \\
+                        - description : Text \\
                         - startDate : Date \\
+                        - endDate : Date \\
+                        - budget : Double \\
                         - status : ProjStatus
                     \end{tabular}
                 };
 
-                \node[class, right=of Projet] (Tache) {
+                \node[class, below=of Projet] (Tache) {
                     \begin{tabular}{l}
                         \rowcolor{vermegred!15} \textbf{Tache} \\ \hline
                         - id : Long \\
                         - titre : String \\
+                        - description : Text \\
                         - priority : Priority \\
                         - progress : Double \\
+                        - dueDate : Date \\
                         - status : TaskStatus
                     \end{tabular}
                 };
 
-                \node[class, below=of Tache] (SousTache) {
+                \node[class, right=of Tache] (SousTache) {
                     \begin{tabular}{l}
                         \rowcolor{vermegred!15} \textbf{SousTache} \\ \hline
                         - id : Long \\
                         - titre : String \\
-                        - complete : Boolean
+                        - complete : Boolean \\
+                        - order : Integer
                     \end{tabular}
                 };
 
@@ -1093,8 +1106,12 @@
                         \rowcolor{vermegred!15} \textbf{DemandeConge} \\ \hline
                         - id : Long \\
                         - dateDebut : Date \\
+                        - dateFin : Date \\
+                        - nbJours : Double \\
                         - type : LeaveType \\
-                        - status : WorkflowStat
+                        - status : WorkflowStat \\
+                        - motif : String \\
+                        - pieceJointe : String
                     \end{tabular}
                 };
 
@@ -1104,6 +1121,8 @@
                         - id : Long \\
                         - score : Double \\
                         - feedback : String \\
+                        - autoEval : String \\
+                        - dateSaisie : Date \\
                         - status : EvalStatus
                     \end{tabular}
                 };
@@ -1113,54 +1132,62 @@
                         \rowcolor{vermegred!15} \textbf{CampagnePerf} \\ \hline
                         - id : Long \\
                         - annee : Integer \\
+                        - startDate : Date \\
+                        - endDate : Date \\
                         - status : CampStatus
                     \end{tabular}
                 };
 
                 % 4. Cross-cutting: Audit, Notification, Comment
-                \node[class, below=of Evaluation] (AuditTrail) {
+                \node[class, below=of Evaluation] (Notification) {
+                    \begin{tabular}{l}
+                        \rowcolor{vermegred!15} \textbf{Notification} \\ \hline
+                        - id : Long \\
+                        - message : String \\
+                        - type : NotifType \\
+                        - isRead : Boolean \\
+                        - createdAt : Date
+                    \end{tabular}
+                };
+
+                \node[class, below=of Notification] (AuditTrail) {
                     \begin{tabular}{l}
                         \rowcolor{vermegred!15} \textbf{AuditTrail} \\ \hline
                         - id : Long \\
                         - action : String \\
                         - entity : String \\
+                        - entityId : Long \\
+                        - oldValue : Text \\
+                        - newValue : Text \\
                         - timestamp : Date
                     \end{tabular}
                 };
 
-                \node[class, left=of DemandeConge] (Notification) {
-                    \begin{tabular}{l}
-                        \rowcolor{vermegred!15} \textbf{Notification} \\ \hline
-                        - id : Long \\
-                        - message : String \\
-                        - isRead : Boolean
-                    \end{tabular}
-                };
-
-                \node[class, right=of DemandeConge] (Commentaire) {
+                \node[class, below=of Tache] (Commentaire) {
                     \begin{tabular}{l}
                         \rowcolor{vermegred!15} \textbf{Commentaire} \\ \hline
                         - id : Long \\
                         - contenu : Text \\
-                        - date : Date
+                        - createdAt : Date \\
+                        - isEdited : Boolean
                     \end{tabular}
                 };
 
                 % Relationships
                 \draw[relation] (Utilisateur) -- (Equipe) node[midway, left] {1..*};
                 \draw[relation] (Equipe) -- (Projet) node[midway, above] {1..1};
-                \draw[relation] (Projet) -- (Tache) node[midway, above] {1..*};
-                \draw[relation] (Tache) -- (SousTache) node[midway, right] {1..*};
-                \draw[relation] (Tache) -- (Utilisateur) node[midway, above right] {assigné à};
+                \draw[relation] (Projet) -- (Tache) node[midway, right] {1..*};
+                \draw[relation] (Tache) -- (SousTache) node[midway, above] {1..*};
+                \draw[relation] (Tache) -- (Utilisateur) node[midway, above] {assigné à};
                 
                 \draw[relation] (Utilisateur) -- (DemandeConge) node[midway, left] {1..*};
                 \draw[relation] (Utilisateur) -- (Evaluation) node[midway, above] {1..*};
                 \draw[relation] (CampagnePerf) -- (Evaluation) node[midway, left] {1..*};
                 
                 \draw[relation] (Utilisateur) -- (Notification) node[midway, above right] {1..*};
-                \draw[relation] (Utilisateur) -- (AuditTrail) node[midway, right] {auteur};
-                \draw[relation] (Tache) -- (Commentaire) node[midway, left] {1..*};
-                \draw[relation] (Utilisateur) -- (Commentaire) node[midway, above] {auteur};
+                \draw[relation] (Utilisateur) -- (AuditTrail) node[midway, above right] {auteur};
+                \draw[relation] (Tache) -- (Commentaire) node[midway, right] {1..*};
+                \draw[relation] (Utilisateur) -- (Commentaire) node[midway, above left] {auteur};
                 
                 % Recursive relation for Hierarchy
                 \draw[relation] (Utilisateur.east) .. controls +(1, -1) and +(1, 1) .. (Utilisateur.east) node[midway, right] {superviseur};
@@ -1172,31 +1199,32 @@
     \end{figure}
 
 
+    \FloatBarrier
     \section{Architecture de l'Application}
 
     \subsection{Architecture Physique (Déploiement)}
-    L'architecture physique de SIMEG a été conçue pour garantir une portabilité maximale entre les différents environnements de travail. Le projet a d'abord été développé et testé localement sur un poste de travail (PC), puis déployé sur l'infrastructure cible de Vermeg : une machine virtuelle (VM) sous Windows intégrée au domaine de l'entreprise. L'utilisation de Docker a été le facteur clé permettant cette transition fluide "Write Once, Run Anywhere".
+    L'architecture physique de SIMEG a été conçue pour garantir une portabilité maximale entre les différents environnements de travail. Le projet a d'abord été développé et testé localement sur un poste de travail (PC), puis déployé sur l'infrastructure cible de VERMEG : une machine virtuelle (VM) sous \textbf{Windows Server 2019} intégrée au domaine de l'entreprise. Le déploiement est entièrement automatisé via un script PowerShell (\texttt{start-simeg.ps1}) qui orchestre le démarrage ordonné de tous les services natifs Windows.
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
-        \includegraphics[width=0.79\textwidth]{screenshots/deployment.png}
-        \caption{Architecture physique : de la machine locale à la VM Windows}
+        \safeincludegraphics[width=\textwidth]{screenshots/Arch_phy}
+        \caption{Architecture physique — déploiement natif Windows Server 2019 de SIMEG}
         \label{fig:architecture_physique}
     \end{figure}
 
     \textbf{Composants de l'infrastructure :}
     \begin{itemize}
         \item \textbf{Serveur d'Hébergement} : Machine Virtuelle Windows (Infrastructure Vermeg).
-        \item \textbf{Moteur de Conteneurisation} : Docker Desktop / Docker Engine s'exécutant sur la VM Windows pour isoler et orchestrer les services.
+        \item \textbf{Service Cache et Temps Réel — Memurai (Redis pour Windows)} : Memurai est une implémentation native Windows du protocole Redis (port 6379), démarrant automatiquement comme service Windows. Il remplit trois fonctions dans SIMEG : la mise en cache des sessions JWT (réduisant la charge sur MySQL), le suivi des présences WebSocket pour les notifications temps réel, et l'accélération des requêtes répétitives de l'API IA. Étant compatible avec \texttt{spring-data-redis}, il s'intègre sans modification dans la couche Spring Boot.
+        \item \textbf{Service Base de données — MySQL 8} : Service Windows \texttt{MySQL80} pour le stockage persistant de toutes les données métier.
         \item \textbf{Client Web} : Navigateur exécutant l'application Angular (SPA) via le réseau interne.
-        \item \textbf{Conteneur Frontend} : Serveur Nginx servant les fichiers statiques de l'application.
-        \item \textbf{Conteneur Backend} : Application Spring Boot exposant l'API REST.
-        \item \textbf{Conteneur Base de données} : MySQL 8 pour le stockage persistant des données.
-        \item \textbf{Passerelle IA} : Connexion sécurisée vers l'API Groq (Llama 3) pour les fonctionnalités intelligentes.
+        \item \textbf{Service Frontend} : Nginx 1.26 pour Windows servant les fichiers statiques Angular depuis \texttt{C:\textbackslash simeg\textbackslash frontend\textbackslash browser}.
+        \item \textbf{Service Backend} : Application Spring Boot (java.exe) exposant l'API REST sur le port 8082.
+        \item \textbf{Passerelle IA} : Connexion sécurisée vers l'API Groq (Llama 3) pour les fonctionnalités intelligentes. L'infrastructure Groq (LPU) a été choisie pour garantir une vitesse d'inférence ultra-rapide indispensable au mode conversationnel.
     \end{itemize}
 
     \subsection{Architecture Logique (Couches Applicatives)}
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \begin{tikzpicture}[
                 scale=0.85, transform shape,
@@ -1312,12 +1340,12 @@
             \item \textbf{Stored Procedures} : Scripts SQL pré-compilés pour des opérations de maintenance ou de reporting complexes.
         \end{itemize}
     \end{enumerate}
-\newpage
+\FloatBarrier
     \section{Environnement de Travail}
 
     Pour mener à bien la réalisation du projet SIMEG, un environnement de développement robuste et performant a été mis en place. Cette section décrit les ressources matérielles et logicielles mobilisées tout au long du cycle de développement.
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \begin{tikzpicture}[
             scale=0.85, transform shape,
@@ -1355,20 +1383,20 @@
             };
 
             % Outils IDE (Haut)
-            \node[tool_node] (VSCode) at (-4, 2) {VS Code\\(Frontend)};
-            \node[tool_node] (IntelliJ) at (0, 2.8) {IntelliJ IDEA\\(Backend)};
-            \node[tool_node] (Postman) at (4, 2) {Postman\\(API Tests)};
+            \node[tool_node] (VSCode) at (-4, 2.4) {VS Code\\(Frontend)};
+            \node[tool_node] (IntelliJ) at (0, 2.9) {IntelliJ IDEA\\(Backend)};
+            \node[tool_node] (Postman) at (4, 2.4) {Postman\\(API Tests)};
 
             % Outils Infra (Bas)
-            \node[tool_node] (Docker) at (-4, -2) {Docker\\Desktop};
-            \node[tool_node] (Git) at (0, -2.8) {Git / GitHub\\(Version Control)};
-            \node[tool_node] (MySQL) at (4, -2) {MySQL\\Workbench};
+            \node[tool_node] (PowerShell) at (-4, -2.3) {PowerShell\\(Déploiement)};
+            \node[tool_node] (Git) at (0, -3.2) {Git / GitHub\\(Version Control)};
+            \node[tool_node] (MySQL) at (4, -2.4) {MySQL\\Workbench};
 
             % Connexions
             \draw[link] (PC) -- (VSCode);
             \draw[link] (PC) -- (IntelliJ);
             \draw[link] (PC) -- (Postman);
-            \draw[link] (PC) -- (Docker);
+            \draw[link] (PC) -- (PowerShell);
             \draw[link] (PC) -- (Git);
             \draw[link] (PC) -- (MySQL);
 
@@ -1378,13 +1406,13 @@
     \end{figure}
 
     \subsection{Environnement Matériel}
-    Le projet SIMEG a été développé et déployé dans deux environnements distincts : un \textbf{PC Windows local} utilisé pour le développement et les tests, et une \textbf{machine virtuelle (VM) Windows} hébergée dans le réseau interne de Vermeg, servant d'environnement de production cible. L'utilisation de Docker a permis une portabilité complète entre ces deux contextes.
+    Le projet SIMEG a été développé et déployé dans deux environnements distincts : un PC Windows local utilisé pour le développement et les tests, et une machine virtuelle (VM) \textbf{Windows Server 2019} hébergée dans le réseau interne de VERMEG, servant d'environnement de production cible.
 
-    \textbf{Environnement de Développement (PC Local) :} Poste de travail personnel sous Windows 11 permettant l'exécution simultanée des conteneurs Docker, des serveurs Angular et Spring Boot, et des outils IDE.
+    \textbf{Environnement de Développement (PC Local) :}\\ Poste de travail personnel sous Windows 11 permettant l'exécution simultanée des serveurs Angular (ng serve) et Spring Boot, ainsi que des outils IDE (IntelliJ IDEA, VS Code).
 
-    \textbf{Environnement de Production (VM Vermeg) :} Machine virtuelle Windows intégrée au domaine de l'entreprise et accessible via le réseau interne de Vermeg. Les conteneurs Docker (Frontend Nginx, Backend Spring Boot, MySQL 8) sont déployés sur cette VM, garantissant un accès sécurisé réservé aux collaborateurs connectés au réseau interne.
+    \textbf{Environnement de Production (VM VERMEG) :} \\Machine virtuelle Windows Server 2019 intégrée au domaine de l'entreprise, accessible à l'adresse \texttt{http://10.6.140.123:8080} via le réseau interne de VERMEG. Les services natifs Windows (Nginx, Spring Boot, MySQL 8, Memurai) sont déployés sur cette VM via un script PowerShell, garantissant un accès sécurisé réservé aux collaborateurs connectés au réseau interne.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
         \caption{Configuration matérielle — Développement et Production}
         \label{tab:hardware}
@@ -1400,24 +1428,24 @@
             Stockage & SSD NVMe 512 Go & Disque virtuel 100 Go \\
             Système d'exploitation & Windows 11 Pro & Windows Server (VM Vermeg) \\
             Réseau & Réseau local / Internet & Réseau interne Vermeg (LAN) \\
-            Rôle & Développement, tests et debug & Déploiement Docker en production \\
+            Rôle & Développement, tests et debug & Déploiement natif Windows en production \\
             \hline
         \end{tabular}%
         }
     \end{table}
-            \newpage
-    L'utilisation de cette configuration matérielle a été impérative pour supporter l'écosystème de développement moderne du projet SIMEG. La mémoire vive de 16 Go et le processeur i7 ont notamment permis de maintenir des performances stables lors de la manipulation de multiples conteneurs Docker tout en exécutant simultanément les outils de développement intensifs et les serveurs d'application Angular et Spring Boot.
+  
+    L'utilisation de cette configuration matérielle a été impérative pour supporter l'écosystème de développement moderne du projet SIMEG. La mémoire vive de 16 Go et le processeur i7 ont notamment permis de maintenir des performances stables lors de l'exécution simultanée des serveurs de développement Angular et Spring Boot, des outils IDE intensifs et des bases de données locales.
 
 
 
     \subsection{Environnement Logiciel}
-    Le choix des outils de développement est crucial pour la productivité et la qualité du code. Nous avons sélectionné une suite logicielle moderne, largement adoptée dans l'industrie pour sa fiabilité et son écosystème riche. Le tableau ci-dessous liste les principaux outils utilisés pour le codage, la gestion de base de données, les tests d'API et la conteneurisation.
+    Le choix des outils de développement est crucial pour la productivité et la qualité du code. Nous avons sélectionné une suite logicielle moderne, largement adoptée dans l'industrie pour sa fiabilité et son écosystème riche. Le tableau ci-dessous liste les principaux outils utilisés pour le codage, la gestion de base de données, les tests d'API et le déploiement.
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
         \caption{Outils de développement utilisés}
         \label{tab:software}
-        \renewcommand{\arraystretch}{1.6} 
+        \renewcommand{\arraystretch}{1.3} 
         \rowcolors{2}{white}{vermegtablegray}
         \begin{tabular}{|l|c|p{8cm}|}
             \hline
@@ -1433,14 +1461,14 @@
             \hline
             Git & 2.43 & Système de contrôle de version distribué. \\
             \hline
-            Docker Desktop & Latest & Plateforme de conteneurisation pour isoler les environnements (Dev \& Prod). \\
+            PowerShell & 5.1+ & Scripting Windows pour l'automatisation du déploiement sur la VM de production. \\
             \hline
-            Nginx & 1.25 & Serveur Web haute performance utilisé comme Reverse Proxy et serveur de fichiers statiques. \\
+            Nginx & 1.26 & Serveur Web haute performance — Reverse Proxy et serveur de fichiers statiques Angular. \\
             \hline
         \end{tabular}
     \end{table}
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \begin{tikzpicture}[
                 node distance=2.5cm,
@@ -1455,27 +1483,35 @@
             ]
                 % Ligne 1 : IDEs
                 \node[tool_icon] (VSCode) at (-4, 2) {
-                    \includegraphics[width=1.5cm]{screenshots/vscode.png} 
+                    \includegraphics[width=1.5cm]{screenshots/vscode.png}
                 };
+                \node[font=\sffamily\scriptsize\bfseries] at (-4, 0.7) {VS Code};
                 \node[tool_icon] (IntelliJ) at (0, 2) {
-                \includegraphics[width=1.5cm]{screenshots/intellij.png} 
+                \includegraphics[width=1.5cm]{screenshots/intellij.png}
                 };
+                \node[font=\sffamily\scriptsize\bfseries] at (0, 0.7) {IntelliJ IDEA};
                 \node[tool_icon] (Postman) at (4, 2) {
-                \includegraphics[width=1.5cm]{screenshots/postman.png} 
+                \includegraphics[width=1.5cm]{screenshots/postman.png}
                 };
+                \node[font=\sffamily\scriptsize\bfseries] at (4, 0.7) {Postman};
 
                 % Ligne 2 : Infra & Data
                 \node[tool_icon] (MySQL) at (-6, -1.5) {
-                \includegraphics[width=1.5cm]{screenshots/mysql.png} 
+                \includegraphics[width=1.5cm]{screenshots/mysql.png}
                 };
+                \node[font=\sffamily\scriptsize\bfseries] at (-6, -2.8) {MySQL Workbench};
                 \node[tool_icon] (Git) at (-2, -1.5) {
                 \includegraphics[width=1.5cm]{screenshots/git.png}
                 };
-                \node[tool_icon] (Docker) at (2, -1.5) {
-                    \includegraphics[width=1.5cm]{screenshots/dodo.png} 
+                \node[font=\sffamily\scriptsize\bfseries] at (-2, -2.8) {Git / GitHub};
+                \node[tool_icon] (NginxIcon) at (2, -1.5) {
+                    \includegraphics[width=1.5cm]{screenshots/nginx.png}
                 };
-                \node[tool_icon] (Nginx) at (6, -1.5) {\includegraphics[width=1.5cm]{screenshots/nginx.png} 
+                \node[font=\sffamily\scriptsize\bfseries] at (2, -2.8) {Nginx 1.26};
+                \node[tool_icon] (SpringIcon) at (6, -1.5) {
+                    \includegraphics[width=1.5cm]{screenshots/springboot.png}
                 };
+                \node[font=\sffamily\scriptsize\bfseries] at (6, -2.8) {Spring Boot 3};
 
         \end{tikzpicture}
         \caption{Écosystème des outils de développement}
@@ -1489,7 +1525,7 @@
 
     La figure ci-dessous illustre l'écosystème technologique complet, mettant en évidence les interactions entre les frameworks Frontend (Angular), Backend (Spring Boot) et les services de données (MySQL, Groq AI).
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
         \begin{tikzpicture}[
                 scale=0.9, transform shape,
@@ -1569,7 +1605,7 @@
 
 
 
-    \begin{table}[H]
+    \begin{table}[!htbp]
         \centering
         \caption{Technologies et frameworks utilisés}
         \label{tab:technologies}
@@ -1584,7 +1620,7 @@
             \hline
             \textbf{Spring Boot} & 3.2.4 & Standard backend Java, simplifiant la configuration des microservices. \\
             \hline
-            \textbf{Java} & 17 LTS & Version stable supportant les Records et le Pattern Matching. \\
+            \textbf{Java} & 21 LTS & Version Long-Term Support avec Records, Pattern Matching et Virtual Threads. \\
             \hline
             \textbf{MySQL} & 8.x & SGBD relationnel robuste avec support JSON natif. \\
             \hline
@@ -1596,9 +1632,9 @@
             \hline
             \textbf{Ang. Material} & 17.3.6 & Composants UI premium (Material Design 3 compliant). \\
             \hline
-            \textbf{Nginx} & 1.25 & Serveur Web haute performance et Reverse Proxy. \\
+            \textbf{Nginx} & 1.26 & Serveur Web haute performance, Reverse Proxy et serveur de fichiers statiques Angular. \\
             \hline
-            \textbf{Docker} & Latest & Conteneurisation pour la portabilité (Dev/Prod). \\
+            \textbf{Memurai} & 3.x & Redis natif Windows — cache des sessions et présences en production. \\
             \hline
         \end{tabular}
     \end{table}
@@ -1606,4 +1642,4 @@
     L'utilisation de cet écosystème technologique garantit une séparation clara des responsabilités entre le client et le serveur. Cette architecture découplée facilite non seulement la maintenance évolutive du système SIMEG, mais assure également une sécurité accrue grâce à l'implémentation des standards JWT et Spring Security. L'intégration pionnière de l'IA via l'API Groq transforme cet ERP classique en un outil de pilotage intelligent, capable d'assister les managers dans leurs prises de décisions quotidiennes.
 
     \section{Conclusion}
-    Au terme de ce chapitre, nous avons défini le cadre fonctionnel et technique du projet. L'identification des acteurs, l'élaboration du Backlog Produit et la conception de l'architecture logicielle constituent les fondations solides sur lesquelles s'appuiera notre développement. Les choix technologiques (Angular, Spring Boot, Docker) répondent aux exigences de performance et de modernité attendues. Les chapitres suivants détailleront la mise en œuvre concrète de ces spécifications à travers les différentes releases.
+    Au terme de ce chapitre, nous avons défini le cadre fonctionnel et technique du projet. L'identification des acteurs, l'élaboration du Backlog Produit et la conception de l'architecture logicielle constituent les fondations solides sur lesquelles s'appuiera notre développement. Les choix technologiques (Angular, Spring Boot, MySQL, Nginx, Memurai) répondent aux exigences de performance et de modernité attendues dans un contexte Windows Server. Les chapitres suivants détailleront la mise en œuvre concrète de ces spécifications à travers les différentes releases.

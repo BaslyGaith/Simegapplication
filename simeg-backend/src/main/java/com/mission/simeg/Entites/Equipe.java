@@ -26,7 +26,9 @@ public class Equipe {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     long id;
     String nom;
-    String status;
+    @Column(length = 50)
+    @Convert(converter = com.mission.simeg.Entites.Converter.EquipeStatusConverter.class)
+    com.mission.simeg.Entites.Enum.EquipeStatus status;
     String domaine;
     Departement departement;
     LocalDate creationDate;
@@ -50,10 +52,14 @@ public class Equipe {
     @Builder.Default
     List<Utilisateur> membres = new ArrayList<>();
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JoinColumn(name = "chef_id")
     Utilisateur chef;
 
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     @ManyToOne
     @JoinColumn(name = "director_id")
     Utilisateur director;
@@ -95,11 +101,11 @@ public class Equipe {
         this.nom = nom;
     }
 
-    public String getStatus() {
+    public com.mission.simeg.Entites.Enum.EquipeStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(com.mission.simeg.Entites.Enum.EquipeStatus status) {
         this.status = status;
     }
 

@@ -10,6 +10,8 @@ import java.util.Optional;
 public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> {
     Optional<Utilisateur> findByEmail(String email);
 
+    Optional<Utilisateur> findByPasswordResetToken(String token);
+
     // Find users by role type
     List<Utilisateur> findByType(TypeUser type);
 

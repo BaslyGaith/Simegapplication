@@ -65,14 +65,15 @@ public class ProjetServiceImpl implements ProjetService {
             team = equipeRepository.findById(teamId).orElseThrow(() -> new RuntimeException("Team not found"));
 
             // Allow assignment to Inactive, but set status to ON_HOLD
-            if ("INACTIVE".equalsIgnoreCase(team.getStatus()) || "Desactivated".equalsIgnoreCase(team.getStatus())) {
-                p.setStatus("ON_HOLD");
+            if (com.mission.simeg.Entites.Enum.EquipeStatus.INACTIVE.equals(team.getStatus()) || 
+                com.mission.simeg.Entites.Enum.EquipeStatus.DISSOLVED.equals(team.getStatus())) {
+                p.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ON_HOLD);
             } else {
-                p.setStatus("ACTIVE");
+                p.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ACTIVE);
             }
             p.setTeam(team);
         } else {
-            p.setStatus("OPEN");
+            p.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.OPEN);
         }
 
         if (p.getStartDate() == null) {
@@ -157,7 +158,7 @@ public class ProjetServiceImpl implements ProjetService {
             throw new UnauthorizedAccessException("You don't have permission to update this project.");
         }
 
-        String oldStatus = existingProject.getStatus();
+        com.mission.simeg.Entites.Enum.ProjetStatus oldStatus = existingProject.getStatus();
         Equipe oldTeam = existingProject.getTeam();
 
         // Check if dates are changing
@@ -188,12 +189,12 @@ public class ProjetServiceImpl implements ProjetService {
         // future, move back to ACTIVE
         java.time.LocalDate newEndDate = existingProject.getEndDate();
         java.time.LocalDate today = java.time.LocalDate.now();
-        if ("CLOSED".equalsIgnoreCase(oldStatus)
+        if (com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED.equals(oldStatus)
                 && newEndDate != null && newEndDate.isAfter(today)) {
 
             // Only auto-reopen if the user didn't manually pick a different terminal status
-            if ("CLOSED".equalsIgnoreCase(existingProject.getStatus())) {
-                existingProject.setStatus("ACTIVE");
+            if (com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED.equals(existingProject.getStatus())) {
+                existingProject.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ACTIVE);
                 saveHistory(existingProject, TypeHistoriqueProjet.MODIFICATION,
                         "Project Re-opened (End Date extended to future)", getCurrentUserName());
                 logger.info("[PROJECT RE-OPEN] Project '{}' automatically set to ACTIVE due to date extension",
@@ -212,8 +213,8 @@ public class ProjetServiceImpl implements ProjetService {
                 // we should probably warn or block. User request: "director or the admin can
                 // change the team assigned"
                 // implying they want to MOVE it to an ACTIVE team.
-                if ("INACTIVE".equalsIgnoreCase(newTeam.getStatus())
-                        || "Desactivated".equalsIgnoreCase(newTeam.getStatus())) {
+                if (com.mission.simeg.Entites.Enum.EquipeStatus.INACTIVE.equals(newTeam.getStatus())
+                        || com.mission.simeg.Entites.Enum.EquipeStatus.DISSOLVED.equals(newTeam.getStatus())) {
                     throw new RuntimeException("Cannot assign project to an inactive team");
                 }
                 existingProject.setTeam(newTeam);
@@ -276,8 +277,8 @@ public class ProjetServiceImpl implements ProjetService {
         // User Request: "we can only delate via this ... when he is open else we can't
         // delate it from application"
         // Adjusting logic to allow deletion only if OPEN or maybe just Created state
-        String status = project.getStatus();
-        if (status != null && !status.equalsIgnoreCase("OPEN")) {
+        com.mission.simeg.Entites.Enum.ProjetStatus status = project.getStatus();
+        if (status != null && status != com.mission.simeg.Entites.Enum.ProjetStatus.OPEN) {
             throw new RuntimeException("Cannot delete project. Only projects with 'OPEN' status can be deleted.");
         }
 
@@ -362,7 +363,7 @@ public class ProjetServiceImpl implements ProjetService {
                 .id(projet.getId())
                 .projectName(projet.getProjectName())
                 .projectDesc(projet.getProjectDesc())
-                .status(projet.getStatus())
+                .status(projet.getStatus() != null ? projet.getStatus().name() : null)
                 .startDate(projet.getStartDate())
                 .endDate(projet.getEndDate());
 
@@ -424,16 +425,16 @@ public class ProjetServiceImpl implements ProjetService {
     }
 
     private void sanitizeProjectStatus(Projet project) {
-        String currentStatus = project.getStatus() != null ? project.getStatus() : "";
+        com.mission.simeg.Entites.Enum.ProjetStatus currentStatus = project.getStatus();
         boolean statusChanged = false;
-        String oldStatus = currentStatus;
+        com.mission.simeg.Entites.Enum.ProjetStatus oldStatus = currentStatus;
 
         // Auto-completion logic: Check if all tasks are done and due date has passed
         List<Tache> tasks = project.getTaches();
         boolean allTasksDone = false;
         if (tasks != null && !tasks.isEmpty()) {
             allTasksDone = tasks.stream()
-                    .allMatch(t -> t.getStatus() == TacheStatus.RESOLVED || t.getStatus() == TacheStatus.REJECTED);
+                    .allMatch(t -> t.getStatus() == TacheStatus.RESOLVED);
         }
 
         java.time.LocalDate today = java.time.LocalDate.now();
@@ -442,14 +443,14 @@ public class ProjetServiceImpl implements ProjetService {
 
         // 1. Auto-closure logic: If all tasks are finished AND the due date is
         // reached/passed, mark as CLOSED
-        if (allTasksDone && pastDueDate && !"CLOSED".equalsIgnoreCase(currentStatus)) {
-            project.setStatus("CLOSED");
+        if (allTasksDone && pastDueDate && currentStatus != com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED) {
+            project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED);
             statusChanged = true;
         }
 
         // 2. Overdue Alert Logic: If project is past deadline and tasks are NOT
         // finished
-        if (!allTasksDone && pastDueDate && !"CLOSED".equalsIgnoreCase(currentStatus)) {
+        if (!allTasksDone && pastDueDate && currentStatus != com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED) {
             // Check history to avoid duplicate alerts
             boolean alreadyAlerted = projetHistoriqueRepository.findByProjetIdOrderByDateDesc(project.getId()).stream()
                     .anyMatch(h -> "OVERDUE_ALERT".equals(h.getAction()));
@@ -473,25 +474,25 @@ public class ProjetServiceImpl implements ProjetService {
         // 3. Fallback Sanitization (Team Status)
         if (!statusChanged) {
             if (project.getTeam() == null) {
-                if (!"OPEN".equalsIgnoreCase(currentStatus)
-                        && !"CLOSED".equalsIgnoreCase(currentStatus)) {
-                    project.setStatus("OPEN");
+                if (currentStatus != com.mission.simeg.Entites.Enum.ProjetStatus.OPEN
+                        && currentStatus != com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED) {
+                    project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.OPEN);
                     statusChanged = true;
                 }
             } else {
                 Equipe team = project.getTeam();
-                if ("INACTIVE".equalsIgnoreCase(team.getStatus())
-                        || "Desactivated".equalsIgnoreCase(team.getStatus())) {
-                    if (!"ON_HOLD".equalsIgnoreCase(currentStatus)
-                            && !"CLOSED".equalsIgnoreCase(currentStatus)) {
-                        project.setStatus("ON_HOLD");
+                if (com.mission.simeg.Entites.Enum.EquipeStatus.INACTIVE.equals(team.getStatus())
+                        || com.mission.simeg.Entites.Enum.EquipeStatus.DISSOLVED.equals(team.getStatus())) {
+                    if (currentStatus != com.mission.simeg.Entites.Enum.ProjetStatus.ON_HOLD
+                            && currentStatus != com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED) {
+                        project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ON_HOLD);
                         statusChanged = true;
                     }
                 } else {
                     // If team is active, project should be ACTIVE unless it is already DONE/CLOSED
-                    if (!"CLOSED".equalsIgnoreCase(currentStatus)
-                            && !"ACTIVE".equalsIgnoreCase(currentStatus)) {
-                        project.setStatus("ACTIVE");
+                    if (currentStatus != com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED
+                            && currentStatus != com.mission.simeg.Entites.Enum.ProjetStatus.ACTIVE) {
+                        project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ACTIVE);
                         statusChanged = true;
                     }
                 }

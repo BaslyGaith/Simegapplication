@@ -3,7 +3,7 @@ import { DataService } from "../data.service";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from 'rxjs';
 import { Equipe } from '../../Models/equipe';
-const APIUrlEquipe = "http://localhost:8082/api/Equipe";
+const APIUrlEquipe = "/api/Equipe";
 @Injectable({
   providedIn: 'root'
 })

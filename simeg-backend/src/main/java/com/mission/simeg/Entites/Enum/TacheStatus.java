@@ -1,35 +1,31 @@
 package com.mission.simeg.Entites.Enum;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum TacheStatus {
-    @JsonProperty("Open")
     OPEN,
-    @JsonProperty("In Progress")
     IN_PROGRESS,
-    @JsonProperty("Resolved")
-    RESOLVED,
-    @JsonProperty("Rejected")
-    REJECTED;
+    RESOLVED;
 
-    @JsonValue
-    public String toValue() {
-        if (this == IN_PROGRESS)
-            return "In Progress";
-        String name = name();
-        return name.substring(0, 1).toUpperCase() + name.substring(1).toLowerCase();
+    public String getStatusName() {
+        if (this == IN_PROGRESS) return "In Progress";
+        if (this == RESOLVED) return "Resolved";
+        return "Open";
     }
 
-    @com.fasterxml.jackson.annotation.JsonCreator
-    public static TacheStatus fromValue(String value) {
-        if (value == null)
-            return null;
+    @JsonCreator
+    public static TacheStatus fromString(String value) {
+        if (value == null) return null;
+        String normalized = value.trim().toUpperCase().replace(" ", "_");
         for (TacheStatus status : TacheStatus.values()) {
-            if (status.name().equalsIgnoreCase(value.replace(" ", "_")) || status.toValue().equalsIgnoreCase(value)) {
+            if (status.name().equals(normalized)) {
                 return status;
             }
         }
-        return null;
+        // Fallback for common variations
+        if (normalized.contains("PROGRESS")) return IN_PROGRESS;
+        if (normalized.contains("RESOLVE")) return RESOLVED;
+        return OPEN;
     }
 }

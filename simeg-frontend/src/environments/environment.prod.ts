@@ -1,9 +1,11 @@
+import { secrets } from './secrets';
+
 export const environment = {
   production: true,
   apiUrl: '/api', // Use relative path for Reverse Proxy
-  geminiApiKey: 'AIzaSyA3wZ0DgkJgdGmt0WyvBJenmWw3Oy0xzUY',
+  geminiApiKey: secrets.geminiApiKey,
   firebaseConfig: {
-    apiKey: "AIzaSyA3wZ0DgkJgdGmt0WyvBJenmWw3Oy0xzUY",
+    apiKey: secrets.firebaseApiKey,
     authDomain: "caht-c571c.firebaseapp.com",
     projectId: "caht-c571c",
     storageBucket: "caht-c571c.appspot.com",

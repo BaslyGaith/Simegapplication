@@ -199,7 +199,9 @@ export class HomeComponent implements OnInit {
         this.equipeService.getAll().subscribe({
             next: (teams: any[]) => {
                 this.stats.teamCount = teams.length;
-                this.stats.activeTeams = teams.filter(t => t.status === 'Activated' || t.status === 'Active').length;
+                this.stats.activeTeams = teams.filter(t =>
+                    (t.status || '').toUpperCase() === 'ACTIVE'
+                ).length;
             },
             error: () => { }
         });

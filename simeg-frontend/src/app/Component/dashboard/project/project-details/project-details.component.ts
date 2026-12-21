@@ -188,9 +188,9 @@ export class ProjectDetailsComponent {
   // Split tasks by status
   splitTasksByStatus(tasks: Tache[]) {
     this.tasks = tasks;
-    this.openTasks = tasks.filter(task => task.status === 'OPEN' || task.status === 'Open');
-    this.inProgressTasks = tasks.filter(task => task.status === 'IN_PROGRESS' || task.status === 'In Progress');
-    this.completedTasks = tasks.filter(task => task.status === 'RESOLVED' || task.status === 'Resolved');
+    this.openTasks = tasks.filter(task => task.status === 'OPEN');
+    this.inProgressTasks = tasks.filter(task => task.status === 'IN_PROGRESS');
+    this.completedTasks = tasks.filter(task => task.status === 'RESOLVED');
     this.filteredTasks = [...this.tasks];
     this.generateTimeline();
   }
@@ -252,7 +252,7 @@ export class ProjectDetailsComponent {
     }
 
     let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "Task ID,Task Name,Status,Progress,Start Date,End Date,Assignees\n";
+    csvContent += "Task ID,Task Name,Status,Start Date,End Date,Assignees\n";
 
     this.tasks.forEach(task => {
       const assignees = task.membres?.map(m => `${m.prenom} ${m.nom}`).join('; ') || 'N/A';
@@ -260,7 +260,7 @@ export class ProjectDetailsComponent {
         task.id,
         `"${task.nom}"`,
         task.status,
-        `${task.progress}%`,
+
         task.dateDebut,
         task.dateFin,
         `"${assignees}"`
@@ -356,32 +356,26 @@ export class ProjectDetailsComponent {
       console.log('FINAL projectMembers count:', this.projectMembers.length);
       console.log('FINAL projectMembers:', this.projectMembers);
     } else {
-      // If project data is available but team isn't populated, log a warning
-      console.error('❌ NO TEAM FOUND ON PROJECT!');
-      console.error('Project data:', this.projectData);
-      this.matSnackBar.open('No team assigned to this project', '⚠️', {
-        duration: 3000,
-        horizontalPosition: 'right',
-        verticalPosition: 'top',
-      });
+      // If project data is available but team isn't populated, try to fetch it
+      console.warn('❌ NO TEAM FOUND ON PROJECT IN MEMORY, TRYING TO FETCH...');
+      if (this.projectData && this.projectData.id) {
+        this.projectService.get(this.projectData.id).subscribe((res: any) => {
+          this.projectData = res;
+          if (this.projectData.team) {
+            this.getusers();
+          } else {
+            this.matSnackBar.open('Project has no team assigned yet.', '⚠️', { duration: 3000 });
+          }
+        });
+      }
     }
     console.log('======================');
   }
 
   // Validate project status and user role before opening task creation modal
   openCreateTaskModal() {
-    const role = this.tokenStorage.getRole();
-    const canCreate = ['ADMINISTRATEUR', 'DIRECTOR', 'MANAGER'].includes(role);
-
-    if (!canCreate) {
-      this.matSnackBar.open("You don't have permission to create tasks in this project", '🔒', {
-        duration: 3000,
-        panelClass: ['warning-snackbar'],
-        horizontalPosition: 'right',
-        verticalPosition: 'top',
-      });
-      return;
-    }
+    // Permission is enforced by the backend (team membership check).
+    // Frontend only checks project status.
 
     const status = (this.projectData.status || '').toUpperCase();
     const hasTeam = !!(this.projectData.team && (this.projectData.team.id || (this.projectData.team as any).nom));
@@ -402,7 +396,7 @@ export class ProjectDetailsComponent {
       return;
     }
 
-    // If project is ACTIVE, load users and reset form
+    // If project is ACTIVE, load team members and reset form
     this.getusers();
     this.resetTaskForm();
 
@@ -453,7 +447,8 @@ export class ProjectDetailsComponent {
 
       // Set single assignee if selected (check for truthy value since it could be null, undefined, or empty string)
       if (this.selectedAssignee) {
-        const assignee = this.projectMembers.find(m => m.id === this.selectedAssignee);
+        // Use loose equality (==) to handle potential string/number ID mismatches from select inputs
+        const assignee = this.projectMembers.find(m => m.id == this.selectedAssignee);
         if (assignee) {
           this.newTask.membres = [assignee];
           console.log('Assigning task to:', assignee.prenom, assignee.nom);
@@ -467,7 +462,14 @@ export class ProjectDetailsComponent {
       }
 
       if (this.selectedParticipantsIds && this.selectedParticipantsIds.length > 0) {
-        this.newTask.participants = this.allUsers.filter(u => u.id && this.selectedParticipantsIds.includes(u.id));
+        // Filter out the primary assignee from the participants list to avoid redundancy
+        // RESTRICTION: Only use projectMembers for participants too, as per user request
+        const assigneeId = this.newTask.membres && this.newTask.membres.length > 0 ? this.newTask.membres[0].id : null;
+        this.newTask.participants = this.projectMembers.filter(u => 
+          u.id && 
+          this.selectedParticipantsIds.includes(u.id) && 
+          u.id != assigneeId
+        );
       } else {
         this.newTask.participants = [];
       }
@@ -637,14 +639,7 @@ export class ProjectDetailsComponent {
     );
   }
 
-  // Calculate project progress based on completed tasks
-  calculateProgress(): number {
-    const totalTasks = this.tasks.length;
-    if (totalTasks === 0) return 0;
 
-    const completedCount = this.completedTasks.length;
-    return Math.round((completedCount / totalTasks) * 100);
-  }
 
   // User profile pictures
   userProfilePictures: { [userId: string]: SafeUrl } = {};
@@ -662,5 +657,20 @@ export class ProjectDetailsComponent {
     } else {
       return '0/0';
     }
+  }
+
+  formatStatus(status: string | undefined): string {
+    if (!status) return 'Unknown';
+    const s = status.toUpperCase();
+    if (s === 'OPEN') return 'To Do';
+    if (s === 'IN_PROGRESS') return 'In Progress';
+    if (s === 'RESOLVED') return 'Resolved';
+    return status;
+  }
+
+  formatPriority(priority: string | undefined): string {
+    if (!priority) return 'Medium';
+    const p = priority.toUpperCase();
+    return p.charAt(0) + p.slice(1).toLowerCase();
   }
 }

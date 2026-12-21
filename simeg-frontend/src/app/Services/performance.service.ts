@@ -8,8 +8,8 @@ import { map, tap } from 'rxjs/operators';
     providedIn: 'root'
 })
 export class PerformanceService {
-    private apiUrl = 'http://localhost:8082/api/performance-campaign';
-    private evalUrl = 'http://localhost:8082/api/evaluations';
+    private apiUrl = '/api/performance-campaign';
+    private evalUrl = '/api/evaluations';
 
     constructor(private http: HttpClient) { }
 

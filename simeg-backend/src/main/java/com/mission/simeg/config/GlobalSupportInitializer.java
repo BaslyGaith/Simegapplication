@@ -35,25 +35,25 @@ public class GlobalSupportInitializer {
 
     private void createSupportTeamAndProjet(String teamName, String projectName) {
         // 1. Check or Create Team
-        Equipe existingTeam = equipeRepository.findByNom(teamName);
+        java.util.List<Equipe> teams = equipeRepository.findAllByNom(teamName);
         Equipe team;
 
-        if (existingTeam != null) {
-            team = existingTeam;
+        if (teams != null && !teams.isEmpty()) {
+            team = teams.get(0);
             log.info(">>> [INITIALIZER] Team '{}' already exists.", teamName);
         } else {
             team = new Equipe();
             team.setNom(teamName);
             team.setCreationDate(LocalDate.now()); // Today
             team.setNonRemovable(true);
-            // Future improvement: Assign a default manager if available
             team = equipeRepository.save(team);
             log.info(">>> [INITIALIZER] Created new Team: {}", teamName);
         }
 
         // 2. Check or Create Project
-        Projet existingProject = projetRepository.findByProjectName(projectName);
-        if (existingProject != null) {
+        java.util.List<Projet> projects = projetRepository.findAllByProjectName(projectName);
+        if (projects != null && !projects.isEmpty()) {
+            Projet existingProject = projects.get(0);
             log.info(">>> [INITIALIZER] Project '{}' already exists.", projectName);
             boolean updated = false;
             // Ensure link
@@ -75,7 +75,7 @@ public class GlobalSupportInitializer {
             Projet project = new Projet();
             project.setProjectName(projectName);
             project.setProjectDesc("Global Support Project for " + teamName);
-            project.setStatus("Active"); // Active status as String
+            project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ACTIVE); // Active status as Enum
             project.setNonRemovable(true);
             // Set Start Date 01-01-1993
             LocalDate startDate = LocalDate.of(1993, 1, 1);

@@ -18,8 +18,8 @@ export class TokenStorageService {
   public getUser():number | null{
     const jwtToken = this.getToken();
     const decodedToken: any = this.getToken() != null ? jwtDecode(jwtToken as string) : null;
-    const userId = decodedToken != null ? decodedToken?.jti : null;
-    console.log(userId);
+    const userId = decodedToken != null ? decodedToken?.user_id : null;
+    console.log("Token User ID:", userId);
     return userId;
   }
   public getToken(): string | null {

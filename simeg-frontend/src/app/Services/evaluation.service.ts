@@ -7,7 +7,7 @@ import { Evaluation } from '../Models/evaluation';
     providedIn: 'root'
 })
 export class EvaluationService {
-    private apiUrl = 'http://localhost:8082/api/evaluations';
+    private apiUrl = '/api/evaluations';
 
     constructor(private http: HttpClient) { }
 

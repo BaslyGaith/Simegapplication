@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { OrgChartNode } from '../Models/utilisateur';
 
-const API_URL = 'http://localhost:8082/api/orgchart';
+const API_URL = '/api/orgchart';
 
 @Injectable({
     providedIn: 'root'

@@ -147,13 +147,13 @@ export class DetailTaskComponent {
         // Ensure projet is initialized
         if (!this.todoData.projet) {
           console.warn('Project missing in task data!');
-          this.todoData.projet = { id: 0, projectName: 'Unknown', projectDesc: '', status: '', team: null as any, startDate: new Date(), endDate: new Date(), taches: [], progress: 0 } as any;
+          this.todoData.projet = { id: 0, projectName: 'Unknown', projectDesc: '', status: '', team: null as any, startDate: new Date(), endDate: new Date(), taches: [] } as any;
         } else {
           console.log('Project loaded:', this.todoData.projet.projectName);
         }
         // Ensure default values using user-friendly strings that match backend @JsonProperty
         if (!this.todoData.status) {
-          this.todoData.status = 'Open' as any;
+          this.todoData.status = 'OPEN';
         }
         if (!this.todoData.priority) {
           this.todoData.priority = 'MEDIUM';
@@ -164,10 +164,8 @@ export class DetailTaskComponent {
 
         // Initialize previousStatus
         this.previousStatus = this.todoData.status;
- 
-        if (this.todoData.progress === undefined || this.todoData.progress === null) {
-          this.todoData.progress = 0;
-        }
+
+
         this.getusers();
         this.isLoading = false;
       },
@@ -207,10 +205,7 @@ export class DetailTaskComponent {
 
   // All Updates on the checklist
   changechecklist(i: any) {
-    this.todoData.progress =
-      this.todoData.progress + 100 / this.todoData.sousTaches.length > 100
-        ? 100
-        : this.todoData.progress + 100 / this.todoData.sousTaches.length;
+
     this.todoData.sousTaches[i].checked = !this.todoData.sousTaches[i].checked; // Toggle check
     this.todoData.status == 'OPEN'
       ? (this.todoData.status = 'IN_PROGRESS')
@@ -236,7 +231,6 @@ export class DetailTaskComponent {
       this.todosService.Update(null, this.todoData).subscribe(
         (res: any) => {
           this.todoData = res;
-          this.resetProgress();
         },
         () => {
           this.matSnackBar.open('Error while Deleting Sub-Task', '❌', {
@@ -268,17 +262,13 @@ export class DetailTaskComponent {
         this.todoData.sousTaches = [];
       }
       this.todoData.sousTaches.push(newSubTask);
- 
-      this.todoData.progress =
-        this.todoData.progress + 100 / this.todoData.sousTaches.length > 100
-          ? 100
-          : this.todoData.progress + 100 / this.todoData.sousTaches.length;
+
+
 
       this.todosService.Update(null, this.todoData).subscribe(
         (res: any) => {
           this.todoData = res;
           this.switchCheck();
-          this.resetProgress();
           this.matSnackBar.open('new Sub-Task created', '✅', {
             duration: 2000,
             horizontalPosition: 'right',
@@ -438,10 +428,12 @@ export class DetailTaskComponent {
 
     // Check if we already have the team
     if (this.todoData.projet && this.todoData.projet.team) {
+      console.log('Using project team from memory:', this.todoData.projet.team);
       populateFromTeam(this.todoData.projet.team);
     }
     // If not, but we have a project ID, fetch the full project
     else if (this.todoData.projet && this.todoData.projet.id) {
+      console.log('Project team missing, fetching project:', this.todoData.projet.id);
       this.projectService.get(this.todoData.projet.id).subscribe({
         next: (project: any) => {
           if (project && project.team) {
@@ -488,19 +480,42 @@ export class DetailTaskComponent {
   }
 
   saveAssignees() {
+    console.log('=== SAVE ASSIGNEES DEBUG ===');
+    console.log('Selected IDs:', this.selectedUsers);
+    console.log('Available project members:', this.projectMembers.length);
+
+    if (this.projectMembers.length === 0) {
+      console.warn('Cannot save: projectMembers list is empty!');
+      // Re-fetch members and wait
+      this.getMembers();
+      this.matSnackBar.open('Loading team members, please try again in a moment', '⏳', { duration: 2000 });
+      return;
+    }
+
     // Update todoData.membres based on selectedUsers
-    this.todoData.membres = this.projectMembers.filter(m =>
-      this.selectedUsers.includes(m.id.toString())
+    const newMembres = this.projectMembers.filter(m =>
+      this.selectedUsers.some(id => id == m.id)
     );
+
+    if (newMembres.length === 0 && this.selectedUsers.length > 0) {
+      console.error('Mismatch: Selected IDs found no matches in projectMembers!');
+      this.matSnackBar.open('Selected user is not in the project team', '❌', { duration: 3000 });
+      return;
+    }
+
+    this.todoData.membres = newMembres;
+    console.log('New membres to save:', this.todoData.membres);
 
     this.todosService.Update(null, this.todoData).subscribe(
       (res: any) => {
+        console.log('Update success. Response:', res);
         this.todoData = res;
         this.taskMembers = res.membres || [];
         this.editingAssignees = false;
         this.matSnackBar.open('Assignees updated', '✅', { duration: 2000 });
       },
-      () => {
+      (error) => {
+        console.error('Update failed:', error);
         this.matSnackBar.open('Error updating assignees', '❌', { duration: 2000 });
       }
     );
@@ -567,17 +582,11 @@ export class DetailTaskComponent {
 
   filterParticipants(search: string | null): any[] {
     const filterValue = (search || '').toLowerCase();
-
-    const filteredUsers = this.allUsers.filter(user =>
+    const sourceList = this.allUsers.length > 0 ? this.allUsers : this.projectMembers;
+    return sourceList.filter(user =>
       (user.prenom + ' ' + user.nom).toLowerCase().includes(filterValue) ||
       user.email?.toLowerCase().includes(filterValue)
     ).map(u => ({ ...u, type: 'USER', displayText: u.prenom + ' ' + u.nom }));
-
-    const filteredTeams = this.allTeams.filter(team =>
-      team.nom.toLowerCase().includes(filterValue)
-    ).map(t => ({ ...t, type: 'TEAM', displayText: 'Team: ' + t.nom + ' (Add Members)' }));
-
-    return [...filteredTeams, ...filteredUsers];
   }
 
   // Assignee Selection from Autocomplete
@@ -636,7 +645,8 @@ export class DetailTaskComponent {
   // Participant Editing
   toggleParticipantEdit() {
     this.editingParticipants = true;
-    this.getAllUsers(); // Fetch all users and teams
+    this.getMembers();  // populate projectMembers from project team
+    this.getAllUsers();  // fetch all users as fallback
   }
 
   cancelParticipantEdit() {
@@ -652,9 +662,11 @@ export class DetailTaskComponent {
 
   saveParticipants() {
     const sourceList = this.allUsers.length > 0 ? this.allUsers : this.projectMembers;
+    // Exclude current assignees (membres) from participants list
+    const assigneeIds = this.todoData.membres ? this.todoData.membres.map(m => m.id) : [];
 
     this.todoData.participants = sourceList.filter(m =>
-      this.selectedParticipants.includes(m.id.toString())
+      this.selectedParticipants.some(id => id == m.id) && !assigneeIds.includes(m.id)
     );
 
     this.todosService.Update(null, this.todoData).subscribe(
@@ -791,6 +803,14 @@ export class DetailTaskComponent {
       return true;
     }
 
+    // NEW: Allow any team member of the project to edit (to assign or claim tasks)
+    if (this.todoData.projet && this.todoData.projet.team) {
+      const team = this.todoData.projet.team;
+      const currentId = this.currentUser.id;
+      const isTeamMember = team.membres && team.membres.some((m: any) => m.id === currentId);
+      if (isTeamMember) return true;
+    }
+
     return false;
   }
 
@@ -839,30 +859,7 @@ export class DetailTaskComponent {
       }
     }
   }
-  // Function that always control the progress of the Task
-  resetProgress() {
-    this.todoData.progress = 0;
-    let i = 0;
-    this.todoData.sousTaches.forEach((el: any) => {
-      if (el.checked == true) {
-        i++;
-      }
-    });
-    this.todoData.progress = (i * 100) / this.todoData.sousTaches.length;
-    this.todosService.Update(null, this.todoData).subscribe(
-      (res: any) => {
-        this.todoData = res;
-      },
-      () => {
-        this.matSnackBar.open('Error while Updating Task', '❌', {
-          duration: 2000,
-          panelClass: ['red-snackbar'],
-          horizontalPosition: 'right',
-          verticalPosition: 'top',
-        });
-      }
-    );
-  }
+
   // Update task priority
   updatePriority() {
     this.isLoading = true;
@@ -952,7 +949,7 @@ export class DetailTaskComponent {
               this.todoData = res;
               this.previousStatus = res.status;
               this.isLoading = false;
-              this.matSnackBar.open(`Status updated to ${this.todoData.status}`, '✅', { duration: 2000 });
+              this.matSnackBar.open(`Status updated to ${this.formatStatus(this.todoData.status)}`, '✅', { duration: 2000 });
             },
             (error: any) => {
               this.isLoading = false;
@@ -1124,5 +1121,14 @@ export class DetailTaskComponent {
     }
 
     return false;
+  }
+
+  formatStatus(status: string | undefined): string {
+    if (!status) return 'Unknown';
+    const s = status.toUpperCase();
+    if (s === 'OPEN') return 'To Do';
+    if (s === 'IN_PROGRESS') return 'In Progress';
+    if (s === 'RESOLVED') return 'Resolved';
+    return status;
   }
 }

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { DataService } from "./data.service";
-const APIUrlProjects = "http://localhost:8082/api/Project";
+const APIUrlProjects = "/api/Project";
 
 
 @Injectable({

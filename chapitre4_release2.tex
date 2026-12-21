@@ -1,274 +1,957 @@
-% ============================================
+﻿% ============================================
 % CHAPITRE 4 : RELEASE 2 - PILOTE OPÉRATIONNEL : PROJETS ET TÂCHES
 % ============================================
 
-\chapter{Release 2 : Pilote Opérationnel : Projets et Tâches}
+\chapter{Release 2 : Gestion des Projets et des Tâches}
+\captionsetup{justification=centering, singlelinecheck=false}
+
+\chapterintro{%
+    \textbf{Objectif :} Unifier la gestion opérationnelle des projets, des tâches et du pilotage financier au sein d'une plateforme agile.\\[4pt]
+    \textbf{Sprints :} S4 — Gestion de Projets \& Équipes \quad|\quad S5 — Tâches, Kanban \& Gantt \quad|\quad S6 — TJM, Budgets \& Suivi Financier\\[4pt]
+    \textbf{Livrables clés :} Tableau Kanban interactif, diagramme de Gantt, moteur de calcul TJM/budget, isolation des ressources par projet.
+}
 
 \section{Introduction}
-La Release 2 marque le déploiement de \textbf{SIMEG-Flex}, le moteur opérationnel de la plateforme. Ce jalon est crucial car il transforme SIMEG d'un simple annuaire RH en un outil de productivité complet. Elle assure la convergence entre la gestion agile (Kanban, Gantt), l'organisation des ressources (\'Equipes) et le \textbf{pilotage financier} (TJM, Budget). L'objectif est d'offrir une visibilit\'e \`a 360\degre{} sur l'ex\'ecution des engagements de delivery chez VERMEG.
+La Release 2, nommée \textbf{SIMEG-Flex}, introduit la dimension opérationnelle en unifiant gestion agile (Kanban/Gantt) et pilotage financier (TJM/Budgets). Ce chapitre détaille comment cette intégration offre une vision stratégique à 360\degre{} du delivery et une transparence économique totale pour VERMEG.
 
 \section{Backlog de la Release 2}
 Ce jalon se concentre sur l'efficacit\'e op\'erationnelle et la transparence \'economique des projets.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
-    \caption{Backlog de la Release 2 - Pilotage Op\'erationnel \& Financier}
+    \caption{Backlog de la Release 2 - Gestion des Projets et des Tâches}
     \label{tab:backlog_r2}
     \renewcommand{\arraystretch}{1.5}
     \rowcolors{2}{white}{vermegtablegray}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{|c|p{8.5cm}|c|c|}
+    \begin{tabular}{|c|p{11.5cm}|c|c|}
         \hline
         \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{User Story}} & \textbf{\textcolor{white}{Priorit\'e}} & \textbf{\textcolor{white}{Sprint}} \\
         \hline
-        US05 & Cr\'eer et piloter des projets avec budget et dates cibles & Haute & S4 \\
+        US05 & Piloter les projets complexes (Budget, TJM, Dates cibles) & Haute & S4 \\
         \hline
-        US06 & G\'erer les \'equipes projets (Team Leaders et membres) & Haute & S4 \\
+        US06 & Organiser les \'equipes et assurer l'isolation des ressources & Haute & S4 \\
         \hline
-        US07 & Cr\'eer, assigner et mettre \`a jour des t\^aches via vue Kanban & Haute & S5 \\
+        US07 & G\'erer le flux de travail interactif via le tableau Kanban & Haute & S4 \\
         \hline
-        US08 & Visualiser la planification globale via le diagramme de Gantt & Moyenne & S5--S6 \\
+        US11 & Collaborer sur les t\^aches (Commentaires et Participants) & Haute & S4 \\
         \hline
-        US09 & G\'erer le mode de facturation (Forfait/TJM) et suivre la rentabilit\'e & Haute & S6 \\
+        US08 & Visualiser la roadmap temporelle via le diagramme de Gantt & Moyenne & S5 \\
         \hline
-        US10 & Traiter les ``Task Requests'' et g\'erer l'historique d'audit & Moyenne & S6 \\
+        US21 & G\'erer la hi\'erarchie des t\^aches et les sous-t\^aches & Moyenne & S5 \\
         \hline
-        US18 & G\'erer les tickets de support via le module Helpdesk & Basse & S6 \\
+        US09 & Ma\^itriser la rentabilit\'e (Finance) et le suivi budg\'etaire & Haute & S6 \\
+        \hline
+        US10 & Garantir la tra\c{c}abilit\'e via l'audit et les Task Requests & Moyenne & S6 \\
+        \hline
+        US18 & R\'esoudre les incidents via le module Helpdesk unifi\'e & Moyenne & S6 \\
+        \hline
+        US19 & G\'en\'erer des rapports d'activit\'e et exports (CSV/Excel) & Basse & S6 \\
         \hline
     \end{tabular}%
     }
 \end{table}
 
-\section{Conception Op\'erationnelle}
+% ── Note sur les permissions de création
+\paragraph{Note de création}
+La création d’équipes est réservée au rôle \textbf{Directeur}. Les \textbf{Managers} peuvent créer des projets et des tâches, mais ne peuvent pas créer d’équipes.
 
-\subsection{Diagramme de Cas d'Utilisation --- Release 2}
-Les interactions de cette release impliquent principalement les Managers (pour le pilotage) et les Financiers (pour le contr\^ole budg\'etaire).
+\section{Conception Op\'erationnelle de la Release 2}
+La conception de cette release suit une logique de montée en puissance, allant de la structuration organisationnelle (\'Equipes) à l'excellence opérationnelle (Kanban, Gantt).
 
-\begin{figure}[H]
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Sprint 4 : Pilotage des \'Equipes et des Projets}
+Ce premier sprint de la Release 2 pose les fondations structurelles. Il d\'efinit l'\'ecosyst\`eme de collaboration entre tous les r\^oles pour transformer les objectifs en r\'esultats concrets.
+
+\begin{table}[!htbp]
     \centering
-    \resizebox{0.75\textwidth}{!}{
+    \caption{Backlog du Sprint 4}
+    \label{tab:backlog_sprint4}
+    \renewcommand{\arraystretch}{1.3}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{11.5cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        T12 & Implémentation du moteur de calcul budgétaire et gestion des TJM par projet. & HAUTE \\
+        \hline
+        T13 & Mise en place de l'isolation des ressources (Visibilité restreinte aux membres de l'équipe). & HAUTE \\
+        \hline
+        T14 & Développement de l'interface Kanban pour le suivi visuel du flux de travail. & HAUTE \\
+        \hline
+        T15 & Intégration du système de collaboration (Commentaires et gestion des participants). & MOYENNE \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
         \begin{tikzpicture}[
             font=\sffamily,
-            role/.style={font=\bfseries\small, text centered},
-            usecase/.style={ellipse, draw=vermegred, fill=white, line width=1.2pt, minimum width=4.8cm, minimum height=1cm, text centered, font=\bfseries\scriptsize}
+            role/.style={font=\bfseries\small, align=center},
+            % Style des bulles par catégorie (Texte plus grand et bulles plus larges)
+            org/.style={ellipse, draw=vermegred, fill=vermegred!5, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
+            ops/.style={ellipse, draw=vermegblue, fill=vermegblue!5, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize}
         ]
-            \node[role] (Mgr) at (-8, 0) {Manager / Lead};
-            \node[role] (Fin) at (8, 0)  {Financier};
+            % Acteurs à gauche (répartis sur la hauteur)
+            \node[role] (Dir)  at (-8,  4) {\textbf{Directeur}};
+            \node[role] (Mgr)  at (-8,  0) {\textbf{Manager}};
 
-            \node[usecase] (UC1) at (0, 3.5)  {Cr\'eer Projets \& \'Equipes};
-            \node[usecase] (UC2) at (0, 1.5)  {G\'erer Backlog \& Kanban};
-            \node[usecase] (UC3) at (0, -0.5) {Piloter le Gantt};
-            \node[usecase] (UC4) at (0, -2.5) {G\'erer TJM \& Facturation};
-            \node[usecase] (UC5) at (0, -4.5) {Traiter Task Requests};
+            % Acteur à droite
+            \node[role] (Emp)  at (12, 0) {\textbf{Employ\'e}};
 
-            \draw (Mgr) -- (UC1); \draw (Mgr) -- (UC2); \draw (Mgr) -- (UC3);
-            \draw (Fin) -- (UC4); \draw (Fin) -- (UC5);
+            % Cas d'utilisation (Espacement de 1.5 unités)
+            \node[org] (UC1) at (2,  5)  {Cr\'eer une \'Equipe};
+            \node[org] (UC2) at (2,  3.5)  {D\'esactiver une \'Equipe};
+            
+            \node[ops] (UC3) at (2,  2)  {Cr\'eer Projet / T\^ache};
+            \node[ops] (UC4) at (2,  0.5)  {Assigner \'Equipe au Projet};
+            \node[ops] (UC6) at (2, -1)  {G\'erer Backlog \& Kanban};
+            
+            \node[ops] (UC9) at (2, -2.5)  {Commenter \& suivre une t\^ache};
+
+            % Associations
+            \draw (Dir) -- (UC1.west); \draw (Dir) -- (UC2.west); \draw (Dir) -- (UC3.west);
+            \draw (Dir) -- (UC4.west); \draw (Dir) -- (UC6.west);
+
+            \draw (Mgr) -- (UC3.west); \draw (Mgr) -- (UC6.west);
+
+            \draw (Emp) -- (UC3.east); \draw (Emp) -- (UC9.east);
+
+            % Cadre élargi
+            \draw[vermegred!30, dashed, thick, rounded corners=15pt]
+                (-4, 6.2) rectangle (8, -3.8);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=vermegred] at (8,-3.8) {SIMEG — Pilotage Op\'erationnel};
         \end{tikzpicture}
     }
-    \caption{Diagramme de cas d'utilisation --- Release 2}
+    \caption{Diagramme de cas d'utilisation — Sprint 4 : Organisation et Pilotage Multi-R\^oles }
+    \label{fig:uc_sprint4}
 \end{figure}
 
-\subsection{Architecture des Donn\'ees --- SIMEG-Flex}
-Le mod\`ele de donn\'ees lie \'etroitement le \texttt{Projet} \`a l'entit\'e \texttt{Tache}. Chaque t\^ache porte des attributs financiers (\texttt{billable}, \texttt{fixedPrice}) permettant d'automatiser le calcul de rentabilit\'e.
+L'organisation du Sprint 4 a \'et\'e enrichie pour couvrir l'int\'egralit\'e du spectre op\'erationnel de la Release 2 :
+\begin{itemize}
+    \item \textbf{Gouvernance et Delivery} : Le \textbf{Directeur} orchestre le backlog et l'affectation des ressources (\'equipes), tandis que le \textbf{Manager} assure le suivi quotidien. Tous deux ont une visibilit\'e totale via l'\textbf{Audit Trail}.
+    \item \textbf{Autonomie de l'Employ\'e} : Le collaborateur n'est plus passif ; il peut d\'esormais \textbf{ajouter des t\^aches}, interagir via les commentaires et traiter les \textbf{Task Requests} pour apporter son expertise sur des besoins ponctuels.
+    \item \textbf{Ma\^itrise Financi\`ere} : Le r\^ole \textbf{Financier} assure le param\'etrage des \textbf{TJM} et le suivi de la facturation, garantissant que chaque action op\'erationnelle est corr\'el\'ee \`a une r\'ealit\'e budg\'etaire.
+\end{itemize}
 
-\begin{figure}[H]
+\subsubsection{Diagramme de S\'equence — Initialisation d'un Projet}
+Ce diagramme illustre le flux de cr\'eation d'un projet par le Manager et son affectation finale par le \textbf{Directeur} à une \'equipe pour d\'eclencher le cycle de delivery.
+
+\begin{figure}[!htbp]
     \centering
-    \resizebox{0.75\textwidth}{!}{
-        \begin{tikzpicture}[
-            font=\sffamily\scriptsize,
-            class/.style={rectangle split, rectangle split parts=2, draw=vermegblue, fill=white, line width=1pt, minimum width=3.5cm, text width=3.3cm, rounded corners=4pt}
-        ]
-            \node[class] (Project) at (-5, 0) {
-                \nodepart{one} \textbf{Projet}
-                \nodepart{two} - nom: String \\ - budget: Double \\ - dateCible: Date
-            };
-            \node[class] (Team) at (-5, -4) {
-                \nodepart{one} \textbf{Equipe}
-                \nodepart{two} - nom: String \\ - departement: String
-            };
-            \node[class] (Task) at (5, 0) {
-                \nodepart{one} \textbf{Tache}
-                \nodepart{two} - titre: String \\ - status: Status \\ - billable: Boolean \\ - dailyRate: Double
-            };
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            \node[draw, fill=vermegblue!15, minimum height=0.6cm, minimum width=2.2cm] (Adm) at (0,0) {Directeur};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (FE)  at (4,0) {Angular UI};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (BE)  at (8.5,0) {Project Service};
+            \node[draw, fill=gray!15, minimum height=0.6cm, minimum width=2.2cm] (DB)  at (13,0) {MySQL};
 
-            \draw[latex-latex, thick] (Project) -- (Task) node[midway, above] {1..*};
-            \draw[latex-latex, thick] (Project) -- (Team) node[midway, left] {1..1};
+            \foreach \x in {0, 4, 8.5, 13} { \draw[dashed] (\x,-0.3) -- (\x,-8); }
+
+            \draw[fill=vermegblue!20] (-0.1,-1) rectangle (0.1,-7);
+            \draw[fill=vermegred!20] (3.9,-1) rectangle (4.1,-7);
+            \draw[fill=vermegred!20] (8.4,-1.5) rectangle (8.6,-6.5);
+            \draw[fill=gray!20] (12.9,-2) rectangle (13.1,-6);
+
+            \draw[-latex] (0,-1) -- (4,-1) node[midway, above] {POST /api/projects \{dto\}};
+            \draw[-latex] (4,-1.5) -- (8.5,-1.5) node[midway, above] {saveProject(project)};
+            \draw[-latex] (8.5,-2) -- (13,-2) node[midway, above] {INSERT Project (status: OPEN)};
+            \draw[dashed,-latex] (13,-2.8) -- (4,-2.8) node[midway, above] {201 Created};
+
+            \draw[-latex] (0,-4) -- (4,-4) node[midway, above] {Assigner Equipe ID};
+            \draw[-latex] (4,-4.5) -- (8.5,-4.5) node[midway, above] {assignTeam(projectId, teamId)};
+            
+            % Espace augmenté pour éviter le chevauchement
+            \draw[-latex] (8.6,-5.2) -- (9.7,-5.2) -- (9.7,-5.8) -- (8.6,-5.8) node[right, xshift=0.3cm] {Validation: Team Active};
+            \draw[-latex] (8.5,-6.8) -- (13,-6.8) node[midway, above] {UPDATE status: ACTIVE};
+            
+            \draw[dashed,-latex] (4,-7.8) -- (0,-7.8) node[midway, above] {Projet pr\^et pour le delivery};
         \end{tikzpicture}
     }
-    \caption{Diagramme de classe --- Module Op\'erationnel \& Financier}
+    \caption{Diagramme de s\'equence — Workflow de cr\'eation et d'affectation s\'ecuris\'ee (Directeur)}
+    \label{fig:seq_sprint4}
 \end{figure}
 
 % ─────────────────────────────────────────────────────────────────────────────
+
+\subsection{Sprint 5 : Planification Temporelle et Excellence Delivery}
+Le Sprint 5 se concentre sur la dimension temporelle des projets. Il permet de passer d'une gestion de flux (Kanban) \`a une planification strat\'egique via le diagramme de Gantt.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Backlog du Sprint 5}
+    \label{tab:backlog_sprint5}
+    \renewcommand{\arraystretch}{1.3}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{11.5cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        T16 & Génération dynamique du diagramme de Gantt avec gestion des dépendances temporelles. & HAUTE \\
+        \hline
+        T17 & Implémentation de la hiérarchie des tâches et du calcul d'avancement automatique via checklists. & MOYENNE \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, align=center},
+            ops/.style={ellipse, draw=vermegblue, fill=vermegblue!5, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize}
+        ]
+            % Acteurs
+            \node[role] (Mgr)  at (-7,  1.5) {\textbf{Manager}};
+            \node[role] (Emp)  at (-7, -1.5) {\textbf{Employ\'e}};
+
+            % Cas d'utilisation
+            \node[ops] (UC1) at (2,  2.5) {Visualiser Roadmap (Gantt)};
+            \node[ops] (UC2) at (2,  0.8) {D\'ecomposer en Sous-t\^aches};
+            \node[ops] (UC3) at (2, -0.8) {Exporter Planning CSV};
+            \node[ops] (UC4) at (2, -2.5) {Suivre Progression Temps R\'eel};
+
+            % Associations
+            \draw (Mgr) -- (UC1.west); \draw (Mgr) -- (UC2.west); \draw (Mgr) -- (UC3.west);
+            \draw (Emp) -- (UC2.west); \draw (Emp) -- (UC4.west);
+
+            % Cadre
+            \draw[vermegblue!30, dashed, thick, rounded corners=15pt]
+                (-3.5, 3.5) rectangle (7.5, -3.5);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=vermegblue] at (7.5,-3.5) {SIMEG — Excellence Delivery};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation — Sprint 5 : Planification et Hi\'erarchie}
+    \label{fig:uc_sprint5}
+\end{figure}
+
+\subsubsection{Diagramme de S\'equence — Workflow Kanban}
+Ce flux d\'ecrit la mise \`a jour dynamique d'une t\^ache depuis l'interface Kanban, incluant la persistance et la notification temps r\'eel.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            % Lifelines
+            \node[draw, fill=vermegblue!15, minimum height=0.6cm, minimum width=2.2cm] (User) at (0,0) {Utilisateur};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (FE)   at (4.5,0) {Kanban UI};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (BE)   at (9,0) {Task Service};
+            \node[draw, fill=gray!15, minimum height=0.6cm, minimum width=2.2cm] (DB)   at (13.5,0) {MySQL / Audit};
+
+            \foreach \x in {0, 4.5, 9, 13.5} { \draw[dashed] (\x,-0.3) -- (\x,-8); }
+
+            % Activation boxes
+            \draw[fill=vermegblue!20] (-0.1,-1) rectangle (0.1,-2.5);
+            \draw[fill=vermegred!20] (4.4,-1) rectangle (4.6,-7.5);
+            \draw[fill=vermegred!20] (8.9,-1.5) rectangle (9.1,-7);
+            \draw[fill=gray!20] (13.4,-3.5) rectangle (13.6,-5.5);
+
+            % Messages
+            \draw[-latex] (0,-1) -- (4.5,-1) node[midway, above] {Sélectionner statut ``Resolved''};
+            \draw[-latex] (4.5,-1.5) -- (9,-1.5) node[midway, above] {PATCH /api/tasks/\{id\} \{status\}};
+
+            \draw[-latex] (9.1,-2.2) -- (10.2,-2.2) -- (10.2,-2.7) -- (9.1,-2.7) node[right, xshift=0.3cm] {Validation r\^oles};
+            \draw[-latex] (9,-3.5) -- (13.5,-3.5) node[midway, above] {UPDATE task\_status};
+            \draw[-latex] (9,-4.5) -- (13.5,-4.5) node[midway, above] {INSERT task\_history};
+            
+            \draw[dashed,-latex] (9,-6) -- (4.5,-6) node[midway, above] {200 OK};
+            \draw[-latex, color=vermegblue, thick] (4.5,-7.5) -- (0,-7.5) node[midway, above] {Mise \`a jour temps r\'eel (WebSocket)};
+
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de s\'equence — Mise \`a jour dynamique sur le tableau Kanban}
+    \label{fig:seq_sprint5}
+\end{figure}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Sprint 6 : Support, Interop\'erabilit\'e et Reporting}
+Le dernier sprint de cette release finalise l'\'ecosyst\`eme SIMEG-Flex en int\'egrant le support utilisateur et les capacit\'es d'exportation de donn\'ees pour les outils tiers.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Backlog du Sprint 6}
+    \label{tab:backlog_sprint6}
+    \renewcommand{\arraystretch}{1.3}
+    \rowcolors{2}{white}{vermegtablegray}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|p{11.5cm}|c|}
+        \hline
+        \rowcolor{vermegred} \textbf{\textcolor{white}{ID}} & \textbf{\textcolor{white}{Tâche}} & \textbf{\textcolor{white}{Priorité}} \\
+        \hline
+        T18 & Audit Trail complet sur les mouvements financiers et les modifications de structure. & HAUTE \\
+        \hline
+        T19 & Développement du module Helpdesk (Gestion des tickets de support IT/RH/Admin). & HAUTE \\
+        \hline
+        T20 & Implémentation du moteur d'exportation multi-format (CSV, Excel) pour le reporting. & MOYENNE \\
+        \hline
+    \end{tabular}%
+    }
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily,
+            role/.style={font=\bfseries\small, align=center},
+            fin/.style={ellipse, draw=orange, fill=orange!5, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize},
+            audit/.style={ellipse, draw=gray, fill=gray!5, line width=1.2pt, minimum width=5.5cm, minimum height=1.1cm, text centered, font=\bfseries\scriptsize}
+        ]
+            % Acteurs
+            \node[role] (Fin)  at (-7,  1.5) {\textbf{Financier }\\[-0.2em]};
+            \node[role] (Emp)  at (11, -1.5) {\textbf{Membre /}\\[-0.2em]\textbf{Expert}};
+
+            % Cas d'utilisation
+            \node[fin] (UC1) at (2,  2.5) {G\'erer les TJM \& Budget};
+            \node[audit] (UC2) at (2,  0.8) {Consulter l'Audit Trail};
+            \node[audit] (UC3) at (2, -0.8) {R\'esoudre Ticket Helpdesk};
+            \node[fin] (UC4) at (2, -2.5) {G\'en\'erer Export (Rapport)};
+
+            % Associations
+            \draw (Fin) -- (UC1.west); \draw (Fin) -- (UC2.west); \draw (Fin) -- (UC4.west);
+            \draw (Emp) -- (UC3.east);
+
+            % Cadre
+            \draw[orange!30, dashed, thick, rounded corners=15pt]
+                (-3.5, 4.0) rectangle (7.5, -4.0);
+            \node[anchor=south east, font=\scriptsize\bfseries, color=orange] at (7.5,-4.0) {SIMEG — Support \& Reporting};
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de cas d'utilisation — Sprint 6 : Maintenance et Reporting}
+    \label{fig:uc_sprint6}
+\end{figure}
+
+\subsubsection{Diagramme de S\'equence — Flux de Task Request}
+Ce diagramme montre comment un expert peut \^etre sollicit\'e via une demande formelle (Task Request), d\'eclenchant une notification push vers le manager.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[font=\sffamily\scriptsize]
+            % Lifelines
+            \node[draw, fill=vermegblue!15, minimum height=0.6cm, minimum width=2.2cm] (Exp) at (0,0) {Expert / Membre};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (FE)  at (4.5,0) {Request UI};
+            \node[draw, fill=vermegred!15, minimum height=0.6cm, minimum width=2.2cm] (BE)  at (9,0) {Request Service};
+            \node[draw, fill=gray!15, minimum height=0.6cm, minimum width=2.2cm] (DB)  at (13.5,0) {MySQL / Audit};
+
+            \foreach \x in {0, 4.5, 9, 13.5} { \draw[dashed] (\x,-0.3) -- (\x,-8); }
+
+            % Activation boxes
+            \draw[fill=vermegblue!20] (-0.1,-1) rectangle (0.1,-2.5);
+            \draw[fill=vermegred!20] (4.4,-1) rectangle (4.6,-7.5);
+            \draw[fill=vermegred!20] (8.9,-1.5) rectangle (9.1,-7);
+            \draw[fill=gray!20] (13.4,-3.5) rectangle (13.6,-5);
+
+            % Messages
+            \draw[-latex] (0,-1) -- (4.5,-1) node[midway, above] {Soumettre Task Request};
+            \draw[-latex] (4.5,-1.5) -- (9,-1.5) node[midway, above] {POST /api/task-requests};
+
+            \draw[-latex] (9.1,-2.2) -- (10.2,-2.2) -- (10.2,-2.7) -- (9.1,-2.7) node[right, xshift=0.3cm] {V\'erifier dispos.};
+            \draw[-latex] (9,-3.5) -- (13.5,-3.5) node[midway, above] {INSERT TaskRequest (SUBMITTED)};
+            
+            \draw[dashed,-latex] (9,-5) -- (4.5,-5) node[midway, above] {201 Created};
+            \draw[-latex, color=vermegblue, thick] (9,-6.5) -- (13.5,-6.5) node[midway, below] {Trigger Push Notif (WS)};
+            \draw[dashed,-latex] (4.5,-7.5) -- (0,-7.5) node[midway, above] {Requ\^ete en attente de validation};
+
+        \end{tikzpicture}
+    }
+    \caption{Diagramme de s\'equence — Processus de soumission et de notification d'une Task Request}
+    \label{fig:seq_sprint6}
+\end{figure}
+
+\subsection{Architecture des Donn\'ees --- SIMEG-Flex}
+L'architecture syst\`eme a \'et\'e con\c{c}ue pour refl\'eter un couplage symbiotique entre les structures organisationnelles de VERMEG et les imp\'eratifs du delivery. \\L'entit\'e centrale \texttt{Tache} a ainsi subi une refonte majeure pour devenir le pivot de la collaboration. \\Elle permet d\'esormais une r\'epartition fine des r\^oles en distinguant les \textbf{Membres assign\'es}, garants de la livraison et responsables du statut, des \textbf{Participants}, qui agissent comme des experts ou observateurs actifs pouvant intervenir sans interf\'erer avec le workflow principal.
+
+\begin{figure}[!htbp]
+    \centering
+    \resizebox{1.1\textwidth}{!}{
+        \begin{tikzpicture}[
+            font=\sffamily\scriptsize,
+            class/.style={
+                rectangle split, rectangle split parts=2,
+                draw=vermegblue, fill=white, line width=0.8pt,
+                minimum width=3.8cm, text width=3.6cm, rounded corners=3pt
+            },
+            enum/.style={
+                rectangle split, rectangle split parts=2,
+                draw=gray!50, fill=gray!5, line width=0.8pt,
+                minimum width=3.2cm, text width=3cm, rounded corners=2pt,
+                font=\sffamily\tiny
+            },
+            view/.style={
+                rectangle split, rectangle split parts=2,
+                draw=vermegred!70, fill=vermegred!4, line width=0.8pt,
+                minimum width=3.8cm, text width=3.6cm, rounded corners=3pt
+            },
+            rel/.style={draw=vermegblue!80, thick, -latex}
+        ]
+
+            % ── COLONNE 1 : Équipes & Utilisateurs ──
+            \node[class, draw=vermegblue!50, fill=vermegblue!2] (User) at (0, 4) {
+                \nodepart{one} \centering \textbf{Utilisateur}
+                \nodepart{two}
+                    - nom : String \\
+                    - email : String \\
+                    - role : TypeUser
+            };
+
+            \node[class] (Team) at (0, 0) {
+                \nodepart{one} \centering \textbf{Equipe}
+                \nodepart{two}
+                    - nom : String \\
+                    - departement : String \\
+                    - status : EquipeStatus
+            };
+
+            \node[class, draw=gray, fill=gray!2] (EHist) at (0, -3.5) {
+                \nodepart{one} \centering \textbf{EquipeHistorique}
+                \nodepart{two}
+                    - type : TypeHistEquipe \\
+                    - action : String \\
+                    - date : Date \\
+                    - acteur : String
+            };
+
+            % ── COLONNE 2 : Projets ──
+            \node[class] (Project) at (5, 0) {
+                \nodepart{one} \centering \textbf{Projet}
+                \nodepart{two}
+                    - projectName : String \\
+                    - projectDesc : String \\
+                    - startDate : LocalDate \\
+                    - endDate : LocalDate \\
+                    - status : ProjetStatus \\
+                    - budget : Double
+            };
+
+            \node[class, draw=gray, fill=gray!2] (PHist) at (5, -5) {
+                \nodepart{one} \centering \textbf{ProjetHistorique}
+                \nodepart{two}
+                    - type : TypeHistProjet \\
+                    - action : String \\
+                    - date : Date \\
+                    - acteur : String
+            };
+
+            % ── COLONNE 3 : Tâches ──
+            \node[class] (Task) at (10, 1.5) {
+                \nodepart{one} \centering \textbf{Tache}
+                \nodepart{two}
+                    - nom : String \\
+                    - status : TacheStatus \\
+                    - priority : String \\
+                    - progress : int \\
+                    - billable : Boolean \\
+                    - Description : String\\
+                    - dailyRate : Double \\
+                    - cost : Double \\
+                    - members : Utilisateur[*] \\
+                    - participants : Utilisateur[*]
+            };
+
+            \node[class, draw=gray, fill=gray!2] (THist) at (17.5, 1.5) {
+                \nodepart{one} \centering \textbf{TacheHistory}
+                \nodepart{two}
+                    - action : String \\
+                    - description : String \\
+                    - modifiedAt : Date \\
+                    - modifiedBy : Utilisateur
+            };
+
+            \node[class] (SubTask) at (7.8, -2.5) {
+                \nodepart{one} \centering \textbf{SousTache}
+                \nodepart{two}
+                    - text : String \\
+                    - isChecked : boolean \\
+                    - updated : Date
+            };
+
+            \node[class] (Comment) at (12.2, -2.5) {
+                \nodepart{one} \centering \textbf{Commentaire}
+                \nodepart{two}
+                    - contenu : String \\
+                    - datePost : DateTime
+            };
+
+            % ── COLONNE 4 : Vues & Enums ──
+            \node[view] (Cal) at (5, -7.5) {
+                \nodepart{one} \centering \textlangle\textlangle view\textrangle\textrangle \\ \textbf{Calendrier}
+                \nodepart{two} - scope : ScopeType \\ - export : FormatType
+            };
+
+            \node[view] (Gantt) at (10, -7.5) {
+                \nodepart{one} \centering \textlangle\textlangle view\textrangle\textrangle \\ \textbf{Gantt}
+                \nodepart{two} - zoom : ZoomLevel \\ - export : FormatType
+            };
+
+            \node[enum] (EStatus) at (17.5, -1) {
+                \nodepart{one} \centering \textlangle\textlangle Enum\textrangle\textrangle \\ \textbf{EquipeStatus}
+                \nodepart{two} ACTIVE, INACTIVE
+            };
+            \node[enum] (PStatus) at (17.5, -3) {
+                \nodepart{one} \centering \textlangle\textlangle Enum\textrangle\textrangle \\ \textbf{ProjetStatus}
+                \nodepart{two} Open, Active, On Hold, Closed
+            };
+            \node[enum] (TStatus) at (17.5, -5) {
+                \nodepart{one} \centering \textlangle\textlangle Enum\textrangle\textrangle \\ \textbf{TacheStatus}
+                \nodepart{two} OPEN, IN\_PROGRESS, RESOLVED
+            };
+            \node[enum] (Pricing) at (17.5, -7) {
+                \nodepart{one} \centering \textlangle\textlangle Enum\textrangle\textrangle \\ \textbf{PricingModel}
+                \nodepart{two} T\&M, FIXED PRICE
+            };
+
+            % ── Relations ──
+            \draw[rel] (Team) -- (Project) node[midway, above] {*..1};
+            \draw[rel] (Project) -- (Task) node[midway, above] {1..*};
+            \draw[rel] (Task.south) -- (SubTask.north) node[pos=0.6, left] {1..*};
+            \draw[rel] (Task.south) -- (Comment.north) node[pos=0.6, right] {1..*};
+            \draw[rel] (Team) -- (EHist) node[midway, left] {1..*};
+            \draw[rel] (Project) -- (PHist) node[midway, left] {1..*};
+            \draw[rel] (Task) -- (THist) node[midway, above] {1..*};
+            \draw[rel, dashed] (User) -- (Team) node[midway, left] {membres};
+            \draw[rel, dashed] (User) -- (Task) node[midway, above right] {assign\'ee};
+            \draw[rel, dashed] (User.east) -- (15.5, 4) -- (15.5, -1.5) -- (Comment.east) node[pos=0.8, right] {auteur};
+            \draw[draw=vermegred!60, thick, dashed, -latex] (Cal) -- (Team);
+            \draw[draw=vermegred!60, thick, dashed, -latex] (Gantt.east) -- (13.5, -7.5) -- (13.5, 2) -- (Task.east);
+
+        \end{tikzpicture}
+    }
+    \caption{Architecture des donn\'ees --- Mod\`ele SIMEG-Flex (Release 2)}
+\end{figure}
+
+% ── SECTION : FILTRAGE & CONFIDENTIALITÉ ──
+\subsection{M\'ecanismes de Filtrage et Confidentialit\'e}
+Le syst\`eme SIMEG-Flex impose une isolation stricte des donn\'ees pour garantir la s\'ecurit\'e et la concentration op\'erationnelle des \'equipes :
+\begin{itemize}
+    \item \textbf{Filtrage des \'Equipes} : Alors que les Directeurs et Admins ont une vision transverse, les membres d'\'equipe ne visualisent que leur structure d'appartenance, \'evitant la dispersion d'informations.
+    \item \textbf{Visibilit\'e des Projets} : Un projet n'est accessible qu'aux membres de l'\'equipe qui lui est assign\'ee. Ce filtrage dynamique est g\'er\'e au niveau du service Backend via des requ\^etes \textit{Custom SQL} filtrant par \texttt{team\_id}.
+    \item \textbf{Gestion des T\^aches} : Sur le tableau Kanban, seules les t\^aches li\'ees au projet s\'electionn\'e sont affich\'ees. De plus, dans la vue calendrier, l'utilisateur b\'en\'eficie d'un filtre personnel lui permettant de s'isoler sur ses propres deadlines (\textit{My Tasks Only}) ou de voir la charge globale du projet.
+\end{itemize}
+\FloatBarrier
+\section{Moteur de Delivery et Collaboration}
+
+\subsection{Flux de Cr\'eation et de Liaison}
+Le delivery dans SIMEG suit une s\'equence logique rigoureuse assurant la coh\'erence m\'etier, o\`u les responsabilit\'es de cr\'eation sont partagées selon les rôles :
+\begin{enumerate}
+    \item \textbf{Cr\'eation de l'\'Equipe} : Un Directeur ou Administrateur d\'efinit une unit\'e structurelle (Team) avec ses membres, son Directeur et son Manager.
+    \item \textbf{Initialisation du Projet} : Le projet peut être créé par la Direction ou par le Manager, avec ses dates cibles, puis \textbf{assign\'e \`a une \`equipe}.
+    \item \textbf{Ajout de T\^aches} : Tout membre d'une \`equipe poss\'edant un projet peut ajouter des t\^aches sous ce projet.
+\end{enumerate}
+
+\subsection{Collaboration Multi-Acteurs : Membres vs Participants}
+Pour briser les silos, SIMEG introduit le concept de \textbf{Request Participants}. Une t\^ache peut ainsi impliquer deux types d'acteurs :
+\begin{itemize}
+    \item \textbf{Membre Assign\'e (Assignee)} : Le r\'ealisateur principal. Il a le droit exclusif de modifier le statut de la t\^ache (\texttt{OPEN} $\rightarrow$ \texttt{IN\_PROGRESS} $\rightarrow$ \texttt{RESOLVED}), peut ajouter des commentaires, changer la date finale de la t\^ache ou modifier sa priorit\'e.
+    \item \textbf{Participant (Observer)} : Un membre de l'\'equipe projet ou un expert \textbf{externe} \`a l'\'equipe. Il re\c{c}oit la t\^ache sur son interface ``Request Participant'', peut la consulter, suivre son avancement et ajouter des commentaires, mais ne peut pas alt\'erer son statut ni assigner la t\^ache \`a une autre personne.
+\end{itemize}
+
+\subsection{Le Ph\'enom\`ene des Sous-t\^aches (Dynamic Progress)}
+Chaque t\^ache peut \^etre subdivis\'ee en \texttt{SousTaches} (Checklist) cr\'e\'ees manuellement. Dans un souci de collaboration ouverte, \textbf{chaque personne ayant visibilit\'e sur la t\^ache} (qu'elle soit membre assign\'e ou participant) poss\`ede le droit d'ajouter des sous-t\^aches. Le membre assign\'e peut ensuite cocher ces \'el\'ements au fur et \`a mesure de leur r\'ealisation pour mettre \`a jour dynamiquement la progression globale.
+
+
+\subsection{Syst\`eme de Commentaires et Audit (Historiques)}
+La collaboration est soutenue par un moteur de \textbf{Commentaires} permettant aux assign\'es et participants d'\'echanger en contexte sur la t\^ache. Parall\`element, chaque entit\'e critique (\'Equipe, Projet, T\^ache) dispose d'une table d'\textbf{Historique} d\'edi\'ee. Tout changement de statut, de date ou d'assignation est automatiquement logu\'e avec l'horodatage et l'identit\'e de l'acteur, assurant une \textbf{tra\c{c}abilit\'e compl\`ete} (Audit Trail) pour les revues de projet.
+
+\section{Cycle de Vie et Status}
+Le pilotage de la Release 2 repose sur une gestion rigoureuse des états. Le passage d'un status à un autre déclenche des règles de gestion spécifiques (sanitisation) dans le backend.
+\subsection{Status des Projets}
+\begin{itemize}
+    \item \textbf{Open} : Projet récemment créé, en attente d'affectation d'une équipe.
+    \item \textbf{Active} : Projet affecté à une équipe active. C'est l'état opérationnel standard.
+    \item \textbf{On Hold} : Projet mis en pause car l'équipe assignée est devenue inactive ou désactivée.
+    \item \textbf{Closed} : Le projet est terminé. Cet état est atteint automatiquement si toutes les tâches sont résolues et que la date d'échéance est dépassée.
+\end{itemize}
+
+\subsection{Status des Equipes}
+\begin{itemize}
+    \item \textbf{ACTIVE} : L'équipe est opérationnelle et peut recevoir des projets.
+    \item \textbf{INACTIVE} : L'équipe est temporairement suspendue. Tous les projets actifs de l'équipe passent automatiquement en \texttt{ON HOLD}.
+\end{itemize}
+
+\subsection{Status des Tâches}
+Les tâches suivent un flux de travail Agile visible sur le Kanban :
+\begin{itemize}
+    \item \textbf{OPEN} : T\^ache dans le backlog, pr\^ete \`a \^etre trait\'ee.
+    \item \textbf{IN\_PROGRESS} : T\^ache en cours de traitement par un membre.
+    \item \textbf{RESOLVED} : T\^ache finalis\'ee et valid\'ee techniquement.
+\end{itemize}
+
+\subsection{Priorit\'e des T\^aches}
+En compl\'ement du statut, chaque t\^ache se voit attribuer un niveau de priorit\'e permettant de hiérarchiser les efforts de l'\'equipe :
+\begin{itemize}
+    \item \textbf{Low} : T\^ache \`a traiter sans urgence, planifiable selon la disponibilit\'e.
+    \item \textbf{Medium} : T\^ache standard, \`a int\'egrer dans le sprint courant.
+    \item \textbf{High} : T\^ache critique n\'ecessitant une prise en charge imm\'ediate.
+\end{itemize}
+Ces niveaux sont affich\'es sous forme de badges color\'es sur le tableau Kanban, offrant une lecture visuelle instantan\'ee de la charge critique du projet.
+
+
+\FloatBarrier
+
+\section{R\`egles de Transition et Automatisation}
+Pour garantir la coh\'erence des donn\'ees, le syst\`eme impl\'emente des automates d'\'etats dans la couche service du backend.
+
+\subsection{Transitions des Projets (Automatiques)}
+\begin{itemize}
+    \item \textbf{Assignation d'Équipe} : L'affectation d'une équipe active fait passer le projet de \texttt{OPEN} à \texttt{ACTIVE}.
+    \item \textbf{Suspension d'Équipe} : Si le status de l'équipe devient \texttt{INACTIVE}, le projet bascule en \texttt{ON HOLD}.
+    \item \textbf{Clôture Automatique} : Le système ferme le projet (\texttt{CLOSED}) si toutes les tâches sont \texttt{RESOLVED} et que la date de fin est atteinte.
+    \item \textbf{Réouverture} : Une extension de la date de fin d'un projet \texttt{Closed} le remet en état \texttt{Active}.
+    \item \textbf{Suppression Conditionnelle} : Un projet ne peut être supprimé que s'il est au statut \texttt{Open} (non encore assigné). Une fois qu'une équipe \textbf{active} est affectée (le projet passe au statut \texttt{Active}), la suppression est bloquée pour garantir l'intégrité des données opérationnelles.
+\end{itemize}
+
+\subsection{Transitions des Équipes (Manuelles)}
+Le status de l'équipe est piloté par le Directeur ou l'Administrateur :
+\begin{itemize}
+    \item \textbf{Activation/Désactivation} : Changement manuel via l'interface de gestion d'équipe.
+\end{itemize}
+
+\subsection{Transitions des Tâches (Interactives)}
+Les tâches sont pilotées directement par les collaborateurs sur le terrain :
+\begin{itemize}
+    \item \textbf{Flux Kanban} : Le changement de colonne est déclenché par la mise à jour manuelle du statut de la tâche (via l'interface d'édition). Ce déplacement logique garantit que chaque tâche est traitée selon le workflow prédéfini sans risque de manipulation accidentelle.
+    \item \textbf{Impact KPI} : Le passage d'une tâche au statut \texttt{Resolved} impacte immédiatement l'état d'avancement global du delivery du projet, permettant aux managers de suivre la complétion des engagements en temps réel.
+\end{itemize}
+
+
+\section{Planification et Visualisation : Calendrier et Gantt}
+Pour offrir une maîtrise totale du temps et des ressources, SIMEG-Flex intègre des outils de visualisation avancés qui transforment les données brutes des tâches en indicateurs temporels exploitables.
+
+\subsection{Diagramme de Gantt : Pilotage de la Roadmap}
+Le diagramme de Gantt est le pivot de la planification à long terme. Il permet de :
+\begin{itemize}
+    \item \textbf{Visualiser l'ordonnancement} : Afficher la séquence logique des tâches sur une ligne de temps (Timeline).
+
+    \item \textbf{Identifier les chevauchements} : Détecter les périodes de surcharge pour les membres de l'équipe et ajuster les dates de début et de fin.
+    \item \textbf{Suivre l'avancement} : La barre de progression de chaque tâche sur le Gantt reflète dynamiquement la complétion de la checklist associée, permettant une lecture immédiate du retard ou de l'avance du delivery.
+\end{itemize}
+
+\subsection{Vue Calendrier : Gestion Quotidienne}
+Alors que le Gantt se concentre sur la roadmap globale, le Calendrier offre une vue tactique adaptée au suivi individuel et à la validation rapide :
+\begin{itemize}
+    \item \textbf{Navigation Hiérarchique} : Chaque utilisateur accède à ses échéances. Les managers et administrateurs peuvent utiliser le moteur de recherche intégré pour basculer instantanément sur le calendrier d'un collaborateur spécifique.
+    \item \textbf{Alimentation du Pilotage Financier} : Au-delà de l'affichage, le calendrier constitue la source de vérité pour les exports de charge. Ces données sont cruciales pour le profil \textbf{Financier}, qui les utilise pour consolider les journées travaillées et les rapprocher du cockpit financier.
+    \item \textbf{Interaction Directe} : Le calendrier permet de mettre à jour le statut des tâches (ex: passage à \texttt{Resolved}) d'un simple clic sur l'événement, via une boîte de dialogue de validation rapide.
+\end{itemize}
+
+\section{Pilotage Financier et Rentabilité}
+Le moteur SIMEG-Flex assure la convergence entre exécution opérationnelle et rentabilité économique. Chaque tâche créée possède une dimension financière intrinsèque qui alimente le budget global du projet.
+
+\subsection{Configuration des Paramètres de Facturation}
+Lors de la création ou de l'édition d'une tâche, le financier, le \textbf{Manager} (ou le Directeur) définit les leviers financiers  :
+\begin{itemize}
+    \item \textbf{Caractère Facturable} : Une option permet de marquer chaque tâche comme \textit{Billable} ou non. Seules les tâches facturables sont prises en compte dans le calcul du chiffre d'affaires prévisionnel du projet.
+    \item \textbf{Modèle de Prix} : Le système supporte deux modes de gestion :
+    \begin{itemize}
+        \item \textbf{Fixed Price (Forfait)} : Le coût de la tâche est prédéfini indépendamment du temps passé.
+        \item \textbf{Time \& Material (Régie)} : Le coût est calculé dynamiquement par le produit [Nombre de jours $\times$ TJM de l'assigné].
+    \end{itemize}
+\end{itemize}
+\FloatBarrier
+\subsection{Rôle du Profil Financier}
+Le profil \textbf{Financier} agit comme un contrôleur de gestion. S'il n'intervient pas dans la création des tâches, il dispose de droits étendus pour :
+\begin{itemize}
+    \item Exporter les calendriers consolidés pour vérifier l'adéquation entre le déclaré et le planifié.
+    \item Accéder au cockpit financier pour analyser la consommation budgétaire en temps réel et détecter les dépassements (\textit{Over-budget}) avant qu'ils ne deviennent critiques.
+\end{itemize}
+
+\section{Support Global et Continuité des Services Internes}
+Le module de support global (Helpdesk) repose sur une infrastructure organisationnelle stable. Pour garantir que chaque collaborateur puisse soumettre des demandes (RH, IT, Admin) à tout moment, SIMEG-Flex impose une protection sur les entités critiques.
+
+\subsection{Identification des Équipes Internes}
+Contrairement aux équipes projets qui sont créées pour des missions temporaires, le système distingue trois équipes structurelles permanentes :
+\begin{itemize}
+    \item \textbf{IT Support Team} : En charge de la résolution des incidents techniques et du matériel.
+    \item \textbf{Administrator Team} : Garantit la gestion des accès et la configuration globale.
+    \item \textbf{RH Team} : Gère les demandes administratives, les certificats et les carrières.
+\end{itemize}
+
+\subsection{Immuabilité et Protection Opérationnelle}
+Une règle de gestion stricte est appliquée au niveau du backend pour ces structures : l'interdiction de désactivation. 
+Alors qu'une équipe projet classique peut être passée au statut \texttt{Inactive} (entraînant la mise en pause de ses projets), les équipes internes doivent rester \texttt{Active} en permanence. Le système bloque toute tentative de modification de statut pour ces trois entités, assurant ainsi qu'aucun ticket de support ne reste "orphelin" et que les services transverses de l'entreprise ne soient jamais interrompus.
+
+\FloatBarrier
+% ─────────────────────────────────────────────────────────────────────────────
 \section{R\'ealisation des Interfaces}
 
-\subsection{Gestion des Projets}
-Le module de gestion des projets permet au Manager de centraliser la cr\'eation des engagements clients. Chaque projet est param\'etr\'e avec un budget, une date cible et une \'equipe d\'edi\'ee. La liste des projets affiche en temps r\'eel le taux d'avancement et les indicateurs budg\'etaires.
+\subsection{Cr\'eation des \'Equipes}
+La constitution des \'equipes est une phase charni\`ere pour l'efficacit\'e op\'erationnelle. L'interface d\'edi\'ee permet au Directeur de d\'efinir la structure d'une nouvelle unit\'e : nom, d\'epartement et domaine technique. Cette \'etape inclut l'assignation d'un Manager et la s\'election granulaire des membres, garantissant une ad\'equation parfaite entre les comp\'etences et les besoins des projets.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/project_list.png}}
-    \caption{Liste des projets --- Vue tableau de bord avec indicateurs de progression et budget}
-    \label{fig:real_project_list}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/equipe_creation.png}}
+        \caption{Vue annuaire des \'equipes}
+        \label{fig:real_equipe_creation}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/team_creation.png}}
+        \caption{Formulaire de cr\'eation d'\'equipe}
+        \label{fig:real_team_config}
+    \end{subfigure}
+    \caption{Interface de gestion des \'equipes — Annuaire et cr\'eation d'une nouvelle unit\'e}
+    \label{fig:equipe_combined}
 \end{figure}
 
-\begin{figure}[H]
+\FloatBarrier
+\subsection{Gestion des \'Equipes (D\'etails)}
+L'onglet \'Equipes permet de cr\'eer et de g\'erer les \'equipes projet de VERMEG. Chaque \'equipe dispose d'un Manager d\'esign\'e, d'un d\'epartement de rattachement et de plusieurs membres. La vue d\'etaill\'ee d'une \'equipe affiche la liste des membres avec leurs r\^oles, et permet d'ajouter de nouveaux membres ou d'associer des projets.
+
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/project_teams.png}}
-    \caption{Interface de pilotage des projets et constitution des \'equipes --- US05/US06}
-    \label{fig:real_project_teams}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/equipe_teams.png}}
+        \caption{Vue d\'etaill\'ee de l'\'equipe}
+        \label{fig:real_teams}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/addmember.png}}
+        \caption{Ajout d'un membre \`a l'\'equipe}
+        \label{fig:real_teams_add_member}
+    \end{subfigure}
+    \caption{Gestion des \'equipes — D\'etail et assignation des membres}
+    \label{fig:teams_detail_combined}
 \end{figure}
 
-\subsection{Gestion des \'Equipes}
-L'onglet \'Equipes permet de constituer et de g\'erer les \'equipes projet de VERMEG. Chaque \'equipe peut \^etre associ\'ee \`a un d\'epartement, avoir un Team Leader d\'esign\'e et inclure plusieurs membres. La vue d\'etaill\'ee d'une \'equipe affiche la liste des membres avec leurs r\^oles et disponibilit\'es.
-
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/equipe_teams.png}}
-    \caption{Module de gestion des \'equipes --- Composition, r\^oles et disponibilit\'es des membres}
-    \label{fig:real_teams}
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.75\textwidth]{screenshots/addproject.png}}
+    \caption{Interface de gestion des \'equipes --- Ajout d'un projet disponible \`a l'\'equipe}
+    \label{fig:real_teams_add_project}
 \end{figure}
 
-\subsection{Tableau Kanban et Gestion des T\^aches}
-Le tableau Kanban offre une vision dynamique du flux de travail. Les t\^aches peuvent \^etre d\'eplac\'ees entre les colonnes (\textit{TODO / IN PROGRESS / DONE / BLOCKED}), mettant \`a jour instantan\'ement les KPI de progression. Un double-clic sur une t\^ache ouvre son panneau de d\'etail avec l'historique complet des modifications.
+\FloatBarrier
+\subsection{Cr\'eation des Projets}
+La phase d'initialisation des projets est r\'eserv\'ee aux r\^oles de Direction. \\L'interface de cr\'eation permet de d\'efinir le nom, la description et les dates cibles du projet, tout en l'assignant \`a une \'equipe active d\`es sa naissance. \\Cette liaison forte garantit que le projet entre imm\'ediatement dans le cycle de vie op\'erationnel de l'entit\'e d\'edi\'ee.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/kanban_board.png}}
-    \caption{Tableau Kanban interactif --- US07 : Gestion agile des t\^aches par glisser-d\'eposer}
-    \label{fig:real_kanban}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/project_teams.png}}
+        \caption{Annuaire des projets}
+        \label{fig:real_project_teams}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/addmember1.png}}
+        \caption{Formulaire de cr\'eation d'un projet}
+        \label{fig:real_project_create}
+    \end{subfigure}
+    \caption{Gestion des projets — Vue g\'en\'erale et cr\'eation d'un nouveau projet}
+    \label{fig:project_create_combined}
 \end{figure}
 
-\begin{figure}[H]
+\FloatBarrier
+\subsection{Gestion des Projets (D\'etails)}
+L'interface de détail d'un projet constitue le cockpit opérationnel du delivery. \\En cliquant sur « View Details », l'utilisateur accède à une vue exhaustive regroupant les informations clés : dates de début et de fin, équipe assignée et progression globale.
+
+Cette vue intègre nativement un \textbf{tableau Kanban} filtré sur le projet, répartissant les tâches selon leur état (\textit{To Do / In Progress / Resolved}). \\L'ergonomie de cette page permet des actions rapides :
+\begin{itemize}
+    \item \textbf{Édition du projet} : Modification des dates ou de la description via une interface dédiée sans quitter le contexte du projet.
+    \item \textbf{Création de tâches} : Un bouton « Create New Task » ouvre un formulaire modal permettant de définir les objectifs, deadlines et assignations.
+    \item \textbf{Bascule de vue} : Un commutateur permet de passer instantanément de la vue \\« Board » à la vue « Gantt » pour une analyse temporelle.
+\end{itemize}
+
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/task_detail.png}}
-    \caption{D\'etail d'une t\^ache --- Assignation, deadline, description et historique d'audit}
-    \label{fig:real_task_detail}
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/project_details_board.png}}
+    \caption{Vue détaillée du projet --- Dashboard Kanban, métadonnées et équipe assignée}
+    \label{fig:real_project_details}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/task_detail_subtasks.png}}
-    \caption{Gestion des sous-t\^aches --- D\'ecomposition hi\'erarchique et suivi de progression}
-    \label{fig:real_subtasks}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/edit_project_view.png}}
+        \caption{\'Edition des dates et description}
+        \label{fig:real_project_edit}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/create_task_modal.png}}
+        \caption{Formulaire de cr\'eation d'une t\^ache}
+        \label{fig:real_task_creation}
+    \end{subfigure}
+    \caption{Actions dans le cockpit projet — \'Edition et cr\'eation de t\^aches}
+    \label{fig:project_actions_combined}
 \end{figure}
 
+\FloatBarrier
+\subsection{Diagramme de Gantt : Visualisation Temporelle}
+Directement accessible depuis le cockpit projet, le diagramme de Gantt offre une perspective stratégique sur l'ordonnancement des tâches. Chaque barre représente une tâche avec ses dates réelles et son niveau d'avancement, facilitant la détection des retards.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/gantt_view.png}}
+        \caption{Vue Gantt interactif}
+        \label{fig:real_gantt}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/gantt_export_csv.png}}
+        \caption{Export CSV du planning}
+        \label{fig:real_gantt_export}
+    \end{subfigure}
+    \caption{Diagramme de Gantt interactif — Visualisation temporelle et export CSV du planning}
+    \label{fig:gantt_combined}
+\end{figure}
+
+\FloatBarrier
+\subsection{Vue Globale et D\'etail des T\^aches}
+Les t\^aches sont accessibles depuis deux points d'entr\'ee compl\'ementaires :
+\begin{itemize}
+    \item \textbf{Depuis le cockpit projet} : En cliquant sur une t\^ache dans le tableau Kanban int\'egr\'e \`a la vue d\'etaill\'ee du projet.
+    \item \textbf{Via l'\'ecran d\'edi\'e ``Tasks''} : Un Kanban personnel regroupant les t\^aches par projet, filtrables par statut pour une vision transverse de la charge individuelle.
+\end{itemize}
+
+\begin{figure}[!htbp]
+    \centering
+    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/my_tasks_board.png}}
+    \caption{\'Ecran ``Tasks '' --- Vue Kanban personnelle regroupant toutes les t\^aches assign\'ees par projet}
+    \label{fig:real_my_tasks}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/task_detail.png}}
+        \caption{Assignation, deadline et description}
+        \label{fig:real_task_detail}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/task_detail_subtasks.png}}
+        \caption{D\'ecomposition en sous-t\^aches}
+        \label{fig:real_subtasks}
+    \end{subfigure}
+    \caption{D\'etail d'une t\^ache — Gestion hi\'erarchique, assignation et sous-t\^aches}
+    \label{fig:task_detail_combined}
+\end{figure}
+
+\FloatBarrier
 \subsection{Task Requests}
-Le syst\`eme de \textit{Task Requests} permet aux collaborateurs de soumettre des demandes de travail qui transitent par un workflow d'approbation. Le Manager peut accepter, refuser ou r\'eaffecter chaque demande, assurant un contr\^ole total sur la charge de travail de l'\'equipe.
+Le syst\`eme de \textit{Task Requests} permet d'inviter un \textbf{participant externe} sur une t\^ache, m\^eme s'il n'appartient pas \`a l'\\'equipe projet. Ce participant re\c{c}oit un acc\`es en consultation sur la t\^ache et peut intervenir en ajoutant des commentaires ou des sous-t\^aches, sans pour autant modifier son statut ni son assignation.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/task_requests_employe.png}}
     \caption{Interface Task Requests --- US10 : Soumission et suivi des demandes de t\^aches}
     \label{fig:real_task_requests}
 \end{figure}
 
-\subsection{Calendrier d'\'Equipe}
-Le calendrier d'\'equipe offre une vue mensuelle synth\'etique de toutes les activit\'es : t\^aches planifi\'ees, absences et \'ev\'enements RH. Il permet aux managers d'identifier rapidement les conflits de planning et les p\'eriodes de sous-charge. La fonctionnalit\'e d'export permet de g\'en\'erer un rapport CSV ou Excel de la p\'eriode s\'electionn\'ee, partag\'e avec les \'equipes de planification.
+\FloatBarrier
+\subsection{Tra\c{c}abilit\'e et Audit (Historiques)}
+SIMEG-Flex garantit un audit complet de chaque entit\'e : chaque modification est horodat\'ee et attribu\'ee \`a son acteur. Trois journaux distincts couvrent les t\^aches (statut, assignation), les projets (cycle de vie, dates) et les \'equipes (composition, \'etat).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/calendar_page.png}}
-    \caption{Calendrier d'\'equipe --- Vue mensuelle des activit\'es, absences et \'ev\'enements planifi\'es}
-    \label{fig:real_calendar}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/task_history.png}}
+        \caption{Journal d'audit d'une t\^ache}
+        \label{fig:real_task_history}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/project_history.png}}
+        \caption{Historique du cycle de vie projet}
+        \label{fig:real_project_history}
+    \end{subfigure}
+    \caption{Tra\c{c}abilit\'e des entit\'es — Journaux d'audit des t\^aches et projets}
+    \label{fig:audit_combined}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/calendar_export_panel.png}}
-    \caption{Panneau d'export du calendrier --- S\'election du scope (Utilisateur / \'Equipe / Tout), format et plage de dates}
-    \label{fig:real_calendar_export}
+    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.75\textwidth]{screenshots/team_history.png}}
+    \caption{Historique d'une \'equipe --- Journal des modifications de composition et de statut}
+    \label{fig:real_team_history}
 \end{figure}
 
-\subsection{Diagramme de Gantt}
-La vue Gantt offre une perspective temporelle strat\'egique sur l'ensemble des t\^aches du projet. Chaque barre repr\'esente une t\^ache avec ses dates de d\'ebut/fin, son assignataire et son niveau d'avancement. Un filtre par mois et un export CSV facilitent le pilotage du planning.
 
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/gantt_view.png}}
-    \caption{Diagramme de Gantt interactif --- US08 : Planification temporelle et d\'etection des chevauchements}
-    \label{fig:real_gantt}
-\end{figure}
 
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/gantt_export_csv.png}}
-    \caption{Export CSV du Gantt --- G\'en\'eration du rapport de planification au format CSV}
-    \label{fig:real_gantt_export}
-\end{figure}
 
+\FloatBarrier
 \subsection{Module de Gestion Financi\`ere}
 Le cockpit financier centralise la saisie des taux journaliers (TJM), le choix du mode de facturation (Forfait / Temps \& Mat\'eriaux), le calcul automatique du co\^ut total par t\^ache et le suivi du budget consomm\'e. Un export CSV permet de partager les donn\'ees avec les \'equipes comptables. Le s\'electeur de projet en haut filtre dynamiquement toutes les donn\'ees financi\`eres affich\'ees.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/financial_management.png}}
-    \caption{Module de pilotage financier --- US09 : TJM, budget et suivi de rentabilit\'e}
-    \label{fig:real_finance}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/financial_management.png}}
+        \caption{TJM, budget et suivi de rentabilit\'e}
+        \label{fig:real_finance}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegred}{white}{\safeincludegraphics[width=\linewidth]{screenshots/financial_export_excel.png}}
+        \caption{Export Excel du rapport financier}
+        \label{fig:real_finance_export}
+    \end{subfigure}
+    \caption{Module de pilotage financier — US09 : TJM, co\^uts et reporting comptable}
+    \label{fig:finance_combined}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/financial_detail.png}}
-    \caption{Saisie financi\`ere d\'etaill\'ee par t\^ache --- TJM, mod\`ele de facturation et calcul du co\^ut total}
-    \label{fig:real_finance_detail}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegred}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/financial_export_excel.png}}
-    \caption{Export du rapport financier --- Partage des donn\'ees de co\^ut TJM avec les \'equipes comptables}
-    \label{fig:real_finance_export}
-\end{figure}
-
+\FloatBarrier
 \subsection{Centre de Support Global (Global Support)}
-Le centre de support unifie la gestion des tickets d'incidents et de demandes transverses (certificats RH, demandes IT, questions administratives). Chaque collaborateur peut soumettre un ticket cat\'egoris\'e qui est automatiquement rout\'e vers le supervisor comp\'etent, avec suivi de statut en temps r\'eel (\textit{OPEN / IN PROGRESS / CLOSED}).
+Le centre de support unifie la gestion des tickets d'incidents et de demandes transverses (certificats RH, demandes IT, questions administratives). Chaque collaborateur peut soumettre un ticket cat\'egoris\'e qui est automatiquement rout\'e vers le supervisor comp\'etent, avec suivi de statut en temps r\'eel (\textit{Open / In Progress / Closed}).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/global_support.png}}
-    \caption{Centre de Support Global --- US18 : Annuaire des tickets et suivi de statut}
-    \label{fig:real_support}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/global_support.png}}
+        \caption{Annuaire des tickets et suivi de statut}
+        \label{fig:real_support}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=\linewidth]{screenshots/support_new_request.png}}
+        \caption{Formulaire de nouvelle demande}
+        \label{fig:real_support_form}
+    \end{subfigure}
+    \caption{Centre de Support Global — US18 : Gestion des tickets et soumission des demandes}
+    \label{fig:support_combined}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \fcolorbox{vermegblue}{white}{\safeincludegraphics[width=0.85\textwidth]{screenshots/support_new_request.png}}
-    \caption{Formulaire de soumission d'une nouvelle demande de support --- Cat\'egorisation et description}
-    \label{fig:real_support_form}
-\end{figure}
+\subsection{Optimisation de l'Exp\'erience Utilisateur (UX) et Robustesse}
+Suite aux tests utilisateurs, une phase d'optimisation a \'et\'e men\'ee pour fluidifier la gestion des \'equipes et garantir la visibilit\'e des projets. Ces am\'eliorations ont port\'e sur trois axes majeurs :
 
+\begin{itemize}
+    \item \textbf{Recherche et S\'election Int\'egr\'ees} : Une liste int\'egr\'ee \'elimine les conflits d'interface sur les modales, permettant un filtrage interne fluide des membres et projets.
+    \item \textbf{Filtrage Dynamique (Backend)} : L'exposition est limit\'ee aux projets \texttt{OPEN} ou non affect\'es, acc\'el\'erant la r\'eaffectation et \'evitant les erreurs de s\'election.
+    \item \textbf{Protection des Entit\'es Critiques} : Un verrou emp\^eche la d\'esactivation des \'equipes strat\'egiques (\textit{IT Support}, \textit{RH}), garantissant la continuit\'e des services transverses.
+\end{itemize}
+
+\FloatBarrier
 % ─────────────────────────────────────────────────────────────────────────────
-\section{Tests Op\'erationnels}
-La validation de la Release 2 a port\'e sur la synchronisation en temps r\'eel des vues et la justesse des calculs financiers.
 
-\begin{table}[H]
-    \centering
-    \caption{Matrice de tests --- Release 2}
-    \renewcommand{\arraystretch}{1.4}
-    \rowcolors{2}{white}{vermegtablegray}
-    \begin{tabular}{|l|p{8.5cm}|c|}
-        \hline
-        \rowcolor{vermegred} \textbf{\textcolor{white}{Test}} & \textbf{\textcolor{white}{Action}} & \textbf{\textcolor{white}{R\'esultat}} \\
-        \hline
-        Kanban Persistence & Changement d'\'etat d'une t\^ache et validation en base & \checkmark~OK \\
-        \hline
-        Budget Calculation & V\'erification du calcul (Somme TJM * Jours) & \checkmark~OK \\
-        \hline
-        Gantt Export CSV & Int\'egrit\'e des donn\'ees dans le fichier CSV g\'en\'er\'e & \checkmark~OK \\
-        \hline
-        Financial Export & Export du rapport financier avec tous les TJM & \checkmark~OK \\
-        \hline
-        Calendar Export & G\'en\'eration du rapport calendrier (CSV / Excel) & \checkmark~OK \\
-        \hline
-        Subtask Hierarchy & D\'ecomposition t\^ache/sous-t\^ache et calcul de progression & \checkmark~OK \\
-        \hline
-        Task Request Flow & Soumission $\rightarrow$ Approbation $\rightarrow$ Cr\'eation de t\^ache & \checkmark~OK \\
-        \hline
-        Support Ticket & Cycle de vie complet OPEN $\rightarrow$ IN PROGRESS $\rightarrow$ CLOSED & \checkmark~OK \\
-        \hline
-    \end{tabular}
-\end{table}
-
-% ─────────────────────────────────────────────────────────────────────────────
 \section{Conclusion}
-La Release 2 transforme SIMEG en un outil de production robuste. La convergence entre l'Agilit\'e (Kanban/Gantt) et la rigueur financi\`ere (TJM/Budget) offre aux managers de VERMEG un levier de contr\^ole in\'edit. Les capacit\'es d'export (CSV calendrier, CSV Gantt, rapport financier) assurent l'interop\'erabilit\'e avec les outils comptables et de planification. Cette ma\^itrise de l'ex\'ecution permet d'aborder sereinement la Release 3, d\'edi\'ee au Capital Humain et \`a la performance.
+La Release 2 unifie agilit\'e et pilotage financier, faisant de SIMEG un outil de production robuste. Ses capacit\'es de reporting assurent un suivi pr\'ecis du delivery, pr\'eparant le terrain pour la Release 3 d\'edi\'ee au Capital Humain.

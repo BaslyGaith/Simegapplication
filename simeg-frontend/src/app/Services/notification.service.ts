@@ -15,7 +15,7 @@ export interface Notification {
     providedIn: 'root'
 })
 export class NotificationService {
-    private apiUrl = 'http://localhost:8082/api/notifications';
+    private apiUrl = '/api/notifications';
 
     // Subject to trigger refreshes
     public refreshNeeded$ = new BehaviorSubject<void>(undefined);

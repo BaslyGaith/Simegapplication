@@ -51,9 +51,9 @@ export class DataService {
     return this.http.post(`${this.APIUrl}/register`, body)
   }
   getUserDetails(id: string) {
-    return this.http.get<any>(`http://localhost:8082/api/Utilisateur/${id}`)
+    return this.http.get<any>(`/api/Utilisateur/${id}`)
   }
   saveUserDetails(id: string, body: any) {
-    return this.http.put<any>(`http://localhost:8082/api/Utilisateur/${id}`, body)
+    return this.http.put<any>(`/api/Utilisateur/${id}`, body)
   }
 }

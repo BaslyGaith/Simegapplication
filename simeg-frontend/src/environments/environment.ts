@@ -1,9 +1,11 @@
+import { secrets } from './secrets';
+
 export const environment = {
   production: false,
-  apiUrl: 'http://localhost:8082/api',
-  geminiApiKey: 'AIzaSyA3wZ0DgkJgdGmt0WyvBJenmWw3Oy0xzUY',
+  apiUrl: 'http://localhost:8082/api', // Pointing to local backend
+  geminiApiKey: secrets.geminiApiKey,
   firebaseConfig: {
-    apiKey: "AIzaSyA3wZ0DgkJgdGmt0WyvBJenmWw3Oy0xzUY",
+    apiKey: secrets.firebaseApiKey,
     authDomain: "caht-c571c.firebaseapp.com",
     projectId: "caht-c571c",
     storageBucket: "caht-c571c.appspot.com",
@@ -12,5 +14,3 @@ export const environment = {
     measurementId: "G-BQE6FJSN5M"
   }
 };
-
-

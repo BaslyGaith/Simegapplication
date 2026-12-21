@@ -6,7 +6,7 @@ import java.io.InputStreamReader;
 
 public class TestGroq {
     public static void main(String[] args) {
-        String apiKey = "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";
+        String apiKey = System.getenv("GROQ_API_KEY");
         String apiUrl = "https://api.groq.com/openai/v1/chat/completions";
 
         try {

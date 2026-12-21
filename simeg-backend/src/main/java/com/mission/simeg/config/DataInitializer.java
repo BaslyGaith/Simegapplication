@@ -67,7 +67,7 @@ public class DataInitializer implements CommandLineRunner {
             // Description is same as name (stored in domaine as description field is
             // missing)
             team.setDomaine(teamName);
-            team.setStatus("Activated");
+            team.setStatus(com.mission.simeg.Entites.Enum.EquipeStatus.ACTIVE);
             team.setCreationDate(java.time.LocalDate.now());
 
             // "director is the vermeghelp administartor" -> director field = vermeghelp

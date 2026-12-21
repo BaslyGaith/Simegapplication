@@ -12,5 +12,5 @@ export class Projet {
   startDate!: Date;
   endDate!: Date;
   taches: Tache[] = [];
-  progress: number = 0;
+
 }

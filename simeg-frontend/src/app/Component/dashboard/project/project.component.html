@@ -53,16 +53,16 @@
                 <div class="card-hero">
                   <img src="assets/team-modern.png" alt="Project Cover">
                   <div class="status-badge" [ngClass]="{
-                    'open': item.status === 'OPEN',
-                    'active': item.status === 'ACTIVE',
-                    'on-hold': item.status === 'ON_HOLD',
-                    'closed': item.status === 'CLOSED'
+                    'open': item.status?.toUpperCase() === 'OPEN',
+                    'active': item.status?.toUpperCase() === 'ACTIVE',
+                    'on-hold': item.status?.toUpperCase() === 'ON_HOLD',
+                    'closed': item.status?.toUpperCase() === 'CLOSED'
                   }">
                     <mat-icon style="font-size: 14px; width: 14px; height: 14px; margin-right: 4px;">
-                      {{ item.status === 'OPEN' ? 'task_alt' : (item.status === 'ACTIVE' ? 'bolt' : (item.status ===
+                      {{ item.status?.toUpperCase() === 'OPEN' ? 'task_alt' : (item.status?.toUpperCase() === 'ACTIVE' ? 'bolt' : (item.status?.toUpperCase() ===
                       'ON_HOLD' ? 'pause_circle' : 'check_circle')) }}
                     </mat-icon>
-                    <span>{{ item.status === 'ON_HOLD' ? 'ON HOLD' : item.status }}</span>
+                    <span>{{ item.status?.toUpperCase() === 'ON_HOLD' ? 'ON HOLD' : item.status }}</span>
                   </div>
 
                 </div>

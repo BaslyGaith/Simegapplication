@@ -32,7 +32,8 @@ public class Projet {
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties({ "projets" })
     Equipe team;
 
-    String status;
+    @Column(length = 50)
+    com.mission.simeg.Entites.Enum.ProjetStatus status;
     @com.fasterxml.jackson.annotation.JsonProperty("nonRemovable")
     @Builder.Default
     boolean nonRemovable = false;
@@ -80,11 +81,11 @@ public class Projet {
         this.team = team;
     }
 
-    public String getStatus() {
+    public com.mission.simeg.Entites.Enum.ProjetStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(com.mission.simeg.Entites.Enum.ProjetStatus status) {
         this.status = status;
     }
 

@@ -57,18 +57,18 @@
       <div class="status-wrapper">
         <div style="display: flex; align-items: center; gap: 16px;">
           <div class="card-icon">
-            <i class='bx' [ngClass]="teamData.status == 'Activated' ? 'bxs-check-circle' : 'bxs-x-circle'"></i>
+            <i class='bx' [ngClass]="(teamData.status == 'Activated' || teamData.status == 'ACTIVE') ? 'bxs-check-circle' : 'bxs-x-circle'"></i>
           </div>
           <div class="card-content">
             <h3>Team Status</h3>
-            <div class="status-badge" [class.active]="teamData.status == 'Activated'"
-              [class.inactive]="teamData.status != 'Activated'" style="margin-top: 4px;">
+            <div class="status-badge" [class.active]="teamData.status.toUpperCase() === 'ACTIVE' || teamData.status.toUpperCase() === 'ACTIVATED'"
+              [class.inactive]="teamData.status.toUpperCase() !== 'ACTIVE' && teamData.status.toUpperCase() !== 'ACTIVATED'" style="margin-top: 4px;">
               <span class="status-dot"></span>
-              {{ teamData.status == 'Activated' ? 'Active' : 'Inactive' }}
+              {{ (teamData.status.toUpperCase() === 'ACTIVE' || teamData.status.toUpperCase() === 'ACTIVATED') ? 'Active' : 'Inactive' }}
             </div>
           </div>
         </div>
-        <mat-slide-toggle [checked]="teamData.status == 'Activated'" (change)="changeStatus()"
+        <mat-slide-toggle [checked]="teamData.status.toUpperCase() === 'ACTIVE' || teamData.status.toUpperCase() === 'ACTIVATED'" (change)="changeStatus()"
           *ngIf="userRole !== 'MANAGER' && userRole !== 'EMPLOYE'" color="primary">
         </mat-slide-toggle>
       </div>

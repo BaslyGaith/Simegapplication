@@ -25,7 +25,7 @@ public class ProjectScheduler {
             // Check if end date is strictly before today
             if (project.getEndDate() != null && project.getEndDate().isBefore(today)) {
 
-                String status = project.getStatus() != null ? project.getStatus().toUpperCase() : "";
+                String status = project.getStatus() != null ? project.getStatus().name() : "";
 
                 // Skip if already completed/closed
                 if ("CLOSED".equals(status)) {
@@ -39,8 +39,7 @@ public class ProjectScheduler {
                 if (project.getTaches() != null) {
                     for (com.mission.simeg.Entites.Tache t : project.getTaches()) {
                         com.mission.simeg.Entites.Enum.TacheStatus ts = t.getStatus();
-                        if (ts != com.mission.simeg.Entites.Enum.TacheStatus.RESOLVED &&
-                                ts != com.mission.simeg.Entites.Enum.TacheStatus.REJECTED) {
+                        if (ts != com.mission.simeg.Entites.Enum.TacheStatus.RESOLVED) {
                             hasPendingTasks = true;
                             pendingTasks.add(t);
                         }
@@ -49,7 +48,7 @@ public class ProjectScheduler {
 
                 if (!hasPendingTasks) {
                     // Auto-complete project
-                    project.setStatus("CLOSED");
+                    project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.CLOSED);
                     projetRepository.save(project);
                     System.out.println("Project " + project.getProjectName() + " has been auto-completed.");
 

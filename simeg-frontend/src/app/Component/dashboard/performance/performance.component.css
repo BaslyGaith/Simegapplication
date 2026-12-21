@@ -858,6 +858,24 @@ textarea {
     color: #ef4444;
 }
 
+.over-limit {
+    color: #fff;
+    background: #ef4444;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+.weighting-hint {
+    font-size: 0.8rem;
+    color: #f59e0b;
+    margin-right: auto;
+}
+
+.weighting-hint.error {
+    color: #ef4444;
+    font-weight: 600;
+}
+
 /* Dark Mode Overrides for Performance Component */
 :host-context(body.dark) .performance-container { background: #0f172a; }
 :host-context(body.dark) .title-group h1 { color: #f8fafc; }

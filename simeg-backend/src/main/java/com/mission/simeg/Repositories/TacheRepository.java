@@ -21,7 +21,7 @@ public interface TacheRepository extends JpaRepository<Tache, Long> {
 
     // Custom query to eagerly load membres
     // Custom query to eagerly load membres, subtasks, creator, and comments
-    @Query("SELECT t FROM Tache t LEFT JOIN FETCH t.projet LEFT JOIN FETCH t.membres LEFT JOIN FETCH t.participants LEFT JOIN FETCH t.sousTaches LEFT JOIN FETCH t.createdBy LEFT JOIN FETCH t.commentaires LEFT JOIN FETCH t.historique WHERE t.id = :id")
+    @Query("SELECT t FROM Tache t LEFT JOIN FETCH t.projet p LEFT JOIN FETCH p.team LEFT JOIN FETCH t.membres LEFT JOIN FETCH t.participants LEFT JOIN FETCH t.sousTaches LEFT JOIN FETCH t.createdBy LEFT JOIN FETCH t.commentaires LEFT JOIN FETCH t.historique WHERE t.id = :id")
     Optional<Tache> findByIdWithMembres(@Param("id") Long id);
 
     // Support request queries

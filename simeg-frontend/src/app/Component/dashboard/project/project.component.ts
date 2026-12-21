@@ -165,11 +165,8 @@ export class ProjectComponent implements OnInit {
       // 2. Search Status
       let statusMatch = true;
       if (this.searchStatus) {
-        if (this.searchStatus === 'CLOSED') {
-          statusMatch = project.status === 'CLOSED';
-        } else {
-          statusMatch = project.status === this.searchStatus;
-        }
+        const projectStatus = (project.status || '').toUpperCase();
+        statusMatch = projectStatus === this.searchStatus.toUpperCase();
       }
 
       return nameMatch && statusMatch;

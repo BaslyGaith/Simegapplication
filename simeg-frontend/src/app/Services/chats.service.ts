@@ -6,7 +6,7 @@ import { map } from 'rxjs/operators';
 import { TokenStorageService } from "./token.service";
 import { HttpClient } from "@angular/common/http";
 import { A } from "@angular/cdk/keycodes";
-const APIUrlUser = "http://localhost:8082/api/chat/";
+const APIUrlUser = "/api/chat/";
 
 interface Message {
   from: number;

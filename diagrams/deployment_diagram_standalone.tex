@@ -369,7 +369,7 @@ Le tableau ci-dessous détaille l'ensemble des besoins fonctionnels traduits en 
     \hline
     US01 & En tant qu'utilisateur, je veux me connecter avec mon email/mot de passe pour accéder à mes données & Haute & R1 \\
     \hline
-    US02 & En tant qu'utilisateur, je veux me connecter via Google SSO pour une authentification simplifiée & Haute & R1 \\
+    US02 & En tant qu'utilisateur, je veux me connecter via Google SSO / Azure AD pour une authentification simplifiée & Haute & R1 \\
     \hline
 
     US04 & En tant qu'admin, je veux créer un nouvel utilisateur avec son rôle & Haute & R1 \\
@@ -621,7 +621,7 @@ Le diagramme suivant présente une vue globale des interactions entre les acteur
 
 \textbf{Description des principaux cas d'utilisation :}
 \begin{itemize}
-    \item \textbf{S'authentifier} : L'utilisateur accède au système via JWT ou SSO Google après vérification des credentials.
+    \item \textbf{S'authentifier} : L'utilisateur accède au système via JWT ou SSO Google / Azure AD après vérification des credentials.
     \item \textbf{Gérer les utilisateurs} : L'admin effectue les opérations CRUD sur les comptes utilisateurs.
     \item \textbf{Gérer les projets} : Le manager crée, modifie et archive les projets avec leurs équipes.
     \item \textbf{Gérer les tâches} : Les utilisateurs manipulent les tâches selon leur rôle (création, assignation, exécution).

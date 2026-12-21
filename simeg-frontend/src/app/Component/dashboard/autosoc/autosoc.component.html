@@ -1,0 +1,302 @@
+<div class="autosoc-container">
+  <!-- Top Banner / Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="agent-title-wrap">
+        <div class="agent-icon-box">
+          <mat-icon>smart_toy</mat-icon>
+        </div>
+        <div>
+          <div class="title-row">
+            <h1>AutoSOCUser Agent</h1>
+            <span class="live-status-pill">
+              <span class="pulse-dot"></span>
+              Outlook Listener: <strong>Automations</strong>
+            </span>
+          </div>
+          <p class="subtitle">Autonomous AI agent monitoring and classifying Vermeg SOC operational emails in real-time</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="seedSamples()" [disabled]="isSeeding" matTooltip="Populate test data">
+        <mat-icon [class.spin]="isSeeding">data_thresholding</mat-icon>
+        <span>{{ isSeeding ? 'Seeding...' : 'Load Sample Alerts' }}</span>
+      </button>
+
+      <button class="btn btn-primary" (click)="triggerPoll()" [disabled]="isPolling" matTooltip="Trigger manual Outlook poll">
+        <mat-icon [class.spin]="isPolling">sync</mat-icon>
+        <span>{{ isPolling ? 'Syncing Outlook...' : 'Sync Outlook Now' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div *ngIf="notificationMessage" class="toast-notification" [ngClass]="'toast-' + notificationType">
+    <mat-icon *ngIf="notificationType === 'success'">check_circle</mat-icon>
+    <mat-icon *ngIf="notificationType === 'error'">error</mat-icon>
+    <mat-icon *ngIf="notificationType === 'info'">info</mat-icon>
+    <span>{{ notificationMessage }}</span>
+  </div>
+
+  <!-- KPI Metrics Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card total-card" (click)="filterByType('ALL')">
+      <div class="kpi-icon-wrap">
+        <mat-icon>mark_email_unread</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">Total Emails</span>
+        <span class="kpi-value">{{ stats.total }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card triggered-card" [class.active-card]="selectedType === 'TRIGGERED'" (click)="filterByType('TRIGGERED')">
+      <div class="kpi-icon-wrap">
+        <mat-icon>crisis_alert</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">TRIGGERED</span>
+        <span class="kpi-value">{{ stats.TRIGGERED }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card recovered-card" [class.active-card]="selectedType === 'RECOVERED'" (click)="filterByType('RECOVERED')">
+      <div class="kpi-icon-wrap">
+        <mat-icon>task_alt</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">RECOVERED</span>
+        <span class="kpi-value">{{ stats.RECOVERED }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card onprem-card" [class.active-card]="selectedType === 'ON_PREM'" (click)="filterByType('ON_PREM')">
+      <div class="kpi-icon-wrap">
+        <mat-icon>dns</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">ON-PREM</span>
+        <span class="kpi-value">{{ stats.ON_PREM }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card muted-card" [class.active-card]="selectedType === 'MUTED'" (click)="filterByType('MUTED')">
+      <div class="kpi-icon-wrap">
+        <mat-icon>notifications_off</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">MUTED</span>
+        <span class="kpi-value">{{ stats.MUTED }}</span>
+      </div>
+    </div>
+
+    <div class="kpi-card ai-card" [class.active-card]="selectedType === 'AI_CLASSIFIED'" (click)="filterByType('AI_CLASSIFIED')">
+      <div class="kpi-icon-wrap">
+        <mat-icon>auto_awesome</mat-icon>
+      </div>
+      <div class="kpi-info">
+        <span class="kpi-label">AI Classified</span>
+        <span class="kpi-value">{{ stats.AI_CLASSIFIED }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters & Search Toolbar -->
+  <div class="toolbar-card">
+    <div class="filter-pills">
+      <button *ngFor="let f of filterTypes" 
+              class="pill-btn" 
+              [class.active]="selectedType === f.key"
+              (click)="filterByType(f.key)">
+        <mat-icon>{{ f.icon }}</mat-icon>
+        <span>{{ f.label }}</span>
+        <span class="pill-badge" *ngIf="f.key === 'ALL'">{{ stats.total }}</span>
+        <span class="pill-badge" *ngIf="f.key !== 'ALL'">{{ stats[f.key] || 0 }}</span>
+      </button>
+    </div>
+
+    <div class="search-box">
+      <mat-icon class="search-icon">search</mat-icon>
+      <input type="text" 
+             placeholder="Search subject, system, ticket..." 
+             [(ngModel)]="searchKeyword" 
+             (keyup.enter)="onSearch()" />
+      <button *ngIf="searchKeyword" class="clear-btn" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Table Card -->
+  <div class="table-card">
+    <!-- Loading Overlay -->
+    <div *ngIf="isLoading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Analyzing Outlook stream...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!isLoading && emails.length === 0" class="empty-state">
+      <div class="empty-icon-wrap">
+        <mat-icon>inbox</mat-icon>
+      </div>
+      <h3>No automation emails found</h3>
+      <p>No alerts matching the selected filter in Outlook folder "Automations".</p>
+      <div class="empty-actions">
+        <button class="btn btn-primary" (click)="seedSamples()">Load Sample SOC Alerts</button>
+        <button class="btn btn-secondary" (click)="triggerPoll()">Check Outlook Now</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive" *ngIf="!isLoading && emails.length > 0">
+      <table class="soc-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>System / Component</th>
+            <th>Ticket Ref</th>
+            <th>Subject</th>
+            <th>Severity</th>
+            <th>Sender</th>
+            <th>Received At</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let email of emails" (click)="openEmailModal(email)" class="clickable-row">
+            <!-- Classification Badge -->
+            <td>
+              <span class="type-badge" [ngClass]="getTypeBadgeClass(email.emailType)">
+                <mat-icon>{{ getTypeIcon(email.emailType) }}</mat-icon>
+                <span>{{ email.emailType }}</span>
+              </span>
+            </td>
+
+            <!-- System Name -->
+            <td>
+              <span class="system-tag" *ngIf="email.systemName">
+                <mat-icon>storage</mat-icon>
+                {{ email.systemName }}
+              </span>
+              <span class="text-muted" *ngIf="!email.systemName">—</span>
+            </td>
+
+            <!-- Ticket ID -->
+            <td>
+              <span class="ticket-pill" *ngIf="email.ticketId" (click)="copyTicket(email.ticketId, $event)" matTooltip="Click to copy">
+                <mat-icon>confirmation_number</mat-icon>
+                {{ email.ticketId }}
+                <mat-icon class="copy-icon">content_copy</mat-icon>
+              </span>
+              <span class="text-muted" *ngIf="!email.ticketId">—</span>
+            </td>
+
+            <!-- Subject -->
+            <td class="subject-cell">
+              <span class="subject-text" [title]="email.subject">{{ email.subject }}</span>
+              <span class="preview-text" *ngIf="email.bodyPreview">{{ email.bodyPreview }}</span>
+            </td>
+
+            <!-- Severity -->
+            <td>
+              <span class="severity-badge" [ngClass]="getSeverityBadgeClass(email.severity)">
+                {{ email.severity || 'INFO' }}
+              </span>
+            </td>
+
+            <!-- Sender -->
+            <td class="sender-cell">
+              <span class="sender-tag">{{ email.sender }}</span>
+            </td>
+
+            <!-- Received At -->
+            <td class="time-cell">
+              <span class="time-main">{{ email.receivedAt | date:'shortTime' }}</span>
+              <span class="time-sub">{{ email.receivedAt | date:'mediumDate' }}</span>
+            </td>
+
+            <!-- Actions -->
+            <td class="text-right actions-cell" (click)="$event.stopPropagation()">
+              <button class="icon-btn" (click)="openEmailModal(email)" matTooltip="View Full Email">
+                <mat-icon>visibility</mat-icon>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer" *ngIf="totalElements > 0">
+      <span class="footer-count">Showing <strong>{{ emails.length }}</strong> of <strong>{{ totalElements }}</strong> alerts</span>
+      <div class="pagination-controls" *ngIf="totalPages > 1">
+        <button class="page-btn" [disabled]="currentPage === 0" (click)="goToPage(currentPage - 1)">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+        <button class="page-btn" [disabled]="currentPage >= totalPages - 1" (click)="goToPage(currentPage + 1)">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Detail Modal -->
+  <div class="modal-backdrop" *ngIf="selectedEmail" (click)="closeEmailModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-header-info">
+          <span class="type-badge large" [ngClass]="getTypeBadgeClass(selectedEmail.emailType)">
+            <mat-icon>{{ getTypeIcon(selectedEmail.emailType) }}</mat-icon>
+            {{ selectedEmail.emailType }}
+          </span>
+          <span class="severity-badge" [ngClass]="getSeverityBadgeClass(selectedEmail.severity)">
+            {{ selectedEmail.severity || 'INFO' }}
+          </span>
+          <span class="modal-date">{{ selectedEmail.receivedAt | date:'medium' }}</span>
+        </div>
+        <button class="close-modal-btn" (click)="closeEmailModal()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <h2 class="modal-subject">{{ selectedEmail.subject }}</h2>
+
+        <div class="meta-strip">
+          <div class="meta-item">
+            <span class="meta-label">From:</span>
+            <span class="meta-value">{{ selectedEmail.sender }}</span>
+          </div>
+          <div class="meta-item" *ngIf="selectedEmail.ticketId">
+            <span class="meta-label">Ticket:</span>
+            <span class="ticket-pill" (click)="copyTicket(selectedEmail.ticketId)">
+              <mat-icon>confirmation_number</mat-icon>
+              {{ selectedEmail.ticketId }}
+              <mat-icon class="copy-icon">content_copy</mat-icon>
+            </span>
+          </div>
+          <div class="meta-item" *ngIf="selectedEmail.systemName">
+            <span class="meta-label">System:</span>
+            <span class="system-tag">{{ selectedEmail.systemName }}</span>
+          </div>
+        </div>
+
+        <div class="email-content-box">
+          <div class="content-box-header">
+            <mat-icon>mail</mat-icon>
+            <span>Email Body</span>
+          </div>
+          <div class="content-text">{{ selectedEmail.rawBody || selectedEmail.bodyPreview }}</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeEmailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

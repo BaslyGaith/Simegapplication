@@ -1,0 +1,127 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Identité visuelle de VERMEG}}{17}{figure.caption.5}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Structure organisationnelle de VERMEG}}{18}{figure.caption.6}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces Logo Chronos}}{19}{figure.caption.8}%
+\contentsline {figure}{\numberline {1.4}{\ignorespaces Logo HR Access}}{20}{figure.caption.10}%
+\contentsline {figure}{\numberline {1.5}{\ignorespaces Solution Jira — Gestion de projets Agile}}{20}{figure.caption.12}%
+\contentsline {figure}{\numberline {1.6}{\ignorespaces Solution MS Teams + Planner — Suite collaborative Microsoft}}{21}{figure.caption.14}%
+\contentsline {figure}{\numberline {1.7}{\ignorespaces Solution SAP SuccessFactors — SIRH d'entreprise}}{21}{figure.caption.16}%
+\contentsline {figure}{\numberline {1.8}{\ignorespaces Solution Monday.com}}{22}{figure.caption.18}%
+\contentsline {figure}{\numberline {1.9}{\ignorespaces Logo SIMEG — Système Intégré de Management et d'Évaluation Globale}}{24}{figure.caption.21}%
+\contentsline {figure}{\numberline {1.10}{\ignorespaces Architecture globale de la solution SIMEG}}{25}{figure.caption.22}%
+\contentsline {figure}{\numberline {1.11}{\ignorespaces Le cycle Scrum adapté spécifiquement à la conception de SIMEG (Modèle satellite)}}{27}{figure.caption.24}%
+\contentsline {figure}{\numberline {1.12}{\ignorespaces Diagramme de Gantt du planning projet SIMEG}}{28}{figure.caption.27}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Architecture fonctionnelle des acteurs et responsabilités SIMEG}}{31}{figure.caption.28}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Cartographie fonctionnelle des modules du système SIMEG}}{32}{figure.caption.30}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Classification des besoins non-fonctionnels de SIMEG}}{41}{figure.caption.53}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Roadmap de réalisation des Releases du projet SIMEG}}{45}{figure.caption.55}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces Diagramme de cas d'utilisation général de SIMEG}}{48}{figure.caption.57}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Diagramme de classes global de SIMEG}}{50}{figure.caption.58}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Architecture physique — déploiement natif Windows Server 2019 de SIMEG}}{51}{figure.caption.59}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Architecture logique (couches applicatives)}}{52}{figure.caption.60}%
+\contentsline {figure}{\numberline {2.9}{\ignorespaces Vue d'ensemble de l'environnement de développement intégré}}{54}{figure.caption.61}%
+\contentsline {figure}{\numberline {2.10}{\ignorespaces Écosystème des outils de développement}}{55}{figure.caption.64}%
+\contentsline {figure}{\numberline {2.11}{\ignorespaces Stack technologique de SIMEG}}{56}{figure.caption.65}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Diagramme de classes — Socle IAM et architecture de s\'ecurit\'e (Release 1)}}{60}{figure.caption.68}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Diagramme de cas d'utilisation — Sprint 1 : Authentification Multi-Provider}}{61}{figure.caption.70}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Flux d'authentification multi-provider — JWT local et f\'ed\'eration SSO}}{62}{figure.caption.71}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Diagramme de cas d'utilisation — Sprint 2 : Profil et Organigramme Dynamique}}{63}{figure.caption.73}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Flux de gestion hi\'erarchique et r\'eassignation dynamique}}{64}{figure.caption.74}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Diagramme de cas d'utilisation — Sprint 3 : Administration des Collaborateurs}}{65}{figure.caption.76}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces Flux d'administration : processus de cr\'eation s\'ecuris\'ee d'un compte collaborateur}}{66}{figure.caption.77}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Interface de Connexion SIMEG — US01 : Authentification multi-provider}}{67}{figure.caption.78}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces Interface de demande de r\'einitialisation --- Saisie de l'email professionnel}}{67}{figure.caption.79}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Email de r\'ecup\'eration re\c {c}u --- Lien s\'ecuris\'e contenant le jeton temporaire}}{68}{figure.caption.80}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Formulaire de nouveau mot de passe --- D\'efinition et hachage s\'ecuris\'e (BCrypt)}}{68}{figure.caption.81}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces Espace « Mon Profil » — US02 : Gestion de l'identité numérique}}{69}{figure.caption.82}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces Vue secondaire du profil — Informations contractuelles et compétences}}{69}{figure.caption.83}%
+\contentsline {figure}{\numberline {3.14}{\ignorespaces Paramètres de l'Application — Configuration des canaux de notification et préférences utilisateur}}{70}{figure.caption.84}%
+\contentsline {figure}{\numberline {3.15}{\ignorespaces Organigramme N+1 et réassignation dynamique — US03}}{70}{figure.caption.85}%
+\contentsline {figure}{\numberline {3.16}{\ignorespaces Ajout d'un membre à un nœud hiérarchique dans l'organigramme}}{71}{figure.caption.86}%
+\contentsline {figure}{\numberline {3.17}{\ignorespaces Recherche en temps réel dans l'organigramme — Indicateurs de présence et navigation rapide}}{71}{figure.caption.87}%
+\contentsline {figure}{\numberline {3.18}{\ignorespaces Indicateurs de présence sur l'organigramme — Compteur «~X~Online~» et bulles de statut temps réel (jaune : inactif, gris : hors ligne)}}{73}{figure.caption.89}%
+\contentsline {figure}{\numberline {3.19}{\ignorespaces Fiche collaborateur dans l'organigramme — Disponibilité affichée avec statut de connexion en temps réel}}{73}{figure.caption.90}%
+\contentsline {figure}{\numberline {3.20}{\ignorespaces Panneau d'administration — US04 : Annuaire et filtrage des collaborateurs}}{74}{figure.caption.91}%
+\contentsline {figure}{\numberline {3.21}{\ignorespaces Formulaire de création et modification d'un compte collaborateur — RBAC et activation}}{74}{figure.caption.92}%
+\contentsline {figure}{\numberline {3.22}{\ignorespaces Interface d'exportation de l'annuaire — US04 : Génération de rapports CSV/Excel}}{75}{figure.caption.93}%
+\contentsline {figure}{\numberline {3.23}{\ignorespaces Guide Utilisateur intégré — Documentation des rôles et de l'écosystème fonctionnel SIMEG}}{75}{figure.caption.94}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Diagramme de cas d'utilisation — Sprint 4 : Organisation et Pilotage Multi-R\^oles }}{79}{figure.caption.98}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Diagramme de s\'equence — Workflow de cr\'eation et d'affectation s\'ecuris\'ee (Directeur)}}{80}{figure.caption.100}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Diagramme de cas d'utilisation — Sprint 5 : Planification et Hi\'erarchie}}{80}{figure.caption.102}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Diagramme de s\'equence — Mise \`a jour dynamique sur le tableau Kanban}}{81}{figure.caption.104}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Diagramme de cas d'utilisation — Sprint 6 : Maintenance et Reporting}}{82}{figure.caption.106}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Diagramme de s\'equence — Processus de soumission et de notification d'une Task Request}}{82}{figure.caption.108}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Architecture des donn\'ees --- Mod\`ele SIMEG-Flex (Release 2)}}{83}{figure.caption.109}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Interface des \'equipes de projets}}{89}{figure.caption.110}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Interface de cr\'eation et configuration des \'equipes de projets}}{89}{figure.caption.111}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces Interface de gestion des \'equipes }}{90}{figure.caption.112}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Interface de gestion des \'equipes --- Ajout d'un membre a l'\'equipe}}{90}{figure.caption.113}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Interface de gestion des \'equipes --- Ajout d'un projet disponible a l'\'equipe}}{91}{figure.caption.114}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Interface de projets}}{91}{figure.caption.115}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces Interface de cr\'eation d'un nouveau projet}}{92}{figure.caption.116}%
+\contentsline {figure}{\numberline {4.15}{\ignorespaces Vue détaillée du projet --- Dashboard Kanban, métadonnées et équipe assignée}}{93}{figure.caption.117}%
+\contentsline {figure}{\numberline {4.16}{\ignorespaces Interface d'édition d'un projet --- Mise à jour des dates cibles et de la description}}{93}{figure.caption.118}%
+\contentsline {figure}{\numberline {4.17}{\ignorespaces Formulaire de création d'une nouvelle tâche --- Définition des jalons et participants}}{94}{figure.caption.119}%
+\contentsline {figure}{\numberline {4.18}{\ignorespaces Diagramme de Gantt interactif}}{94}{figure.caption.120}%
+\contentsline {figure}{\numberline {4.19}{\ignorespaces Export CSV du Gantt --- G\'en\'eration du rapport de planification au format CSV}}{95}{figure.caption.121}%
+\contentsline {figure}{\numberline {4.20}{\ignorespaces \'Ecran ``Tasks '' --- Vue Kanban personnelle regroupant toutes les t\^aches assign\'ees par projet}}{95}{figure.caption.122}%
+\contentsline {figure}{\numberline {4.21}{\ignorespaces D\'etail d'une t\^ache --- Assignation, deadline, description et historique d'audit}}{96}{figure.caption.123}%
+\contentsline {figure}{\numberline {4.22}{\ignorespaces Gestion des sous-t\^aches --- D\'ecomposition hi\'erarchique et suivi de progression}}{96}{figure.caption.124}%
+\contentsline {figure}{\numberline {4.23}{\ignorespaces Interface Task Requests --- US10 : Soumission et suivi des demandes de t\^aches}}{97}{figure.caption.125}%
+\contentsline {figure}{\numberline {4.24}{\ignorespaces Journal d'audit d'une t\^ache --- Tra\c {c}abilit\'e des changements de statut et d'assignation}}{98}{figure.caption.126}%
+\contentsline {figure}{\numberline {4.25}{\ignorespaces Historique d'un projet --- Enregistrement des transitions de cycle de vie}}{98}{figure.caption.127}%
+\contentsline {figure}{\numberline {4.26}{\ignorespaces Historique d'une \'equipe --- Journal des modifications de composition et de statut}}{99}{figure.caption.128}%
+\contentsline {figure}{\numberline {4.27}{\ignorespaces Module de pilotage financier --- US09 : TJM, budget et suivi de rentabilit\'e}}{99}{figure.caption.129}%
+\contentsline {figure}{\numberline {4.28}{\ignorespaces Export du rapport financier --- Partage des donn\'ees de co\^ut TJM avec les \'equipes comptables}}{100}{figure.caption.130}%
+\contentsline {figure}{\numberline {4.29}{\ignorespaces Centre de Support Global --- US18 : Annuaire des tickets et suivi de statut}}{100}{figure.caption.131}%
+\contentsline {figure}{\numberline {4.30}{\ignorespaces Formulaire de soumission d'une nouvelle demande de support --- Cat\'egorisation et description}}{101}{figure.caption.132}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Diagramme de classe unifié — Convergence RH (R3), Pilotage (R2) et Moteur IA}}{104}{figure.caption.134}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces Diagramme de cas d'utilisation — Sprint 7 : Cong\'es et Intelligence Artificielle}}{106}{figure.caption.136}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Diagramme de s\'equence — Cycle de vie d'une demande avec expertise IA}}{107}{figure.caption.137}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Diagramme de cas d'utilisation — Sprint 8 : Campagnes et \'Evaluations SMART}}{108}{figure.caption.139}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Diagramme de s\'equence — Processus collaboratif d'\'evaluation et validation SMART}}{108}{figure.caption.140}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Diagramme de cas d'utilisation — Sprint 9 : Administration RH et Fiches D\'etaill\'ees}}{109}{figure.caption.142}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces Diagramme de s\'equence — Consultation 360 et export de la fiche collaborateur}}{110}{figure.caption.143}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces Tableau de bord de gestion des congés — US11 : Soldes, compteurs et onglets de navigation}}{111}{figure.caption.144}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces Modal de soumission d'une nouvelle demande de congé — Sélection du type et des dates}}{111}{figure.caption.145}%
+\contentsline {figure}{\numberline {5.10}{\ignorespaces Onglet « Mes Demandes » — Historique personnel des congés et statuts}}{112}{figure.caption.146}%
+\contentsline {figure}{\numberline {5.11}{\ignorespaces Calendrier d'\'equipe --- Synchronisation bidirectionnelle des t\^aches et des cong\'es accept\'es}}{112}{figure.caption.147}%
+\contentsline {figure}{\numberline {5.12}{\ignorespaces Panneau d'export du calendrier --- S\'election du scope, format et filtrage par plage de dates}}{113}{figure.caption.148}%
+\contentsline {figure}{\numberline {5.13}{\ignorespaces Rapport d'analyse IA de risque congé — Score d'impact projet et tâches critiques — US12}}{113}{figure.caption.149}%
+\contentsline {figure}{\numberline {5.14}{\ignorespaces Export Excel des demandes de cong\'e --- G\'en\'eration du rapport RH pour les \'equipes comptables}}{114}{figure.caption.150}%
+\contentsline {figure}{\numberline {5.15}{\ignorespaces Modal de création d'une campagne de performance — US14 : Initiation du cycle d'évaluation}}{115}{figure.caption.151}%
+\contentsline {figure}{\numberline {5.16}{\ignorespaces Fiche d'évaluation SMART personnelle — US14 : Objectifs, pondérations et auto-évaluation}}{115}{figure.caption.152}%
+\contentsline {figure}{\numberline {5.17}{\ignorespaces Tableau de suivi d'équipe — US13 : Statut des évaluations et progression des campagnes}}{116}{figure.caption.153}%
+\contentsline {figure}{\numberline {5.18}{\ignorespaces Historique des campagnes de performance — Archivage et analyse des cycles passés}}{116}{figure.caption.154}%
+\contentsline {figure}{\numberline {5.19}{\ignorespaces Export du rapport de performance --- Synth\`ese des scores et objectifs SMART par campagne}}{117}{figure.caption.155}%
+\contentsline {figure}{\numberline {5.20}{\ignorespaces Interface HR Management Central — Employee Leave Portfolio : Vue consolid\'ee des soldes et statuts RH}}{117}{figure.caption.156}%
+\contentsline {figure}{\numberline {5.21}{\ignorespaces Administration RH — Validation des fiches de performance et historique}}{118}{figure.caption.157}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Diagramme de classes — Intelligence Artificielle et Syst\`eme de Flux (Release 4)}}{121}{figure.caption.159}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Architecture du moteur SIMEG AI — Pipeline RAG multi-couches et Inférence Llama 3 via Groq}}{121}{figure.caption.160}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Diagramme de cas d'utilisation — Sprint 10 : SIMEG AI Conversationnel}}{122}{figure.caption.162}%
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Pipeline de g\'en\'eration RAG — Interaction SIMEG AI et Groq API}}{123}{figure.caption.163}%
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Diagramme de cas d'utilisation — Sprint 11 : Power BI et Messenger}}{124}{figure.caption.165}%
+\contentsline {figure}{\numberline {6.6}{\ignorespaces Flux de communication bidirectionnelle — WebSocket STOMP Messenger}}{124}{figure.caption.166}%
+\contentsline {figure}{\numberline {6.7}{\ignorespaces Diagramme de cas d'utilisation — Sprint 12 : Notifications Push et Tableau de Bord Exécutif}}{125}{figure.caption.168}%
+\contentsline {figure}{\numberline {6.8}{\ignorespaces Workflow de d\'eclenchement et de notification temps r\'eel transversale}}{126}{figure.caption.169}%
+\contentsline {figure}{\numberline {6.9}{\ignorespaces Assistant SIMEG AI — Panneau conversationnel RAG Llama 3 contextuel — US16}}{127}{figure.caption.170}%
+\contentsline {figure}{\numberline {6.10}{\ignorespaces Modélisation relationnelle Power BI --- Architecture en étoile optimisée pour le DirectQuery}}{128}{figure.caption.172}%
+\contentsline {figure}{\numberline {6.11}{\ignorespaces Dashboard Power BI : Page d'accueil (Home) — Hub d'introduction et portail de navigation}}{129}{figure.caption.175}%
+\contentsline {figure}{\numberline {6.12}{\ignorespaces Executive Overview Dashboard — Vision stratégique globale}}{129}{figure.caption.176}%
+\contentsline {figure}{\numberline {6.13}{\ignorespaces Project Performance Analytics — Efficacité opérationnelle}}{130}{figure.caption.177}%
+\contentsline {figure}{\numberline {6.14}{\ignorespaces HR \& People Dashboard — Gestion du Capital Humain}}{130}{figure.caption.178}%
+\contentsline {figure}{\numberline {6.15}{\ignorespaces Leave Requests Dashboard — Analyse de l'absentéisme}}{131}{figure.caption.179}%
+\contentsline {figure}{\numberline {6.16}{\ignorespaces SIMEG Messenger — US18 : Messagerie interne WebSocket STOMP et liste des conversations}}{132}{figure.caption.181}%
+\contentsline {figure}{\numberline {6.17}{\ignorespaces Présence temps réel — Statuts Online / Away / Offline dans l'organigramme et le Messenger}}{132}{figure.caption.182}%
+\contentsline {figure}{\numberline {6.18}{\ignorespaces Centre de notifications ouvert — US19 : Liste des événements avec badge et marquage lu}}{133}{figure.caption.183}%
+\contentsline {figure}{\numberline {6.19}{\ignorespaces Détail du centre de notifications — Types d'événements et navigation vers l'entité concernée}}{133}{figure.caption.184}%
+\contentsline {figure}{\numberline {6.20}{\ignorespaces Executive Command Center (Vue haut) — Indicateurs stratégiques temps réel et accès au Full Report Power BI}}{134}{figure.caption.185}%
+\contentsline {figure}{\numberline {6.21}{\ignorespaces Executive Command Center (Vue bas) — Gestion opérationnelle des tâches et échéances (\textit {Deadlines})}}{135}{figure.caption.186}%
+\contentsline {figure}{\numberline {6.22}{\ignorespaces Architecture de déploiement SIMEG — Services natifs Windows Server + Groq Cloud}}{137}{figure.caption.189}%
+\contentsline {figure}{\numberline {6.23}{\ignorespaces SIMEG en production — Page de connexion accessible via \texttt {http://10.6.140.123:8080}}}{138}{figure.caption.190}%

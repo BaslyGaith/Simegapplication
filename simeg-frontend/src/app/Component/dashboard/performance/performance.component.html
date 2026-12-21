@@ -122,7 +122,7 @@
                         <tfoot>
                             <tr>
                                 <td colspan="4" class="text-right"><strong>Total Weighting:</strong></td>
-                                <td [class.invalid]="totalWeighting !== 100"><strong>{{totalWeighting}}%</strong></td>
+                                <td [class.invalid]="totalWeighting !== 100" [class.over-limit]="totalWeighting > 100"><strong>{{totalWeighting}}%</strong></td>
                                 <td><strong>{{getFinalScore(myEvaluation)}} / 5</strong></td>
                                 <td colspan="2">
                                     <button mat-button color="primary" (click)="addObjectiveRow()"
@@ -137,10 +137,13 @@
 
                 <div class="actions-footer"
                     *ngIf="myEvaluation?.status !== 'SUBMITTED' && myEvaluation?.status !== 'VALIDATED_BY_N1' && myEvaluation?.status !== 'COMPLETED'">
-                    <span class="weighting-hint" *ngIf="!isWeightingValid">
+                    <span class="weighting-hint error" *ngIf="totalWeighting > 100">
+                        Total weighting is {{totalWeighting}}% — it cannot exceed 100%. Please reduce your values.
+                    </span>
+                    <span class="weighting-hint" *ngIf="totalWeighting <= 100 && !isWeightingValid">
                         Weighting totals {{totalWeighting}}%. It must be exactly 100% to submit.
                     </span>
-                    <button mat-stroked-button (click)="saveAsDraft()">Save as Draft</button>
+                    <button mat-stroked-button (click)="saveAsDraft()" [disabled]="totalWeighting > 100">Save as Draft</button>
                     <button mat-raised-button color="primary" (click)="submitForValidation()"
                         [disabled]="!isWeightingValid">
                         Submit to Manager
@@ -255,14 +258,23 @@
                                 <td>{{obj.kpi}}</td>
                                 <td>{{obj.timing}}</td>
                                 <td>{{obj.weighting}}%</td>
-                                <td>{{obj.employeeEvaluation}}</td>
+                                <td>{{obj.employeeEvaluation}}/5</td>
                                 <td>{{obj.employeeComment}}</td>
                             </tr>
                         </tbody>
                         <tfoot>
                             <tr>
-                                <td colspan="5" class="text-right"><strong>Final Score:</strong></td>
+                                <td colspan="4" class="text-right"><strong>Total Weighting:</strong></td>
+                                <td [class.invalid]="getReviewTotalWeighting() !== 100" [class.over-limit]="getReviewTotalWeighting() > 100">
+                                    <strong>{{getReviewTotalWeighting()}}%</strong>
+                                </td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="text-right"><strong>Final Score:</strong></td>
                                 <td><strong>{{getFinalScore(selectedUserEvaluation)}} / 5</strong></td>
+                                <td></td>
                                 <td></td>
                             </tr>
                         </tfoot>

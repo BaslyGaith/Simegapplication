@@ -44,8 +44,7 @@ public class SecurityConfiguration {
                                         // .oauth2Login(oauth2 -> oauth2.userInfoEndpoint(info ->
                                         // info.userService(customAzureService)))
                                         org.springframework.web.cors.CorsConfiguration config = new org.springframework.web.cors.CorsConfiguration();
-                                        config.setAllowedOrigins(java.util.Arrays.asList("http://localhost:4200",
-                                                        "http://localhost:4201"));
+                                        config.setAllowedOriginPatterns(java.util.Arrays.asList("*"));
                                         config.setAllowedMethods(java.util.Arrays.asList("GET", "POST", "PUT", "DELETE",
                                                         "PATCH", "OPTIONS"));
                                         config.setAllowedHeaders(java.util.Arrays.asList("*"));
@@ -162,6 +161,10 @@ public class SecurityConfiguration {
                                                 .authenticated()
 
                                                 .requestMatchers("/notifications/**")
+                                                .authenticated()
+
+                                                // AutoSOCUser Agent — Outlook Automation Emails
+                                                .requestMatchers("/v1/autosoc/**")
                                                 .authenticated()
 
                                                 .anyRequest()

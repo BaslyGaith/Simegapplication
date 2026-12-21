@@ -25,7 +25,8 @@ public class SimegApplication implements org.springframework.boot.CommandLineRun
             // supports plain ALTER)
             jdbcTemplate.execute("ALTER TABLE evaluation MODIFY COLUMN status VARCHAR(50)");
             jdbcTemplate.execute("ALTER TABLE evaluation MODIFY COLUMN type VARCHAR(50)");
-            System.out.println(">>> [AUTO-REPAIR] Evaluation table schema updated successfully.");
+            jdbcTemplate.execute("ALTER TABLE equipe MODIFY COLUMN status VARCHAR(50)");
+            System.out.println(">>> [AUTO-REPAIR] Schema updated successfully (Evaluation & Equipe).");
         } catch (Exception e) {
             System.out.println(">>> [AUTO-REPAIR] Note: Schema update skipped (already correct or table missing). "
                     + e.getMessage());

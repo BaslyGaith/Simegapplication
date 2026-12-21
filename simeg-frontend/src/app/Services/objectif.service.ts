@@ -7,7 +7,7 @@ import { Objectif } from '../Models/objectif';
     providedIn: 'root'
 })
 export class ObjectifService {
-    private apiUrl = 'http://localhost:8082/api/objectifs';
+    private apiUrl = '/api/objectifs';
 
     constructor(private http: HttpClient) { }
 

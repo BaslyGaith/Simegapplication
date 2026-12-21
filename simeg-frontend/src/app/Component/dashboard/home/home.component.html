@@ -126,8 +126,8 @@
                     <span class="pulse-ring"></span>
                     LIVE
                 </span>
-                <button class="exec-toggle-btn" (click)="togglePowerBI()" [class.is-active]="!showPowerBI">
-                    <mat-icon>{{showPowerBI ? 'bar_chart' : 'fullscreen_exit'}}</mat-icon>
+                <button class="exec-toggle-btn" (click)="togglePowerBI()" [class.is-active]="showPowerBI">
+                    <mat-icon>{{showPowerBI ? 'fullscreen_exit' : 'bar_chart'}}</mat-icon>
                     <span>{{showPowerBI ? 'Internal View' : 'Full Report'}}</span>
                 </button>
             </div>

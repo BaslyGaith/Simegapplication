@@ -260,9 +260,9 @@
               [ngClass]="'status-' + (todoData.status ? todoData.status.toLowerCase().replace(' ', '-') : 'open')"
               [disabled]="!canChangeStatus"
               [title]="canChangeStatus ? 'Change task status' : 'Only assignees or the creator can change the status'">
-              <option value="Open">To Do</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Resolved">Resolved</option>
+              <option value="OPEN">To Do</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="RESOLVED">Resolved</option>
             </select>
           </div>
 

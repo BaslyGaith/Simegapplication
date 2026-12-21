@@ -34,3 +34,28 @@ yarn-error.log*
 *.zip
 *.jar
 *.exe
+
+# ---- Secrets (ajout nettoyage) ----
+.env
+**/.env
+.env.*
+!.env.example
+**/application-local.properties
+simeg-frontend/src/environments/secrets.ts
+secrets.local.txt
+
+# ---- Outils Vermeg / SOC (ne pas publier) ----
+autosocuser/
+autosoc_agent/
+soc-n8n-agent/
+
+# ---- Scripts de captures avec identifiants ----
+take_*.js
+seed_*.js
+capture_*.js
+debug_ai.js
+final_ai_shots.js
+
+# ---- Fichiers locaux ----
+.claude/
+compile_log*.txt

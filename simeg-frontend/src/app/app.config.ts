@@ -36,7 +36,7 @@ export const appConfig: ApplicationConfig = {
     JwtModule.forRoot({
       config: {
         tokenGetter: tokenGetter,
-        allowedDomains: ["localhost:8082"],
+        allowedDomains: ["10.6.140.123", "localhost:8082"],
         //disallowedRoutes: ["http://example.com/examplebadroute/"],
       },
     }),

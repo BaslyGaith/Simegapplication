@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-const API_URL = 'http://localhost:8082/api/calendar-export';
+const API_URL = '/api/calendar-export';
 
 export interface TeamDTO {
     id: number;

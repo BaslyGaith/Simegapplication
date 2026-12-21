@@ -34,10 +34,10 @@ public class Objectif {
     @Builder.Default
     Integer progressPercentage = 0;
 
-    @Enumerated(EnumType.STRING)
+    @Column(length = 50)
     ObjectifStatus status;
 
-    @Enumerated(EnumType.STRING)
+    @Column(length = 50)
     ObjectifPriorite priorite;
 
     @ManyToOne

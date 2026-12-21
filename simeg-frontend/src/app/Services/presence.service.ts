@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DataService } from "./data.service";
 import { HttpClient } from "@angular/common/http";
 import { TokenStorageService } from "./token.service";
-const APIUrl = "http://localhost:8082/api/Presence";
+const APIUrl = "/api/Presence";
 
 @Injectable({
   providedIn: 'root'

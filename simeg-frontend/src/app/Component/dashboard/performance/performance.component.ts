@@ -93,6 +93,11 @@ export class PerformanceComponent implements OnInit {
         return Math.round(this.totalWeighting) === 100;
     }
 
+    getReviewTotalWeighting(): number {
+        if (!this.selectedUserEvaluation?.individualObjectives) return 0;
+        return this.selectedUserEvaluation.individualObjectives.reduce((sum, obj) => sum + (obj.weighting || 0), 0);
+    }
+
     constructor(
         private tokenService: TokenStorageService,
         private performanceService: PerformanceService,
@@ -226,6 +231,10 @@ export class PerformanceComponent implements OnInit {
 
     saveAsDraft(): void {
         if (!this.myEvaluation) return;
+        if (this.totalWeighting > 100) {
+            this.showError(`Total weighting is ${this.totalWeighting}%. It cannot exceed 100%.`);
+            return;
+        }
 
         this.myEvaluation.individualObjectives = this.objectives;
         this.performanceService.saveEvaluation(this.myEvaluation).subscribe(res => {

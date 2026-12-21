@@ -129,8 +129,8 @@ public class TacheController {
     public ResponseEntity<?> CreateTask(@PathVariable long idProject, @RequestBody Tache task) {
         try {
             log.info(">>> [API] CreateTask for project: {}", idProject);
-            // id is projectId
-            var projet = projetRepository.findById(idProject)
+            // id is projectId — use eager fetch to load team + members for permission check
+            var projet = projetRepository.findByIdWithTeamAndMembers(idProject)
                     .orElseThrow(() -> new RuntimeException("Project not found with ID: " + idProject));
             Tache tachein = new Tache();
             tachein.setPriority(task.getPriority());
@@ -197,6 +197,41 @@ public class TacheController {
                         .orElseThrow(() -> new RuntimeException("Creator not found"));
                 tachein.setSuperviser(creator);
                 tachein.setCreatedBy(creator);
+
+                // Permission Check: Member of the team can add task under the project
+                com.mission.simeg.Entites.Enum.TypeUser role = creator.getType();
+                boolean isAuthorized = false;
+
+                // 1. Elevated Global Roles
+                if (role == com.mission.simeg.Entites.Enum.TypeUser.ADMINISTRATEUR || 
+                    role == com.mission.simeg.Entites.Enum.TypeUser.DIRECTOR ||
+                    role == com.mission.simeg.Entites.Enum.TypeUser.RH ||
+                    role == com.mission.simeg.Entites.Enum.TypeUser.FINANCIAL) {
+                    isAuthorized = true;
+                }
+
+                // 2. Team-based check
+                if (!isAuthorized && projet.getTeam() != null) {
+                    com.mission.simeg.Entites.Equipe team = projet.getTeam();
+                    
+                    // Check if creator is Chef, Director or Member of the team
+                    if ((team.getChef() != null && team.getChef().getId().equals(creator.getId())) ||
+                        (team.getDirector() != null && team.getDirector().getId().equals(creator.getId()))) {
+                        isAuthorized = true;
+                    } else if (team.getMembres() != null) {
+                        isAuthorized = team.getMembres().stream()
+                                .anyMatch(m -> m.getId().equals(creator.getId()));
+                    }
+                }
+                
+                // 3. Fallback for Managers (Allow all managers to create tasks as per documentation)
+                if (!isAuthorized && role == com.mission.simeg.Entites.Enum.TypeUser.MANAGER) {
+                    isAuthorized = true;
+                }
+
+                if (!isAuthorized) {
+                    throw new RuntimeException("Access Denied: Only team members or project leaders can create tasks for this project.");
+                }
             }
 
             // Handle members and enforce team constraint
@@ -239,10 +274,16 @@ public class TacheController {
                 tachein.setMembres(new java.util.HashSet<>(membres));
             }
 
-            // Handle Participants
-            if (task.getParticipants() != null && !task.getParticipants().isEmpty()) {
                 java.util.List<com.mission.simeg.Entites.Utilisateur> participantsList = new java.util.ArrayList<>();
+                java.util.Set<Long> assigneeIds = tachein.getMembres() != null 
+                    ? tachein.getMembres().stream().map(com.mission.simeg.Entites.Utilisateur::getId).collect(java.util.stream.Collectors.toSet())
+                    : new java.util.HashSet<>();
+
                 for (com.mission.simeg.Entites.Utilisateur u : task.getParticipants()) {
+                    if (assigneeIds.contains(u.getId())) {
+                        log.info("Skipping participant {} as they are already an assignee", u.getEmail());
+                        continue;
+                    }
                     com.mission.simeg.Entites.Utilisateur fullUser = utilisateurRepository.findById(u.getId())
                             .orElseThrow(() -> new RuntimeException("User not found: " + u.getId()));
 
@@ -255,7 +296,6 @@ public class TacheController {
                     participantsList.add(fullUser);
                 }
                 tachein.setParticipants(new java.util.HashSet<>(participantsList));
-            }
 
             // Use service layer which includes date validation
             todosService.addTache(tachein);
@@ -449,7 +489,7 @@ public class TacheController {
                 }
                 existingTask.getSousTaches().clear();
                 existingTask.getSousTaches().addAll(updatedSubtasks);
-                
+
                 // Automatic progress calculation based on subtasks
                 if (!updatedSubtasks.isEmpty()) {
                     long checkedCount = updatedSubtasks.stream().filter(SousTache::isChecked).count();
@@ -520,7 +560,14 @@ public class TacheController {
             // --- Update Participants ---
             if (todo.getParticipants() != null) {
                 java.util.Set<Utilisateur> newParticipants = new java.util.HashSet<>();
+                java.util.Set<Long> assigneeIds = existingTask.getMembres() != null 
+                    ? existingTask.getMembres().stream().map(Utilisateur::getId).collect(Collectors.toSet())
+                    : new HashSet<>();
+
                 for (Utilisateur u : todo.getParticipants()) {
+                    if (assigneeIds.contains(u.getId())) {
+                        continue; // Skip if already an assignee
+                    }
                     Utilisateur fullUser = utilisateurRepository.findById(u.getId())
                             .orElseThrow(() -> new RuntimeException("Participant not found: " + u.getId()));
 
@@ -552,11 +599,48 @@ public class TacheController {
             response.put("dateFin", existingTask.getDateFin() != null ? existingTask.getDateFin().toString() : null);
             response.put("updatedAt", LocalDateTime.now().toString());
 
-            // Add project info
+            // Add project info with team for frontend role management
             if (existingTask.getProjet() != null) {
                 Map<String, Object> pMap = new HashMap<>();
                 pMap.put("id", existingTask.getProjet().getId());
                 pMap.put("projectName", existingTask.getProjet().getProjectName());
+                
+                if (existingTask.getProjet().getTeam() != null) {
+                    com.mission.simeg.Entites.Equipe team = existingTask.getProjet().getTeam();
+                    Map<String, Object> tMap = new HashMap<>();
+                    tMap.put("id", team.getId());
+                    tMap.put("nom", team.getNom());
+                    
+                    // Add team members for the assignee search list
+                    if (team.getMembres() != null) {
+                        List<Map<String, Object>> tmList = team.getMembres().stream().map(m -> {
+                            Map<String, Object> mm = new HashMap<>();
+                            mm.put("id", m.getId());
+                            mm.put("prenom", m.getPrenom());
+                            mm.put("nom", m.getNom());
+                            return mm;
+                        }).collect(Collectors.toList());
+                        tMap.put("membres", tmList);
+                    }
+                    
+                    if (team.getChef() != null) {
+                        Map<String, Object> cMap = new HashMap<>();
+                        cMap.put("id", team.getChef().getId());
+                        cMap.put("prenom", team.getChef().getPrenom());
+                        cMap.put("nom", team.getChef().getNom());
+                        tMap.put("chef", cMap);
+                    }
+                    
+                    if (team.getDirector() != null) {
+                        Map<String, Object> dMap = new HashMap<>();
+                        dMap.put("id", team.getDirector().getId());
+                        dMap.put("prenom", team.getDirector().getPrenom());
+                        dMap.put("nom", team.getDirector().getNom());
+                        tMap.put("director", dMap);
+                    }
+                    
+                    pMap.put("team", tMap);
+                }
                 response.put("projet", pMap);
             }
 
@@ -729,20 +813,22 @@ public class TacheController {
                             .map(com.mission.simeg.Entites.Utilisateur::getId)
                             .collect(java.util.stream.Collectors.toSet())
                     : new java.util.HashSet<>();
-                    
+
             // Check Removals
             for (Long oldId : oldIds) {
                 if (updatedTask.getMembres().stream().noneMatch(um -> um.getId() == oldId)) {
                     com.mission.simeg.Entites.Utilisateur oldU = utilisateurRepository.findById(oldId).orElse(null);
                     if (oldU != null) {
-                        String desc = "Task '" + existingTask.getNom() + "' unassigned from " + oldU.getPrenom() + " " + oldU.getNom();
+                        String desc = "Task '" + existingTask.getNom() + "' unassigned from " + oldU.getPrenom() + " "
+                                + oldU.getNom();
                         saveProjectHistory(existingTask.getProjet(),
                                 com.mission.simeg.Entites.Enum.TypeHistoriqueProjet.T_ASSIGN, desc, actorName);
                         saveTacheHistory(existingTask, "Unassigned", desc, actorUser);
-                        
+
                         // NOTIFICATION
                         notificationService.createNotification(oldId,
-                                        "Task '" + existingTask.getNom() + "' has been reassigned to another team member", "TASK");
+                                "Task '" + existingTask.getNom() + "' has been reassigned to another team member",
+                                "TASK");
                     }
                 }
             }
@@ -761,10 +847,10 @@ public class TacheController {
                     saveProjectHistory(existingTask.getProjet(),
                             com.mission.simeg.Entites.Enum.TypeHistoriqueProjet.T_ASSIGN, desc, actorName);
                     saveTacheHistory(existingTask, "Assignment", desc, actorUser);
-                    
+
                     // NOTIFICATION
                     notificationService.createNotification(u.getId(),
-                                    "You have been assigned to task '" + existingTask.getNom() + "'", "TASK");
+                            "You have been assigned to task '" + existingTask.getNom() + "'", "TASK");
                 }
             }
         }
@@ -790,10 +876,10 @@ public class TacheController {
                     saveProjectHistory(existingTask.getProjet(),
                             com.mission.simeg.Entites.Enum.TypeHistoriqueProjet.T_PARTICI, desc, actorName);
                     saveTacheHistory(existingTask, "Participant Added", desc, actorUser);
-                    
+
                     // NOTIFICATION
                     notificationService.createNotification(u.getId(),
-                                    "You are added as a participant to task '" + existingTask.getNom() + "'", "TASK");
+                            "You are added as a participant to task '" + existingTask.getNom() + "'", "TASK");
                 }
             }
         }
@@ -846,8 +932,8 @@ public class TacheController {
                 .modifiedAt(LocalDateTime.now())
                 .build();
         history = tacheHistoryRepository.save(history);
-        
-        // Ensure the history shows up immediately in the response 
+
+        // Ensure the history shows up immediately in the response
         if (tache.getHistorique() != null) {
             tache.getHistorique().add(history);
         }
@@ -855,7 +941,11 @@ public class TacheController {
 
     @GetMapping(path = "/participant/{userId}")
     public List<Tache> getTasksByParticipantId(@PathVariable long userId) {
-        return todosRepository.findTacheByParticipantsId(userId);
+        List<Tache> tasks = todosRepository.findTacheByParticipantsId(userId);
+        // Exclude tasks where the user is already an assignee (primary member)
+        return tasks.stream()
+                .filter(t -> t.getMembres() == null || t.getMembres().stream().noneMatch(m -> m.getId().equals(userId)))
+                .collect(Collectors.toList());
     }
 
     // Delete Skill Based on it's id

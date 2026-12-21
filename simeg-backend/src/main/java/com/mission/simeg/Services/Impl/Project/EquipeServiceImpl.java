@@ -87,16 +87,24 @@ public class EquipeServiceImpl implements EquipeService {
     @Override
     @org.springframework.transaction.annotation.Transactional
     public void updateEquipe(Long teamId, Equipe team) {
-        System.out.println(">>> DEBUG: Updating team " + teamId);
-        System.out.println(">>> DEBUG: Incoming team data: " + team);
-        System.out.println(">>> DEBUG: Incoming status: " + team.getStatus());
+        log.info(">>> [TEAM UPDATE] Updating team ID: {}", teamId);
 
-        Equipe updateTeam = teamRepository.findById(teamId).orElseThrow(() -> new RuntimeException("Team not found"));
+        Equipe updateTeam = teamRepository.findById(teamId)
+                .orElseThrow(() -> new RuntimeException("Team not found"));
+        
         updateTeam.setNom(team.getNom());
-        updateTeam.setChef(team.getChef());
         updateTeam.setDomaine(team.getDomaine());
+        updateTeam.setDepartement(team.getDepartement());
 
-        if (team.getDirector() != null) {
+        // Handle Manager (Chef) Update
+        if (team.getChef() != null) {
+            Utilisateur newChef = utilisateurRepository.findById(team.getChef().getId())
+                    .orElseThrow(() -> new RuntimeException("Manager not found"));
+            updateTeam.setChef(newChef);
+        }
+
+        // Handle Director Update
+        if (team.getDirector() != null && team.getDirector().getId() != null && team.getDirector().getId() != 0) {
             Utilisateur newDirector = utilisateurRepository.findById(team.getDirector().getId())
                     .orElseThrow(() -> new RuntimeException("Director not found"));
 
@@ -104,16 +112,9 @@ public class EquipeServiceImpl implements EquipeService {
                 throw new RuntimeException("Cannot assign inactive director");
             }
 
-            // If the user is not an Admin, ensure they have Director role (optional based
-            // on requirement, but consistent with addEquipe)
+            // Ensure correct role
             if (newDirector.getType() != com.mission.simeg.Entites.Enum.TypeUser.ADMINISTRATEUR &&
                     newDirector.getType() != com.mission.simeg.Entites.Enum.TypeUser.DIRECTOR) {
-                // Optionally upgrade them or just allow valid roles.
-                // User request: "it could be admin or director role".
-                // Let's assume the frontend filters users, but we should safeguard or
-                // autoupgrade.
-                // In addEquipe we autoupgrade. Let's do it here too for consistency if they
-                // pick a Manager.
                 newDirector.setType(com.mission.simeg.Entites.Enum.TypeUser.DIRECTOR);
                 utilisateurRepository.save(newDirector);
             }
@@ -121,102 +122,79 @@ public class EquipeServiceImpl implements EquipeService {
             updateTeam.setDirector(newDirector);
         }
 
+        // Handle Status Change and Cascading Effects
         if (team.getStatus() != null) {
-            System.out.println(">>> DEBUG: Updating status to: " + team.getStatus());
-            updateTeam.setStatus(team.getStatus());
+            com.mission.simeg.Entites.Enum.EquipeStatus oldStatus = updateTeam.getStatus();
+            com.mission.simeg.Entites.Enum.EquipeStatus newStatus = team.getStatus();
+            
+            if (oldStatus != newStatus) {
+                // Prevent deactivating core teams
+                String name = updateTeam.getNom();
+                String domaine = updateTeam.getDomaine();
+                boolean isCoreTeam = (name.equals("IT Support Team") || name.equals("Administrator Team") || name.equals("RH Team"))
+                        && "General".equalsIgnoreCase(domaine);
 
-            // If team becomes inactive, set active projects to suspended/on-hold
-            if ("INACTIVE".equalsIgnoreCase(team.getStatus()) || "Desactivated".equalsIgnoreCase(team.getStatus())) {
-                System.out.println(">>> DEBUG: Team designated INACTIVE/Desactivated. Fetching associated projects...");
+                if (isCoreTeam && newStatus != com.mission.simeg.Entites.Enum.EquipeStatus.ACTIVE) {
+                    log.warn("Attempt to deactivate core team: {}", name);
+                    throw new RuntimeException("These core teams cannot be deactivated.");
+                }
 
-                // Fetch projects explicitly via Repository to avoid any lazy loading/cache
-                // issues
-                List<Projet> projects = projectRepository.findByTeamId(teamId);
+                log.info(">>> [STATUS TRANSITION] Team {}: {} -> {}", updateTeam.getNom(), oldStatus, newStatus);
+                updateTeam.setStatus(newStatus);
 
-                if (projects != null && !projects.isEmpty()) {
-                    System.out.println(">>> DEBUG: Found " + projects.size() + " projects associated with team.");
-                    for (Projet p : projects) {
-                        System.out.println(">>> DEBUG: Processing project: " + p.getProjectName() + " (Status: "
-                                + p.getStatus() + ")");
+                // If team becomes INACTIVE or DISSOLVED, suspend projects
+                if (com.mission.simeg.Entites.Enum.EquipeStatus.INACTIVE.equals(newStatus) 
+                        || com.mission.simeg.Entites.Enum.EquipeStatus.DISSOLVED.equals(newStatus)) {
+                    
+                    List<Projet> projects = projectRepository.findByTeamId(teamId);
+                    if (projects != null) {
+                        for (Projet p : projects) {
+                            String pStatus = p.getStatus() != null ? p.getStatus().name() : "";
+                            // Suspend only active/open projects
+                            if (!"RESOLVED".equals(pStatus) && !"CLOSED".equals(pStatus) && !"ON_HOLD".equals(pStatus)) {
+                                log.info("Suspending project {} due to team deactivation", p.getProjectName());
+                                p.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ON_HOLD);
+                                projectRepository.save(p);
 
-                        String pStatus = p.getStatus() != null ? p.getStatus().toUpperCase() : "";
-
-                        // If project is not already done/resolved/closed
-                        if (!"RESOLVED".equals(pStatus) && !"CLOSED".equals(pStatus)
-                                && !"ON_HOLD".equals(pStatus)) {
-                            System.out.println(
-                                    ">>> DEBUG: Project " + p.getProjectName() + " is active. Setting to ON_HOLD.");
-                            p.setStatus("ON_HOLD");
-                            projectRepository.save(p);
-                            System.out.println(">>> DEBUG: Project saved.");
-
-                            // Notify Director of the project team
-                            Utilisateur director = updateTeam.getDirector();
-                            String msg = "URGENT: Team " + updateTeam.getNom() + " is now INACTIVE. Project "
-                                    + p.getProjectName() + " has been put ON HOLD.";
-
-                            if (director != null) {
-                                System.out.println(">>> DEBUG: Notifying Director: " + director.getEmail());
-                                notificationService.createNotification(
-                                        director.getId(),
-                                        msg,
-                                        "PROJECT");
-                            } else {
-                                System.out.println(">>> DEBUG: No Director found for team to notify.");
+                                // Notifications
+                                String msg = "Team " + updateTeam.getNom() + " is now " + newStatus + ". Project "
+                                        + p.getProjectName() + " has been put ON HOLD.";
+                                notifyStakeholders(updateTeam, p, msg);
                             }
-
-                            // Notify Project Manager (Chef)
-                            Utilisateur chef = updateTeam.getChef();
-                            if (chef != null) {
-                                System.out.println(">>> DEBUG: Notifying Project Manager: " + chef.getEmail());
-                                notificationService.createNotification(
-                                        chef.getId(),
-                                        msg,
-                                        "PROJECT");
-                            }
-
-                            // Notify Administrators
-                            System.out.println(">>> DEBUG: Notifying Administrators.");
-                            notificationService.notifyAdmins(msg, "PROJECT");
-
-                            // Notify Supervisors of Team Members
-                            if (updateTeam.getMembres() != null) {
-                                for (Utilisateur member : updateTeam.getMembres()) {
-                                    notificationService.notifySupervisor(member, "Team " + updateTeam.getNom()
-                                            + " (containing your member " + member.getPrenom() + ") is now INACTIVE.",
-                                            "TEAM");
-                                }
-                            }
-                        } else {
-                            System.out.println(">>> DEBUG: Project " + p.getProjectName() + " status '" + pStatus
-                                    + "' does not require update.");
                         }
                     }
-                } else {
-                    System.out.println(">>> DEBUG: No projects found for this team via Repository.");
-                }
-            } else if ("ACTIVE".equalsIgnoreCase(team.getStatus()) || "Activated".equalsIgnoreCase(team.getStatus())) {
-                // Reactivation Logic
-                List<Projet> projects = projectRepository.findByTeamId(teamId);
-                if (projects != null) {
-                    for (Projet p : projects) {
-                        String pStatus = p.getStatus() != null ? p.getStatus().toUpperCase() : "";
-                        if ("ON_HOLD".equals(pStatus) || "INACTIVE".equals(pStatus)) {
-                            p.setStatus("ACTIVE");
-                            projectRepository.save(p);
+                } else if (com.mission.simeg.Entites.Enum.EquipeStatus.ACTIVE.equals(newStatus)) {
+                    // Reactivate projects that were on hold
+                    List<Projet> projects = projectRepository.findByTeamId(teamId);
+                    if (projects != null) {
+                        for (Projet p : projects) {
+                            if (com.mission.simeg.Entites.Enum.ProjetStatus.ON_HOLD.equals(p.getStatus())) {
+                                log.info("Reactivating project {}", p.getProjectName());
+                                p.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ACTIVE);
+                                projectRepository.save(p);
+                            }
                         }
                     }
                 }
             }
-        } else
-
-        {
-            System.out.println(">>> DEBUG: Status is null, preserving existing status: " + updateTeam.getStatus());
         }
 
-        teamRepository.save(updateTeam); // Save the updated team
-
+        teamRepository.save(updateTeam);
         saveHistory(updateTeam, TypeHistoriqueEquipe.MODIFICATION, "Team Updated", getCurrentUserName());
+    }
+
+    private void notifyStakeholders(Equipe team, Projet project, String message) {
+        try {
+            if (team.getDirector() != null) {
+                notificationService.createNotification(team.getDirector().getId(), message, "PROJECT");
+            }
+            if (team.getChef() != null) {
+                notificationService.createNotification(team.getChef().getId(), message, "PROJECT");
+            }
+            notificationService.notifyAdmins(message, "PROJECT");
+        } catch (Exception e) {
+            log.error("Failed to send stakeholders notifications: {}", e.getMessage());
+        }
     }
 
     @Override
@@ -254,22 +232,6 @@ public class EquipeServiceImpl implements EquipeService {
                 .filter(t -> !t.isDeleted())
                 .collect(Collectors.toList());
         for (Equipe team : teams) {
-            // Check if projects list is populated correctly (lazy loading might affect
-            // serialisation if not handled)
-            // But with EAGER fetch it should be fine.
-            // Breaking circular reference for JSON response is usually handled by Jackson
-            // annotations
-            // or DTO mapping. The previous code manually set team.projets elements' team to
-            // null?
-            // "el.setTeam(null)" in list iteration modifies the in-memory object, harmless
-            // for DB if not saved
-            // but necessary for JSON recursion prevention if @JsonIgnoreProperties isn't
-            // enough.
-            if (team.getProjets() != null) {
-                team.getProjets().forEach((el) -> {
-                    el.setTeam(null);
-                });
-            }
             populateTeamImages(team);
         }
         return teams;
@@ -287,13 +249,7 @@ public class EquipeServiceImpl implements EquipeService {
         List<Equipe> matchingTeams = new ArrayList<>();
         List<Equipe> teams = teamRepository.findAll();
         for (Equipe team : teams) {
-            // Replaced contains() with stream checking IDs to fix bug
             if (team.getMembres().stream().anyMatch(u -> u.getId().equals(userId))) {
-                if (team.getProjets() != null) {
-                    team.getProjets().forEach((el) -> {
-                        el.setTeam(null);
-                    });
-                }
                 matchingTeams.add(team);
             }
         }
@@ -353,16 +309,23 @@ public class EquipeServiceImpl implements EquipeService {
 
     @Override
     public List<Utilisateur> getAllUsers() {
-        return utilisateurRepository.findAll();
+        return utilisateurRepository.findAll().stream()
+                .filter(Utilisateur::isStatus)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<Projet> getAllProjects() {
-        return projectRepository.findByTeamIsNull();
+        return projectRepository.findAll().stream()
+                .filter(p -> p.getTeam() == null || p.getStatus() == com.mission.simeg.Entites.Enum.ProjetStatus.OPEN)
+                .collect(Collectors.toList());
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void AddUser(Long teamId, Long userId) {
+        log.info(">>> [TEAM UPDATE] Adding user {} to team {}", userId, teamId);
+
         Utilisateur user = utilisateurRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User not found with ID: " + userId));
 
@@ -370,28 +333,35 @@ public class EquipeServiceImpl implements EquipeService {
             throw new RuntimeException("Cannot add inactive user to team: " + user.getPrenom() + " " + user.getNom());
         }
 
-        // Check if user is already in a team
-        // Check removed to allow multiple team memberships
-
         Equipe team = teamRepository.findById(teamId)
                 .orElseThrow(() -> new RuntimeException("Team not found with ID: " + teamId));
 
+        boolean alreadyMember = team.getMembres().stream()
+                .anyMatch(m -> m.getId().equals(userId));
+
+        if (alreadyMember) {
+            log.warn("User {} is already a member of team {}", user.getEmail(), team.getNom());
+            throw new RuntimeException("User is already a member of this team.");
+        }
+
         team.addMembre(user);
-        System.out.println("this is the user" + user);
+        log.info("User {} added to team members list", user.getEmail());
+
         teamRepository.save(team);
+        log.info("Team {} saved successfully", team.getNom());
+
         saveHistory(team, TypeHistoriqueEquipe.ADDUSER,
                 "User Added: " + user.getEmail(), getCurrentUserName());
 
-        // Notify User
-        if (notificationService.getSettings(user.getId()).isTeamNotificationsEnabled()) {
-            notificationService.createNotification(user.getId(), "You have been added to the team: " + team.getNom(),
-                    "TEAM");
-        } else {
-            System.out.println(
-                    "DEBUG: Notification suppressed for user " + user.getId() + " (Team added) due to preferences.");
+        try {
+            if (notificationService.getSettings(user.getId()).isTeamNotificationsEnabled()) {
+                notificationService.createNotification(user.getId(), "You have been added to the team: " + team.getNom(),
+                        "TEAM");
+            }
+        } catch (Exception e) {
+            log.error("Failed to notify user: {}", e.getMessage());
         }
 
-        // Notify Project Manager (Chef)
         if (team.getChef() != null) {
             notificationService.createNotification(team.getChef().getId(),
                     "User " + user.getPrenom() + " " + user.getNom() + " has been added to your team '" + team.getNom()
@@ -399,7 +369,6 @@ public class EquipeServiceImpl implements EquipeService {
                     "TEAM");
         }
 
-        // Notify Director
         if (team.getDirector() != null) {
             notificationService.createNotification(team.getDirector().getId(),
                     "User " + user.getPrenom() + " " + user.getNom() + " has been added to your team '" + team.getNom()
@@ -407,13 +376,16 @@ public class EquipeServiceImpl implements EquipeService {
                     "TEAM");
         }
 
-        // Notify RH
-        List<Utilisateur> rhUsers = utilisateurRepository.findByType(com.mission.simeg.Entites.Enum.TypeUser.RH);
-        for (Utilisateur rh : rhUsers) {
-            notificationService.createNotification(rh.getId(),
-                    "User " + user.getPrenom() + " " + user.getNom() + " has been added to team '" + team.getNom()
-                            + "'",
-                    "TEAM");
+        try {
+            List<Utilisateur> rhUsers = utilisateurRepository.findByType(com.mission.simeg.Entites.Enum.TypeUser.RH);
+            for (Utilisateur rh : rhUsers) {
+                notificationService.createNotification(rh.getId(),
+                        "User " + user.getPrenom() + " " + user.getNom() + " has been added to team '" + team.getNom()
+                                + "'",
+                        "TEAM");
+            }
+        } catch (Exception e) {
+            log.error("Failed to notify RH: {}", e.getMessage());
         }
     }
 
@@ -429,7 +401,6 @@ public class EquipeServiceImpl implements EquipeService {
         saveHistory(team, TypeHistoriqueEquipe.DELETEUSER,
                 "User Removed: " + user.getEmail(), getCurrentUserName());
 
-        // Notify Project Manager (Chef)
         if (team.getChef() != null) {
             notificationService.createNotification(team.getChef().getId(),
                     "User " + user.getPrenom() + " " + user.getNom() + " has been removed from your team '"
@@ -437,7 +408,6 @@ public class EquipeServiceImpl implements EquipeService {
                     "TEAM");
         }
 
-        // Notify Director
         if (team.getDirector() != null) {
             notificationService.createNotification(team.getDirector().getId(),
                     "User " + user.getPrenom() + " " + user.getNom() + " has been removed from your team '"
@@ -445,7 +415,6 @@ public class EquipeServiceImpl implements EquipeService {
                     "TEAM");
         }
 
-        // Notify RH
         List<Utilisateur> rhUsers = utilisateurRepository.findByType(com.mission.simeg.Entites.Enum.TypeUser.RH);
         for (Utilisateur rh : rhUsers) {
             notificationService.createNotification(rh.getId(),
@@ -462,22 +431,16 @@ public class EquipeServiceImpl implements EquipeService {
         Projet project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new RuntimeException("Project not found with ID: " + projectId));
 
-        project.setTeam(team); // Update owner side
+        project.setTeam(team); 
 
-        // Logic for Project Status based on Team Status
-        if ("INACTIVE".equalsIgnoreCase(team.getStatus()) || "Desactivated".equalsIgnoreCase(team.getStatus())) {
-            project.setStatus("ON_HOLD");
+        if (com.mission.simeg.Entites.Enum.EquipeStatus.INACTIVE.equals(team.getStatus()) 
+                || com.mission.simeg.Entites.Enum.EquipeStatus.DISSOLVED.equals(team.getStatus())) {
+            project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ON_HOLD);
         } else {
-            project.setStatus("ACTIVE");
+            project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.ACTIVE);
         }
 
         projectRepository.save(project);
-
-        // No need to team.addProject() if fetching is done from DB next time, but for
-        // current instance consistency:
-        // team.addProject(project);
-        // teamRepository.save(team); // inverse side save not needed for relation, but
-        // maybe for history?
 
         saveHistory(team, TypeHistoriqueEquipe.ADDRPROJECT,
                 "Project Added: " + project.getProjectName(), getCurrentUserName());
@@ -557,9 +520,9 @@ public class EquipeServiceImpl implements EquipeService {
         project.setTeam(null); // Update owner side
 
         // If unassigned, set status to OPEN (unless it was already completed/closed)
-        String pStatus = project.getStatus() != null ? project.getStatus() : "";
+        String pStatus = project.getStatus() != null ? project.getStatus().name() : "";
         if (!"CLOSED".equalsIgnoreCase(pStatus)) {
-            project.setStatus("OPEN");
+            project.setStatus(com.mission.simeg.Entites.Enum.ProjetStatus.OPEN);
         }
 
         projectRepository.save(project);
@@ -673,14 +636,14 @@ public class EquipeServiceImpl implements EquipeService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         List<com.mission.simeg.Entites.Tache> tasks = new ArrayList<>();
 
-        System.out.println("=== GET TASKS BY ROLE DEBUG ===");
-        System.out.println("User ID: " + userId);
-        System.out.println("User: " + user.getPrenom() + " " + user.getNom());
-        System.out.println("User Type: " + user.getType());
+        log.debug("=== GET TASKS BY ROLE DEBUG ===");
+        log.debug("User ID: {}", userId);
+        log.debug("User: {} {}", user.getPrenom(), user.getNom());
+        log.debug("User Type: {}", user.getType());
 
         if (user.getType() == com.mission.simeg.Entites.Enum.TypeUser.ADMINISTRATEUR ||
                 user.getEmail().equals("diectorprincipal@gmail.com")) {
-            System.out.println("User is ADMIN - returning all tasks");
+            log.debug("User is ADMIN - returning all tasks");
             return tacheRepository.findAll();
         }
 
@@ -688,7 +651,7 @@ public class EquipeServiceImpl implements EquipeService {
             List<Equipe> teams = teamRepository.findAll().stream()
                     .filter(t -> t.getDirector() != null && t.getDirector().getId() == userId)
                     .collect(Collectors.toList());
-            System.out.println("User is DIRECTOR - found " + teams.size() + " teams");
+            log.debug("User is DIRECTOR - found {} teams", teams.size());
 
             for (Equipe team : teams) {
                 team.getProjets().forEach(p -> tasks.addAll(p.getTaches()));
@@ -699,7 +662,7 @@ public class EquipeServiceImpl implements EquipeService {
             List<Equipe> teams = teamRepository.findAll().stream()
                     .filter(t -> t.getChef() != null && t.getChef().getId() == userId)
                     .collect(Collectors.toList());
-            System.out.println("User is MANAGER - found " + teams.size() + " teams");
+            log.debug("User is MANAGER - found {} teams", teams.size());
             for (Equipe team : teams) {
                 team.getProjets().forEach(p -> tasks.addAll(p.getTaches()));
             }
@@ -710,10 +673,13 @@ public class EquipeServiceImpl implements EquipeService {
         // assignees,
         // as those have dedicated views (Task Requests) or are project-level.
         List<com.mission.simeg.Entites.Tache> personalTasks = tacheRepository.findTacheByMembresId(userId);
+        List<com.mission.simeg.Entites.Tache> participantTasks = tacheRepository.findTacheByParticipantsId(userId);
 
         log.debug("Personal tasks assigned to user: {}", personalTasks.size());
+        log.debug("Participant tasks for user: {}", participantTasks.size());
 
         tasks.addAll(personalTasks);
+        tasks.addAll(participantTasks);
 
         log.debug("Total tasks returned: {}", tasks.size());
         log.debug("==============================");

@@ -22,6 +22,9 @@ public class EvaluationServiceImpl implements EvaluationService {
 
     @Override
     public Evaluation createEvaluation(Evaluation evaluation) {
+        if (evaluation.getIndividualObjectives() != null) {
+            evaluation.getIndividualObjectives().forEach(obj -> obj.setEvaluation(evaluation));
+        }
         return evaluationRepository.save(evaluation);
     }
 

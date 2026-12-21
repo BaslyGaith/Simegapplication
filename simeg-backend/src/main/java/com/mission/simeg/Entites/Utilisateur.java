@@ -23,7 +23,7 @@ import java.util.List;
 @Builder
 @EqualsAndHashCode
 @FieldDefaults(level = AccessLevel.PRIVATE)
-
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Utilisateur implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,7 +34,7 @@ public class Utilisateur implements UserDetails {
     String password;
     String Poste;
     boolean status;
-    @Enumerated(EnumType.STRING)
+    @Column(length = 50)
     TypeUser type;
 
     String departement; // Added field for Department
@@ -50,6 +50,11 @@ public class Utilisateur implements UserDetails {
     Double annualLeaveBalance = 22.0;
     @Builder.Default
     Double sickLeaveBalance = 10.0;
+
+    @JsonIgnore
+    String passwordResetToken;
+    @JsonIgnore
+    java.time.LocalDateTime passwordResetTokenExpiry;
 
     @ManyToMany(mappedBy = "membres")
     @JsonIgnore
@@ -128,6 +133,7 @@ public class Utilisateur implements UserDetails {
     }
 
     @Override
+    @JsonIgnore
     public String getUsername() {
         return email;
     }

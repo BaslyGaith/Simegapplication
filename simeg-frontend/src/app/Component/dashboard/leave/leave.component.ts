@@ -506,7 +506,7 @@ export class LeaveComponent implements OnInit {
 
     getAttachmentUrl(path: string | undefined, download: boolean = false): string {
         if (!path) return '';
-        const baseUrl = `http://localhost:8082/api${path}`;
+        const baseUrl = `/api${path}`;
         return download ? `${baseUrl}?download=true` : baseUrl;
     }
 

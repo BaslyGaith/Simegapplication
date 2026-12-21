@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CashCopy AI — Instant Sales Copy Generator</title>
+    <meta name="description" content="Generate high-converting sales copy, ad scripts, email sequences and social media hooks in seconds with AI.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- jsPDF for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-brand">
+            <span class="brand-icon">⚡</span>
+            <span class="brand-text">CashCopy<span class="brand-ai">AI</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="#generator" class="nav-link">Generator</a>
+            <a href="#pricing" class="nav-link">Pricing</a>
+            <div class="usage-counter" id="usageCounter">
+                <span class="counter-dot"></span>
+                <span id="remainingCount">3</span>/3 free today
+            </div>
+            <a href="/api/auth/whop/login" class="nav-link login-btn" style="background: rgba(124, 58, 237, 0.2); padding: 6px 14px; border-radius: 20px; color: var(--accent-3); font-weight: 600; text-decoration: none; border: 1px solid rgba(124, 58, 237, 0.25);">Login with Whop</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-badge">
+            <span class="badge-dot"></span>
+            Powered by AI · Llama 3
+        </div>
+        <h1 class="hero-title">
+            Write <span class="gradient-text">Sales Copy</span><br>
+            That <span class="gradient-text-2">Prints Money</span>
+        </h1>
+        <p class="hero-subtitle">
+            Enter your product. Get instant Facebook ads, emails, hooks & video scripts.<br>
+            <strong>No writing skills needed.</strong> Just click generate.
+        </p>
+        <a href="#generator" class="hero-cta">
+            <span>Start Generating Free</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <div class="hero-stats">
+            <div class="stat">
+                <span class="stat-number">10K+</span>
+                <span class="stat-label">Copies Generated</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+                <span class="stat-number">4.9★</span>
+                <span class="stat-label">User Rating</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat">
+                <span class="stat-number">< 10s</span>
+                <span class="stat-label">Generation Time</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Generator Section -->
+    <section class="generator-section" id="generator">
+        <div class="section-header">
+            <h2 class="section-title">The Generator</h2>
+            <p class="section-subtitle">Fill in 3 fields. Get 4 types of sales copy instantly.</p>
+        </div>
+
+        <div class="generator-container">
+            <!-- Input Card -->
+            <div class="input-card glass-card">
+                <div class="card-header">
+                    <span class="card-icon">🎯</span>
+                    <h3>Your Product Info</h3>
+                </div>
+                <div class="form-group">
+                    <label for="productName">Product / Service Name</label>
+                    <input type="text" id="productName" placeholder="e.g. FitCoach Pro, Email Mastery Course..." autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Short Description</label>
+                    <textarea id="productDescription" rows="3" placeholder="e.g. An online fitness coaching program that helps busy professionals lose weight in 12 weeks..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="targetAudience">Target Audience</label>
+                    <input type="text" id="targetAudience" placeholder="e.g. Busy professionals aged 25-40, entrepreneurs, students..." autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="copyTone">Tone of Voice 👑</label>
+                    <select id="copyTone" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-sm); color: var(--text-primary); font-family: var(--font-main); font-size: 0.95rem; outline: none; appearance: none;">
+                        <option value="aggressive" style="background: var(--bg-secondary); color: white;">🔥 Aggressive & Direct (Hard Sell)</option>
+                        <option value="storytelling" style="background: var(--bg-secondary); color: white;" selected>📖 Storytellling & Empathic (Soft Sell)</option>
+                        <option value="urgent" style="background: var(--bg-secondary); color: white;">⏳ Urgent & Scarcity-Driven</option>
+                        <option value="professional" style="background: var(--bg-secondary); color: white;">💼 Professional & Corporate</option>
+                        <option value="humorous" style="background: var(--bg-secondary); color: white;">😂 Humorous & Witty</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="language">Output Language</label>
+                    <div class="language-toggle">
+                        <button class="lang-btn active" data-lang="en" id="langEn">🇬🇧 English</button>
+                        <button class="lang-btn" data-lang="fr" id="langFr">🇫🇷 Français</button>
+                    </div>
+                </div>
+                <button class="generate-btn" id="generateBtn" onclick="generateCopy()">
+                    <span class="btn-text">⚡ Generate Sales Copy</span>
+                    <span class="btn-loader" id="btnLoader">
+                        <span class="spinner"></span>
+                        Generating...
+                    </span>
+                </button>
+            </div>
+
+            <!-- Output Card -->
+            <div class="output-card glass-card" id="outputCard">
+                <div class="card-header">
+                    <span class="card-icon">✨</span>
+                    <h3>Your Sales Copy</h3>
+                </div>
+                
+                <!-- Tabs -->
+                <div class="output-tabs" id="outputTabs">
+                    <button class="tab-btn active" data-tab="facebook" onclick="switchTab('facebook')">
+                        📱 Facebook Ad
+                    </button>
+                    <button class="tab-btn" data-tab="email" onclick="switchTab('email')">
+                        📧 Sales Email
+                    </button>
+                    <button class="tab-btn" data-tab="hooks" onclick="switchTab('hooks')">
+                        🪝 Hooks
+                    </button>
+                    <button class="tab-btn" data-tab="video" onclick="switchTab('video')">
+                        🎬 Video Script
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content active" id="tab-facebook">
+                    <div class="empty-state" id="empty-facebook">
+                        <div class="empty-icon">📱</div>
+                        <p>Your Facebook ad copy will appear here</p>
+                    </div>
+                    <div class="generated-content" id="content-facebook"></div>
+                </div>
+                <div class="tab-content" id="tab-email">
+                    <div class="empty-state" id="empty-email">
+                        <div class="empty-icon">📧</div>
+                        <p>Your sales email will appear here</p>
+                    </div>
+                    <div class="generated-content" id="content-email"></div>
+                </div>
+                <div class="tab-content" id="tab-hooks">
+                    <div class="empty-state" id="empty-hooks">
+                        <div class="empty-icon">🪝</div>
+                        <p>Your social media hooks will appear here</p>
+                    </div>
+                    <div class="generated-content" id="content-hooks"></div>
+                </div>
+                <div class="tab-content" id="tab-video">
+                    <div class="empty-state" id="empty-video">
+                        <div class="empty-icon">🎬</div>
+                        <p>Your video script will appear here</p>
+                    </div>
+                    <div class="generated-content" id="content-video"></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 10px; margin-top: 16px;">
+                    <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()" style="display:none; flex: 1;">
+                        📋 Copy to Clipboard
+                    </button>
+                    <button class="copy-btn" id="pdfBtn" onclick="exportToPDF()" style="display:none; flex: 1; background: rgba(168, 85, 247, 0.15); border-color: var(--accent-2); color: white;">
+                        📄 Export to PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing-section" id="pricing">
+        <div class="section-header">
+            <h2 class="section-title">Simple Pricing</h2>
+            <p class="section-subtitle">Start free. Upgrade when you're addicted.</p>
+        </div>
+        <div class="pricing-cards">
+            <div class="pricing-card glass-card">
+                <div class="plan-badge">Free</div>
+                <div class="price">$0<span>/mo</span></div>
+                <ul class="features">
+                    <li>✅ 3 generations / day</li>
+                    <li>✅ All 4 copy formats</li>
+                    <li>✅ English &amp; French</li>
+                    <li>❌ No priority generation</li>
+                    <li>❌ No export to PDF</li>
+                </ul>
+                <button class="plan-btn free-btn" disabled>Current Plan</button>
+            </div>
+            <div class="pricing-card glass-card featured">
+                <div class="popular-badge">🔥 MOST POPULAR</div>
+                <div class="plan-badge pro">Pro</div>
+                <div class="price">$29<span>/mo</span></div>
+                <ul class="features">
+                    <li>✅ Unlimited generations</li>
+                    <li>✅ All 4 copy formats</li>
+                    <li>✅ English &amp; French</li>
+                    <li>✅ Priority AI (faster)</li>
+                    <li>✅ Export to PDF</li>
+                    <li>✅ Save &amp; manage copies</li>
+                </ul>
+                <a href="https://whop.com" target="_blank" class="plan-btn pro-btn">Get Pro on Whop →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-brand">
+            <span class="brand-icon">⚡</span> CashCopy<span class="brand-ai">AI</span>
+        </div>
+        <p class="footer-text">Built with ❤️ and AI. Sell smarter, not harder.</p>
+        <p class="footer-copyright">© 2026 CashCopy AI. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

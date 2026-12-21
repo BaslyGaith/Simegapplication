@@ -29,4 +29,5 @@ public interface ProjetRepository extends JpaRepository<Projet, Long> {
     java.util.List<Projet> findAllWithTaches();
 
     Projet findByProjectName(String projectName);
+    java.util.List<Projet> findAllByProjectName(String projectName);
 }

@@ -1,0 +1,50 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Comparaison des solutions existantes vs SIMEG}}{23}{table.caption.19}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Enjeux identifiés et réponses apportées par SIMEG}}{24}{table.caption.20}%
+\contentsline {table}{\numberline {1.3}{\ignorespaces Matrice d'accès aux écrans par rôle utilisateur}}{26}{table.caption.23}%
+\contentsline {table}{\numberline {1.4}{\ignorespaces Répartition des rôles SCRUM pour le projet SIMEG}}{27}{table.caption.25}%
+\contentsline {table}{\numberline {1.5}{\ignorespaces Planning des Releases SIMEG — 4 Releases / 12 Sprints / 6 mois}}{28}{table.caption.26}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Identification et description des acteurs du système SIMEG.}}{31}{table.caption.29}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Besoins fonctionnels - Authentification}}{33}{table.caption.32}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Besoins fonctionnels - Utilisateurs, Équipes et Organigramme}}{33}{table.caption.34}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Besoins fonctionnels - Tableau de Bord Exécutif}}{34}{table.caption.36}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Besoins fonctionnels - Projets et Tâches}}{35}{table.caption.38}%
+\contentsline {table}{\numberline {2.6}{\ignorespaces Besoins fonctionnels - Congés}}{36}{table.caption.40}%
+\contentsline {table}{\numberline {2.7}{\ignorespaces Besoins fonctionnels - Performance}}{37}{table.caption.42}%
+\contentsline {table}{\numberline {2.8}{\ignorespaces Besoins fonctionnels - Module Financier}}{38}{table.caption.44}%
+\contentsline {table}{\numberline {2.9}{\ignorespaces Besoins fonctionnels - Calendrier Interactif}}{38}{table.caption.46}%
+\contentsline {table}{\numberline {2.10}{\ignorespaces Besoins fonctionnels - IA, Notifications et Communication}}{39}{table.caption.48}%
+\contentsline {table}{\numberline {2.11}{\ignorespaces Besoins fonctionnels - Support et Assistance}}{40}{table.caption.50}%
+\contentsline {table}{\numberline {2.12}{\ignorespaces Besoins fonctionnels - Reporting et Pilotage (Power BI)}}{40}{table.caption.52}%
+\contentsline {table}{\numberline {2.13}{\ignorespaces Besoins non-fonctionnels du système SIMEG}}{42}{table.caption.54}%
+\contentsline {table}{\numberline {2.14}{\ignorespaces Backlog Produit SIMEG}}{42}{table.2.14}%
+\contentsline {table}{\numberline {2.15}{\ignorespaces Planification détaillée des Sprints et Releases}}{46}{table.caption.56}%
+\contentsline {table}{\numberline {2.16}{\ignorespaces Configuration matérielle — Développement et Production}}{54}{table.caption.62}%
+\contentsline {table}{\numberline {2.17}{\ignorespaces Outils de développement utilisés}}{55}{table.caption.63}%
+\contentsline {table}{\numberline {2.18}{\ignorespaces Technologies et frameworks utilisés}}{57}{table.caption.66}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Backlog global de la Release 1}}{59}{table.caption.67}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Backlog du Sprint 1}}{61}{table.caption.69}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Backlog du Sprint 2}}{63}{table.caption.72}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Backlog du Sprint 3}}{64}{table.caption.75}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Système d'indicateurs de présence — Signification des statuts de connexion}}{72}{table.caption.88}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Backlog de la Release 2 - Gestion des Projets et des Tâches}}{78}{table.caption.95}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Backlog du Sprint 4}}{78}{table.caption.97}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Backlog du Sprint 5}}{79}{table.caption.101}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Backlog du Sprint 6}}{81}{table.caption.105}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Backlog global de la Release 3}}{103}{table.caption.133}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Backlog du Sprint 7}}{106}{table.caption.135}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Backlog du Sprint 8}}{107}{table.caption.138}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Backlog du Sprint 9}}{109}{table.caption.141}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Backlog global de la Release 4}}{120}{table.caption.158}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Backlog du Sprint 10}}{122}{table.caption.161}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Backlog du Sprint 11}}{123}{table.caption.164}%
+\contentsline {table}{\numberline {6.4}{\ignorespaces Backlog du Sprint 12}}{125}{table.caption.167}%
+\contentsline {table}{\numberline {6.5}{\ignorespaces KPIs principaux expos\'es dans le cockpit Power BI de SIMEG}}{131}{table.caption.180}%
+\contentsline {table}{\numberline {6.6}{\ignorespaces Stack technologique de rupture implémentée dans la Release 4}}{135}{table.caption.187}%
+\contentsline {table}{\numberline {6.7}{\ignorespaces Services natifs déployés sur la VM Windows Server VERMEG}}{137}{table.caption.188}%

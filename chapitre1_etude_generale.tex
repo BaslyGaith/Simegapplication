@@ -4,8 +4,14 @@
 
 \chapter{Étude Générale du Projet}
 
+\chapterintro{%
+    \textbf{Objectif :} Poser les jalons du projet SIMEG — présenter VERMEG, analyser la problématique de fragmentation des SI et justifier la solution unifiée.\\[4pt]
+    \textbf{Contenu :} Présentation de l'organisme d'accueil \quad|\quad Étude de l'existant \quad|\quad Analyse comparative \quad|\quad Architecture cible\\[4pt]
+    \textbf{Méthode :} Approche Scrum avec 4 Releases et 12 Sprints — planification, backlog produit et suivi itératif.
+}
+
 \section{Introduction}
-Ce chapitre constitue le socle conceptuel de notre projet de fin d'études. Il s'articule autour de quatre axes principaux : la présentation du contexte et de l'organisme d'accueil VERMEG, l'analyse de la problématique métier ayant motivé le projet, l'étude critique des solutions existantes sur le marché, et enfin la présentation de notre solution SIMEG ainsi que la méthodologie de développement retenue. L'objectif de ce chapitre est d'établir la légitimité de notre démarche et de démontrer la valeur ajoutée de SIMEG face aux outils disponibles.
+Ce chapitre pose les jalons de notre travail de fin d'études en explorant les fondements organisationnels et techniques du projet SIMEG. Bien au-del\`a d'une simple pr\'esentation de l'organisme d'accueil VERMEG, nous y menons une r\'eflexion sur les d\'efis li\'es \`a la fragmentation des syst\`emes d'information. En analysant la g\'en\`ese de notre probl\'ematique et en confrontant les solutions du march\'e aux r\'ealit\'es du terrain, nous d\'emontrerons la n\'ecessit\'e d'une approche unifi\'ee pour optimiser le management des talents et le pilotage des projets.
 
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Présentation du Projet}
@@ -13,7 +19,7 @@ Ce chapitre constitue le socle conceptuel de notre projet de fin d'études. Il s
 
 Le présent projet consiste en la conception et le développement d'un système intelligent et unifié nommé \textbf{SIMEG} (\textcolor{vermegred}{\textbf{S}ystème \textbf{I}ntégré de \textbf{M}anagement et d'\textbf{É}valuation \textbf{G}lobale}).
 
-SIMEG est une plateforme ERP d'entreprise développée en Angular 17 (frontend) \\et Spring Boot 3 (backend), qui regroupe au sein d'un seul portail :
+SIMEG est une plateforme ERP d'entreprise développée en Angular 17 (frontend) et Spring Boot 3 (backend), qui regroupe au sein d'un seul portail :
 
 \begin{itemize}
     \item La \textbf{gestion opérationnelle} : projets, équipes, tâches (Kanban + Gantt), suivi financier (TJM, budget, facturation)
@@ -28,7 +34,7 @@ SIMEG est une plateforme ERP d'entreprise développée en Angular 17 (frontend) 
 % ─────────────────────────────────────────────────────────────────────────────
 
 \subsection{VERMEG : Leader en Software Financier}
-Fondée en 1993, \textbf{VERMEG} est un acteur mondial de premier plan spécialisé dans l'édition de solutions logicielles avancées pour les services financiers et les assurances. L'entreprise fournit des outils stratégiques permettant aux institutions financières de \\piloter :
+Fondée en 1993, \textbf{VERMEG} est un acteur mondial de premier plan spécialisé dans l'édition de solutions logicielles avancées pour les services financiers et les assurances. L'entreprise fournit des outils stratégiques permettant aux institutions financières de piloter :
 
 \begin{itemize}
     \item La \textbf{gestion des garanties} (\textit{Collateral Management})
@@ -39,7 +45,7 @@ Fondée en 1993, \textbf{VERMEG} est un acteur mondial de premier plan spéciali
 
 Avec une présence dans plus de \textbf{30 pays} et plus de \textbf{800 collaborateurs} experts, VERMEG se distingue par sa capacité à digitaliser des processus métier complexes et à répondre aux exigences réglementaires mondiales les plus strictes. Sa force réside dans une culture d'innovation continue, visant à offrir excellence opérationnelle et agilité au sein de pôles de compétences transverses.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \safeincludegraphics[width=0.65\textwidth]{screenshots/Vermeg_Logo.jpg}
     \caption{Identité visuelle de VERMEG}
@@ -55,7 +61,7 @@ Avec une présence dans plus de \textbf{30 pays} et plus de \textbf{800 collabor
     \item \textbf{Expertise} : +30 ans dans les services financiers
     \item \textbf{Domaines} : Reporting, conformité réglementaire, pilotage de performances
 \end{itemize}
-\newpage
+\FloatBarrier
 \subsection{Structure Organisationnelle}
 VERMEG adopte une organisation matricielle favorisant la collaboration interdisciplinaire. Les principales entités incluent :
 
@@ -65,10 +71,9 @@ VERMEG adopte une organisation matricielle favorisant la collaboration interdisc
     \item \textbf{Les équipes transverses} : responsables des outils internes et de l'amélioration continue
 \end{itemize}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{screenshots/organisation.png}
-    % Alternative: \fbox{\parbox{0.8\textwidth}{\centering\vspace{4cm}Organigramme de VERMEG\vspace{4cm}}}
+    \safeincludegraphics[width=0.9\textwidth]{screenshots/organisation.png}
     \caption{Structure organisationnelle de VERMEG}
     \label{fig:organigramme_vermeg}
 \end{figure}
@@ -76,7 +81,7 @@ VERMEG adopte une organisation matricielle favorisant la collaboration interdisc
 % ─────────────────────────────────────────────────────────────────────────────
 
 \subsection{Contexte et Enjeux}
-Malgré l'expertise technologique reconnue des grandes entreprises du secteur et la \\panoplie d'outils disponibles sur le marché, la gestion interne des ressources souffre encore très souvent d'une \textbf{fragmentation des portails applicatifs}, créant des silos d'information préjudiciables à la réactivité managériale.
+Malgré l'expertise technologique reconnue des grandes entreprises du secteur et la panoplie d'outils disponibles sur le marché, la gestion interne des ressources souffre encore très souvent d'une fragmentation des portails applicatifs, créant des silos d'information préjudiciables à la réactivité managériale.
 
 Les analyses menées sur les processus cibles d'une entreprise type comme VERMEG ont révélé cinq enjeux critiques :
 
@@ -85,9 +90,9 @@ Les analyses menées sur les processus cibles d'une entreprise type comme VERMEG
 
     \item \textbf{Manque de Corrélation RH/Projets} : Absence de lien direct natif entre la gestion des congés et la planification des tâches. Un congé approuvé peut impacter une deadline critique sans que le système n'alerte proactivement le chef de projet.
 
-    \item \textbf{Subjectivité de l'Évaluation} : Manque de métriques objectives (\textit{KPIs Data-Driven}) corrélant directement les performances de livraison projet avec les évaluations RH annuelles des collaborateurs.
+    \item \textbf{Absence de Centralisation et de Traçabilité de la Performance} : La gestion éparpillée des fiches d'évaluation et le manque d'historisation des objectifs SMART empêchent une vision claire de l'évolution des compétences et de la contribution individuelle au sein d'un portail unifié.
 
-    \item \textbf{Absence d'Assistance Intelligente à la Décision} : Les décisions managériales critiques — approbation des congés en période de charge, analyse des risques de retard de livraison — reposent sur des jugements manuels sans données objectives. L'IA pourrait, via un moteur d'analyse contextuelle, fournir un \textbf{score de risque calculé} et des recommandations proactives en temps réel.
+    \item \textbf{Absence d'Assistance Intelligente à la Décision} : Les décisions managériales critiques — approbation des congés en période de charge, analyse des risques de retard de livraison — reposent sur des jugements manuels sans données objectives. L'IA pourrait, via un moteur d'analyse contextuelle, fournir un score de risque calculé et des recommandations proactives en temps réel.
 
     \item \textbf{Déconnexion du Suivi Financier} : Le pilotage financier des projets (suivi des budgets, TJM, facturation) est souvent géré dans des outils tiers ou des tableurs, empêchant d'avoir une vision claire et en temps réel de la rentabilité opérationnelle.
 \end{enumerate}
@@ -95,16 +100,16 @@ Les analyses menées sur les processus cibles d'une entreprise type comme VERMEG
 \section{Étude de l'Existant}
 % ─────────────────────────────────────────────────────────────────────────────
 
-L'analyse de l'existant s'articule autour de deux axes : l'environnement technologique interne de \textbf{VERMEG} et les solutions standards du marché. Cette étude permet de démontrer que SIMEG n'est pas une simple réplique d'un outil actuel, mais une réponse à un besoin d'unification non comblé.
+L'analyse de l'existant s'articule autour de deux axes : l'environnement technologique interne de VERMEG et les solutions standards du marché. Cette étude permet de démontrer que SIMEG n'est pas une simple réplique d'un outil actuel, mais une réponse à un besoin d'unification non comblé.
 
 \subsection{Outils Internes chez VERMEG}
 Au sein de l'organisme d'accueil, la gestion des ressources et de la performance repose sur un écosystème d'outils performants mais cloisonnés (en silos).
 
 \subsubsection{Chronos (Gestion des Temps)}
 
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
-        \includegraphics[width=0.6\textwidth]{screenshots/chronos.png}
+        \safeincludegraphics[width=0.6\textwidth]{screenshots/chronos.png}
         \caption{Logo Chronos}
     \end{figure}
 \textbf{Description :} Chronos est l'application web de VERMEG dédiée à la Gestion des Temps et des Activités (\textbf{GTA}). Elle sert de "boîte noire" administrative pour le pointage numérique et la traçabilité des activités déclaratives.
@@ -116,12 +121,12 @@ Au sein de l'organisme d'accueil, la gestion des ressources et de la performance
     \item Calcul fiable des soldes de récupération (Recup)
 \end{itemize}
 
-\textbf{Limites par rapport à SIMEG :} \\ Cet outil est purement déclaratif et déconnecté de la valeur métier. Il est incapable d'indiquer si le temps saisi correspond à l'avancement réel d'une tâche critique, générant un brouillard informationnel sur la productivité effective.
+\textbf{Limites par rapport à SIMEG :}Cet outil est purement déclaratif et déconnecté de la valeur métier. Il est incapable d'indiquer si le temps saisi correspond à l'avancement réel d'une tâche critique, générant un brouillard informationnel sur la productivité effective.
 
 \subsubsection{HR Access (SIRH)}
-    \begin{figure}[H]
+    \begin{figure}[!htbp]
         \centering
-        \includegraphics[width=0.6\textwidth]{screenshots/HR-Access.png}
+        \safeincludegraphics[width=0.6\textwidth]{screenshots/HR-Access.png}
         \caption{Logo HR Access}
     \end{figure}
 \textbf{Description :} Progiciel de type "Back-Office" dédié au Système d'Information des Ressources Humaines (\textbf{SIRH}), gérant les briques transactionnelles lourdes de l'entreprise.
@@ -133,10 +138,10 @@ Au sein de l'organisme d'accueil, la gestion des ressources et de la performance
     \item Conformité réglementaire multinationale hors pair
 \end{itemize}
 
-\textbf{Limites par rapport à SIMEG :} \\ Ce système constitue un \textbf{silo de données impénétrable} pour les managers opérationnels. L'opacité de ses interfaces interdit tout pilotage agile ou quotidien des talents, rendant la gestion des compétences réactive plutôt que proactive.
+\textbf{Limites par rapport à SIMEG :}Ce système constitue un \textbf{silo de données impénétrable} pour les managers opérationnels. L'opacité de ses interfaces interdit tout pilotage agile ou quotidien des talents, rendant la gestion des compétences réactive plutôt que proactive.
 
 \subsubsection{Jira (Atlassian)}
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \safeincludegraphics[width=0.28\textwidth]{screenshots/JIra.png}
     \caption{Solution Jira — Gestion de projets Agile}
@@ -150,12 +155,12 @@ Au sein de l'organisme d'accueil, la gestion des ressources et de la performance
     \item Large écosystème de plugins orientés DevOps
 \end{itemize}
 
-\textbf{Limites par rapport à SIMEG :} \\ Jira \textbf{s'arrête là où le management commence}. Il ignore totalement l'aspect humain (soldes congés, approbations RH) et financier (TJM, facturation), forçant l'usage constant de tableurs Excel externes pour consolider la vision projet.
+\textbf{Limites par rapport à SIMEG :}Jira s'arrête là où le management commence. Il ignore totalement l'aspect humain (soldes congés, approbations RH) et financier (TJM, facturation), forçant l'usage constant de tableurs Excel externes pour consolider la vision projet.
 
 
 
 \subsubsection{Microsoft Teams + Planner}
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \safeincludegraphics[width=0.55\textwidth]{screenshots/msplanner.png}
     \caption{Solution MS Teams + Planner — Suite collaborative Microsoft}
@@ -169,13 +174,13 @@ Au sein de l'organisme d'accueil, la gestion des ressources et de la performance
     \item Facilité de partage de base pour les équipes non-techniques
 \end{itemize}
 
-\textbf{Limites :} \\ Cette solution souffre d'un \textbf{cruel manque de structure ERP}. Sans base de données métier corrélée aux RH, elle est incapable de générer des KPIs automatiques ou de fournir une assistance intelligente à la décision stratégique.
+\textbf{Limites :}Cette solution souffre d'un cruel manque de structure ERP. Sans base de données métier corrélée aux RH, elle est incapable de générer des KPIs automatiques ou de fournir une assistance intelligente à la décision stratégique.
 
 \subsection{Étude des Solutions sur le Marché}
 L'étude s'étend également aux solutions leaders du marché mondial. Bien que sophistiquées, ces plateformes souffrent souvent d'un cloisonnement fonctionnel : elles privilégient soit l'administration RH pure (SIRH), soit la collaboration technique (Workflows), restant ainsi déconnectées d'une vision unifiée et agile des talents.
 
 \subsubsection{SAP SuccessFactors}
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \safeincludegraphics[width=0.28\textwidth]{screenshots/sap.png}
     \caption{Solution SAP SuccessFactors — SIRH d'entreprise}
@@ -189,12 +194,12 @@ L'étude s'étend également aux solutions leaders du marché mondial. Bien que 
     \item Conformité légale garantie sur une échelle planétaire
 \end{itemize}
 
-\textbf{Limites :} \\ C'est une véritable \textbf{"usine à gaz" déconnectée du terrain}. Son utilisation rigide n'offre aucune flexibilité pour le pilotage quotidien des projets opérationnels (Kanban, Gantt), isolant le talent de sa delivery réelle.
+\textbf{Limites :}C'est une véritable "usine à gaz" déconnectée du terrain. Son utilisation rigide n'offre aucune flexibilité pour le pilotage quotidien des projets opérationnels (Kanban, Gantt), isolant le talent de sa delivery réelle.
 
 \subsubsection{Monday.com}
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.3\textwidth]{screenshots/monday.png}
+    \safeincludegraphics[width=0.3\textwidth]{screenshots/monday.png}
     \caption{Solution Monday.com}
 \end{figure}
 \textbf{Description :} Système d'exploitation de travail (\textit{Work OS}) axé sur la personnalisation visuelle simple.
@@ -205,24 +210,23 @@ L'étude s'étend également aux solutions leaders du marché mondial. Bien que 
     \item Grande facilité de conception de flux de travail sans code
 \end{itemize}
 
-\textbf{Limites :} \\ La solution reste superficielle. Elle présente un \textbf{sérieux manque de profondeur fonctionnelle} dès qu'il s'agit d'intégrer une IA décisionnelle complexe (RAG) ou des mécanismes d'évaluation RH structurels et pondérés.
+\textbf{Limites :}La solution reste superficielle. Elle présente un sérieux manque de profondeur fonctionnelle dès qu'il s'agit d'intégrer une IA décisionnelle complexe (RAG) ou des mécanismes d'évaluation RH structurels et pondérés.
 
-\vspace{0.8cm}
+\vspace{0.2cm}
 \noindent\fcolorbox{vermegred}{vermegred!8}{%
 \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule}
 \vspace{0.3cm}
-\textbf{\textcolor{vermegred}{Synthèse de l'Étude de l'Existant :}} L'analyse combinée des outils internes (VERMEG) et des solutions de référence sur le marché révèle un constat sans équivoque : il existe une \textbf{fracture technologique} entre la delivery opérationnelle, le management des talents et le pilotage financier. 
-\\ \textbf{Cette fragmentation constitue l'opportunité principale que SIMEG entend saisir.}
-\vspace{0.3cm}
+\textbf{\textcolor{vermegred}{Synthèse de l'Étude de l'Existant :}} L'analyse combinée des outils internes (VERMEG) et des solutions de référence sur le marché révèle un constat sans équivoque : il existe une fracture technologique entre la delivery opérationnelle, le management des talents et le pilotage financier. 
+\textbf{Cette fragmentation constitue l'opportunité principale que SIMEG entend saisir.}
+\vspace{0.1cm}
 \end{minipage}
 }
 
-\newpage
 \subsection{Tableau Comparatif des Solutions}
 
 Les critères de comparaison ont été sélectionnés en fonction des cinq enjeux identifiés dans la problématique. Cette matrice démontre objectivement comment SIMEG se positionne comme la seule solution couvrant l'intégralité des besoins.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Comparaison des solutions existantes vs SIMEG}
     \label{tab:comparatif_complet}
@@ -246,15 +250,15 @@ Les critères de comparaison ont été sélectionnés en fonction des cinq enjeu
         \rowcolor{gray!15} \multicolumn{8}{|l|}{\small\textbf{Gestion de Projets et Tâches}} \\ \hline
         Gestion de projets                   & \checkmark  & -           & \checkmark  & $\sim$      & \checkmark  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Tableau Kanban                       & \checkmark  & -           & \checkmark  & \checkmark  & \checkmark  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Tableau Kanban                       & \checkmark  & -           & \checkmark  & \checkmark  & -  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Diagramme de Gantt                   & $\sim$      & -           & \checkmark  & -           & \checkmark  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Diagramme de Gantt                   & $\sim$      & -           & \checkmark  & -           & -  & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Gestion des équipes                  & $\sim$      & \checkmark  & $\sim$      & \checkmark  & $\sim$      & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Gestion des équipes                  & $\sim$      & \checkmark  & $\sim$      & \checkmark  & $\sim$      & \checkmark           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Suivi financier (TJM / Budget)       & -           & -           & -           & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Suivi financier (TJM / Budget)       & -           & -           & -           & -           & \checkmark          & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Audit Trail / Historique             & $\sim$      & \checkmark  & -           & -           & -           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Audit Trail / Historique             & $\sim$      & \checkmark  & -           & -           & \checkmark           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
         % ── RH ET PERFORMANCE ───────────
         \rowcolor{gray!15} \multicolumn{8}{|l|}{\small\textbf{Ressources Humaines et Performance}} \\ \hline
@@ -266,7 +270,7 @@ Les critères de comparaison ont été sélectionnés en fonction des cinq enjeu
         \hline
         Évaluation de performance (SMART)    & -           & \checkmark  & -           & -           & -           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Campagnes d'évaluation RH            & -           & \checkmark  & -           & -           & -           & $\sim$      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Campagnes d'évaluation RH            & -           & \checkmark  & -           & -           & -           & \checkmark      & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
         Organigramme hiérarchique (N+1)      & -           & \checkmark  & -           & \checkmark  & $\sim$      & \checkmark  & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
@@ -274,15 +278,15 @@ Les critères de comparaison ont été sélectionnés en fonction des cinq enjeu
         \rowcolor{gray!15} \multicolumn{8}{|l|}{\small\textbf{Intelligence Artificielle et Communication}} \\ \hline
         Assistant IA conversationnel         & -           & -           & -           & $\sim$      & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Chat temps réel (WebSocket)          & -           & -           & -           & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Chat temps réel          & -           & -           & -           & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
         Tableau de bord BI intégré           & -           & $\sim$      & $\sim$      & -           & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        SSO Google / OAuth2                  & \checkmark  & \checkmark  & \checkmark  & \checkmark  & $\sim$      & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        SSO Google \& Azure AD / OAuth2                  & \checkmark  & \checkmark  & \checkmark  & \checkmark  & \checkmark      & \checkmark           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Notifications push temps réel        & $\sim$      & -           & $\sim$      & \checkmark  & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Notifications push temps réel        & $\sim$      & -           & $\sim$      & \checkmark  & -           & \checkmark           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
-        Helpdesk / Support centralisé        & $\sim$      & $\sim$      & -           & $\sim$      & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
+        Helpdesk / Support centralisé        & \checkmark     & $\sim$      & -           & $\sim$      & -           & -           & \textbf{\textcolor{vermegblue}{\checkmark}} \\
         \hline
         % ── SYNTHÈSE ────────────────────
         \rowcolor{gray!15} \multicolumn{8}{|l|}{\small\textbf{Synthèse}} \\ \hline
@@ -298,7 +302,7 @@ Les critères de comparaison ont été sélectionnés en fonction des cinq enjeu
 \subsection{Synthèse des Limites de l'Existant}
 Le tableau suivant récapitule les principales lacunes identifiées dans les solutions actuellement utilisées ou disponibles sur le marché, et présente la réponse apportée par SIMEG à chacune d’entre elles. Cette synthèse illustre comment notre solution a été conçue pour adresser spécifiquement les points de douleur exprimés par les utilisateurs finaux et les responsables métiers.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Enjeux identifiés et réponses apportées par SIMEG}
     \label{tab:limites_existant}
@@ -313,7 +317,7 @@ Le tableau suivant récapitule les principales lacunes identifiées dans les sol
         \hline
         Absence de corrélation congés/tâches & \texttt{LeaveRiskAnalysisDTO} : score de risque calculé sur les tâches et absences concurrentes \\
         \hline
-        Subjectivité de l'évaluation & Objectifs SMART pondérés, campagnes de performance avec notation structurée \\
+        Pilotage de la Performance & Objectifs SMART pondérés, historisation des campagnes et notation structurée \\
         \hline
         Pas d'assistance IA à la décision & SIMEG AI (Llama 3 via Groq) : assistant RAG contextualisé sur les données métier en temps réel \\
         \hline
@@ -334,7 +338,7 @@ Le tableau suivant récapitule les principales lacunes identifiées dans les sol
 \subsection{Présentation de SIMEG}
 \textbf{SIMEG} (\textit{Système Intégré de Management et d'Évaluation Globale}) est une plateforme ERP d'entreprise conçue pour VERMEG, unifiant en un seul portail web l'ensemble des outils de gestion opérationnelle et de développement du capital humain.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \safeincludegraphics[width=0.38\textwidth]{screenshots/simeg_logo.png}
     \caption{Logo SIMEG — Système Intégré de Management et d'Évaluation Globale}
@@ -344,21 +348,23 @@ Le tableau suivant récapitule les principales lacunes identifiées dans les sol
 SIMEG s'organise autour de \textbf{six modules complémentaires} :
 
 \begin{enumerate}
-    \item \textbf{Module Projets \& Équipes} : Création de projets avec budget et date cible, gestion des équipes (Team Lead + membres), affectation de tâches, vue Kanban multi-colonnes, diagramme de Gantt dynamique, suivi de progression.
-\newpage
-    \item \textbf{Module RH — Gestion des Congés} : Soumission de demandes (Annuel, Maladie, Exceptionnel), workflow d'approbation N+1, calcul automatique des soldes (\textit{22j annuels / 10j maladie}), analyse de risque IA avec score calculé sur les tâches concurrentes.
+    \item \textbf{Module Projets \& Équipes} : Pilotage des projets et équipes via tableaux Kanban, diagrammes de Gantt et suivi budgétaire en temps réel.
 
-    \item \textbf{Module Performance} : Lancement de campagnes d'évaluation par la RH, évaluation des collaborateurs selon des objectifs SMART pondérés, tableaux de bord KPI par rôle.
+    \item \textbf{Module RH (Congés)} : Gestion du cycle de vie des congés avec workflow d'approbation N+1 et analyse de risque intelligente par IA.
 
-    \item \textbf{Module Financier} : Définition du mode de facturation par tâche (Forfait / TJM), calcul automatique du coût total, suivi des scopes billables, export CSV pour les équipes comptables.
+    \item \textbf{Module Performance} : Évaluation multicritères basée sur des objectifs SMART et suivi des KPIs de performance par rôle.
 
-    \item \textbf{Module IA — SIMEG AI} : Assistant conversationnel RAG (Retrieval-Augmented Generation) fondé sur \textbf{Llama 3} via l'API Groq, conscient du contexte utilisateur (tâches en retard, soldes congés, KPIs d'équipe). Répond en français ou en anglais selon l'utilisateur.
+    \item \textbf{Module Financier} : Facturation granulaire (Forfait/TJM), suivi de rentabilité et export automatisé des données comptables.
 
-    \item \textbf{Module Communication} : Messagerie temps réel WebSocket (STOMP), notifications push intra-application, helpdesk centralisé (Global Support).
+    \item \textbf{Module IA (SIMEG AI)} : Assistant RAG (Llama 3) contextuel pour l'aide à la décision et le support utilisateur bilingue.
+
+    \item \textbf{Module Communication} : Messagerie instantanée WebSocket, centre de notifications push et support utilisateur centralisé.
 \end{enumerate}
 
+L'architecture de SIMEG traduit directement ces six modules en une pile technique cohérente, articulant un frontend Angular 17, un backend Spring Boot 3 et des services cloud pour l'IA et la Business Intelligence.
+
 \subsection{Architecture de la Solution}
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -421,10 +427,10 @@ SIMEG s'organise autour de \textbf{six modules complémentaires} :
 
     % === COLONNE DROITE (x=14) — Services cloud ===
 
-    \node[zonelabel] at (14, 2.8) {Services Externes / Cloud};
+    \node[zonelabel] at (14, 3.8) {Services Externes / Cloud};
 
     \node[cloudservice] (google) at (14, 0) {%
-        \textbf{\large Google Auth}\\[0.1cm]
+        \textbf{\large Google/Azure}\\[0.1cm]
         (SSO / OAuth2)
     };
 
@@ -472,12 +478,12 @@ SIMEG s'organise autour de \textbf{six modules complémentaires} :
     \label{fig:architecture_simeg}
 \end{figure}
 
-\newpage
+\FloatBarrier
 \subsection{Matrice d'Accès aux Écrans par Rôle}
 
-La gouvernance des accès est un élément fondamental de SIMEG. Le système implémente un modèle \textbf{RBAC} (Role-Based Access Control) reposant sur six rôles distincts : \textbf{Admin}, \textbf{RH}, \textbf{Director}, \textbf{Manager}, \textbf{Financier} et \textbf{Employee}. Chaque rôle est encodé dans un token JWT signé et vérifié à chaque requête via Spring Security.
+La gouvernance des accès est un élément fondamental de SIMEG. Le système implémente un modèle \textbf{RBAC} (Role-Based Access Control) reposant sur six rôles distincts : \texttt{ADMINISTRATEUR}, \texttt{RH}, \texttt{DIRECTEUR}, \texttt{MANAGER}, \texttt{FINANCIAL} et \texttt{EMPLOYE}. Chaque rôle est encodé dans un token JWT signé et vérifié à chaque requête via Spring Security.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Matrice d'accès aux écrans par rôle utilisateur}
     \label{tab:matrice_acces}
@@ -489,12 +495,12 @@ La gouvernance des accès est un élément fondamental de SIMEG. Le système imp
         \hline
         \rowcolor{vermegred}
         \textbf{\textcolor{white}{Écran / Module}} &
-        \textbf{\textcolor{white}{Admin}} &
+        \textbf{\textcolor{white}{Admin.}} &
         \textbf{\textcolor{white}{RH}} &
-        \textbf{\textcolor{white}{Director}} &
+        \textbf{\textcolor{white}{Directeur}} &
         \textbf{\textcolor{white}{Manager}} &
-        \textbf{\textcolor{white}{Financier}} &
-        \textbf{\textcolor{white}{Employee}} \\
+        \textbf{\textcolor{white}{Financial}} &
+        \textbf{\textcolor{white}{Employé}} \\
         \hline
         \rowcolor{gray!20} \multicolumn{7}{|l|}{\small\textbf{OVERVIEW}} \\ \hline
         Home Dashboard (filtré par rôle)         & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
@@ -587,7 +593,7 @@ Pour mener à bien ce projet, nous avons opté pour la méthodologie \textbf{Scr
     \item \textbf{Release} : Regroupement de sprints formant un module complet
 \end{enumerate}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{0.95\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -606,8 +612,8 @@ Pour mener à bien ce projet, nous avons opté pour la méthodologie \textbf{Scr
     % Satellite Ceremonies (Matching presentation)
     \node[ceremony] (planning) at (0, 3.5) {Planning};
     \node[ceremony] (review)   at (0, -3.5) {Review \& Démo};
-    \node[ceremony] (daily)    at (4.5, 0) {Daily Standup};
-    \node[ceremony] (retro)    at (-4.5, 0) {Retrospective};
+    \node[ceremony] (daily)    at (-4.5, 0) {Daily Standup};
+    \node[ceremony] (retro)    at (4.5, 0) {Rétrospective};
 
     % Backlog (Left)
     \node[box, fill=vermegred!2, anchor=east] (backlog) at (-8,0) {
@@ -627,8 +633,8 @@ Pour mener à bien ce projet, nous avons opté pour la méthodologie \textbf{Scr
     };
 
     % Connections
-    \draw[->, line width=2pt, color=vermegdarkgray] (backlog.east) -- (-4.5,0); % Shortened to leave space for Retro
-    \draw[->, line width=2pt, color=vermegdarkgray] (4.5,0) -- (increment.west); % Shortened to leave space for Daily
+    \draw[->, line width=2pt, color=vermegdarkgray] (backlog.east) -- (-6.5,0); % Shortened to leave space for Retro
+    \draw[->, line width=2pt, color=vermegdarkgray] (6.5,0) -- (increment.west); % Shortened to leave space for Daily
     
     % Circle arrow
     \draw[->, vermegred, line width=4pt] (1.5, 1.5) arc (45:-305:2.1cm);
@@ -638,11 +644,11 @@ Pour mener à bien ce projet, nous avons opté pour la méthodologie \textbf{Scr
     \caption{Le cycle Scrum adapté spécifiquement à la conception de SIMEG (Modèle satellite)}
     \label{fig:scrum_cycle_satellite_final}
 \end{figure}
-\newpage
+\FloatBarrier
 \subsection{Les Rôles SCRUM}
 La mise en œuvre de la méthodologie Scrum nécessite une définition claire des responsabilités au sein de l’équipe projet. Chaque membre occupe un rôle spécifique garantissant le bon déroulement des itérations et la qualité du produit final. Le tableau suivant détaille la répartition de ces rôles pour le projet SIMEG.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Répartition des rôles SCRUM pour le projet SIMEG}
     \label{tab:roles_scrum}
@@ -666,9 +672,9 @@ La mise en œuvre de la méthodologie Scrum nécessite une définition claire de
 
 \subsection{Planning des Releases}
 
-Le développement de SIMEG est structuré en \textbf{quatre Releases majeures}, chacune représentant un domaine fonctionnel complet. Cette planification progressive garantit une montée en charge maîtrisée, de l'infrastructure de base (Authentification, RBAC) jusqu'aux modules d'intelligence artificielle et de Business Intelligence.
+SIMEG est livré en \textbf{quatre Releases} couvrant progressivement l'authentification, la gestion de projet, les RH et l'intelligence artificielle.
 
-\begin{table}[H]
+\begin{table}[!htbp]
     \centering
     \caption{Planning des Releases SIMEG — 4 Releases / 12 Sprints / 6 mois}
     \label{tab:planning_releases}
@@ -684,7 +690,7 @@ Le développement de SIMEG est structuré en \textbf{quatre Releases majeures}, 
         \textbf{\textcolor{white}{Modules livrés}} &
         \textbf{\textcolor{white}{Sprints}} \\
         \hline
-        \textbf{R1} & Fondations \& IAM    & Authentification JWT, SSO Google, CRUD Utilisateurs, Profil, Organigramme N+1 & S1--S3 \\
+        \textbf{R1} & Fondations \& IAM    & Authentification JWT, SSO Google / Azure AD, CRUD Utilisateurs, Profil, Organigramme N+1 & S1--S3 \\
         \hline
         \textbf{R2} & Gestion Opérationnelle \& Support      & Projets, Équipes, Kanban, Gantt, Task Requests, Finance, \textbf{Global Support} & S4--S6 \\
         \hline
@@ -696,7 +702,7 @@ Le développement de SIMEG est structuré en \textbf{quatre Releases majeures}, 
     }
 \end{table}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[
@@ -710,56 +716,56 @@ Le développement de SIMEG est structuré en \textbf{quatre Releases majeures}, 
     ]
 
     % Grid background
-    \fill[gray!8] (2,0) rectangle (14,-8);
+    \fill[gray!8] (2,0) rectangle (14,-6);
 
     % Vertical grid lines (1 per sprint)
     \foreach \x in {2,3,4,5,6,7,8,9,10,11,12,13,14} {
-        \draw[gray!30, dashed] (\x,0.7) -- (\x,-8);
+        \draw[gray!30, dashed] (\x,0.5) -- (\x,-6);
     }
 
     % Horizontal grid lines (1 per release)
-    \foreach \y in {0,-2,-4,-6,-8} {
+    \foreach \y in {0,-1.5,-3.0,-4.5,-6.0} {
         \draw[gray!30] (2,\y) -- (14,\y);
     }
 
     % Titre
-    \node[font=\bfseries\Large] at (8,1.4) {Planning du Projet SIMEG --- 12 Sprints / 6 mois};
+    \node[font=\bfseries\large] at (8,1.0) {Planning du Projet SIMEG --- 12 Sprints / 6 mois};
 
     % Sprint labels (S1 to S12)
     \foreach \s/\x in {S1/2.5,S2/3.5,S3/4.5,S4/5.5,S5/6.5,S6/7.5,S7/8.5,S8/9.5,S9/10.5,S10/11.5,S11/12.5,S12/13.5} {
-        \node[font=\normalsize\bfseries, color=vermegdarkgray] at (\x,0.7) {\s};
+        \node[font=\small\bfseries, color=vermegdarkgray] at (\x,0.5) {\s};
     }
 
     % Release labels (left column)
-    \node[font=\large\bfseries, anchor=east] at (1.9,-1.0) {R1};
-    \node[font=\large\bfseries, anchor=east] at (1.9,-3.0) {R2};
-    \node[font=\large\bfseries, anchor=east] at (1.9,-5.0) {R3};
-    \node[font=\large\bfseries, anchor=east] at (1.9,-7.0) {R4};
+    \node[font=\normalsize\bfseries, anchor=east] at (1.9,-0.75) {R1};
+    \node[font=\normalsize\bfseries, anchor=east] at (1.9,-2.25) {R2};
+    \node[font=\normalsize\bfseries, anchor=east] at (1.9,-3.75) {R3};
+    \node[font=\normalsize\bfseries, anchor=east] at (1.9,-5.25) {R4};
 
     % Barres de Gantt
-    \node[task, fill=vermegred,     minimum width=3cm, minimum height=1.2cm] at (3.5,-1.0)  {Fondations \& IAM (R1)};
-    \node[task, fill=vermegblue,    minimum width=3cm, minimum height=1.2cm] at (6.5,-3.0)  {Ops \& Support (R2)};
-    \node[task, fill=simegpurple,   minimum width=3cm, minimum height=1.2cm] at (9.5,-5.0)  {RH \& Performance (R3)};
-    \node[task, fill=vermegdarkgray,minimum width=3cm, minimum height=1.2cm] at (12.5,-7.0) {IA \& Temps Réel (R4)};
+    \node[task, fill=vermegred,     minimum width=3cm, minimum height=0.9cm] at (4.5,-0.75)  {Fondations \& IAM (R1)};
+    \node[task, fill=vermegblue,    minimum width=3cm, minimum height=0.9cm] at (6.5,-2.25)  {Ops \& Support (R2)};
+    \node[task, fill=simegpurple,   minimum width=3cm, minimum height=0.9cm] at (9.5,-3.75)  {RH \& Performance (R3)};
+    \node[task, fill=vermegdarkgray,minimum width=3cm, minimum height=0.9cm] at (12.5,-5.25) {IA \& Temps Réel (R4)};
 
     % Étiquettes mois
-    \node[font=\normalsize, color=gray!70] at (3.5,-8.7)  {Mois 1--2};
-    \node[font=\normalsize, color=gray!70] at (6.5,-8.7)  {Mois 2--3};
-    \node[font=\normalsize, color=gray!70] at (9.5,-8.7)  {Mois 4--5};
-    \node[font=\normalsize, color=gray!70] at (12.5,-8.7) {Mois 5--6};
+    \node[font=\small, color=gray!70] at (3.5,-6.6)  {Mois 1--2};
+    \node[font=\small, color=gray!70] at (6.5,-6.6)  {Mois 2--3};
+    \node[font=\small, color=gray!70] at (9.5,-6.6)  {Mois 4--5};
+    \node[font=\small, color=gray!70] at (12.5,-6.6) {Mois 5--6};
 
     % Légende
-    \node[task, fill=vermegred,     minimum width=1.8cm, minimum height=0.7cm] at (1.5,-10.0) {};
-    \node[font=\normalsize\bfseries, anchor=west] at (2.6,-10.0) {Admin \& Comptes (R1)};
+    \node[task, fill=vermegred,     minimum width=1.6cm, minimum height=0.6cm] at (1.5,-7.6) {};
+    \node[font=\small\bfseries, anchor=west] at (2.5,-7.6) {Fondations \& IAM (R1)};
 
-    \node[task, fill=vermegblue,    minimum width=1.8cm, minimum height=0.7cm] at (8.5,-10.0) {};
-    \node[font=\normalsize\bfseries, anchor=west] at (9.6,-10.0) {Ops \& Finance (R2)};
+    \node[task, fill=vermegblue,    minimum width=1.6cm, minimum height=0.6cm] at (9.1,-7.6) {};
+    \node[font=\small\bfseries, anchor=west] at (10.0,-7.6) {Ops \& Support (R2)};
 
-    \node[task, fill=simegpurple,   minimum width=1.8cm, minimum height=0.7cm] at (1.5,-11.2) {};
-    \node[font=\normalsize\bfseries, anchor=west] at (2.6,-11.2) {RH \& Performance (R3)};
+    \node[task, fill=simegpurple,   minimum width=1.6cm, minimum height=0.6cm] at (1.5,-8.5) {};
+    \node[font=\small\bfseries, anchor=west] at (2.5,-8.5) {RH \& Performance (R3)};
 
-    \node[task, fill=vermegdarkgray,minimum width=1.8cm, minimum height=0.7cm] at (8.5,-11.2) {};
-    \node[font=\normalsize\bfseries, anchor=west] at (9.6,-11.2) {IA \& BI / Communication (R4)};
+    \node[task, fill=vermegdarkgray,minimum width=1.6cm, minimum height=0.6cm] at (9.1,-8.5) {};
+    \node[font=\small\bfseries, anchor=west] at (10.0,-8.5) {IA \& Temps Réel (R4)};
 
     \end{tikzpicture}%
     }
@@ -767,8 +773,9 @@ Le développement de SIMEG est structuré en \textbf{quatre Releases majeures}, 
     \label{fig:gantt_planning}
 \end{figure}
 
+\FloatBarrier
 % ─────────────────────────────────────────────────────────────────────────────
 \section{Conclusion}
 % ─────────────────────────────────────────────────────────────────────────────
 
-Ce chapitre a posé les fondations conceptuelles et stratégiques du projet SIMEG. Nous avons, premièrement, établi le contexte organisationnel au travers de la présentation de VERMEG et des enjeux de gestion interne rencontrés. \\Deuxièmement, l'étude comparative de l'existant a démontré qu'aucun outil actuel ne répond de manière unifiée aux besoins identifiés. \\Troisièmement, SIMEG a été introduit comme une solution intégrée et cohérente, couvrant l'intégralité des six modules métier. Enfin, la méthodologie Scrum, structurée en quatre Releases progressives, garantit une livraison contrôlée et de qualité. \\Le chapitre suivant  détaillera l'analyse préliminaire complète : identification des acteurs, besoins fonctionnels, backlog produit global et architecture détaillée du système.
+Ce chapitre a posé les fondations conceptuelles et stratégiques du projet SIMEG. Nous avons, premièrement, établi le contexte organisationnel au travers de la présentation de VERMEG et des enjeux de gestion interne rencontrés. Deuxièmement, l'étude comparative de l'existant a démontré qu'aucun outil actuel ne répond de manière unifiée aux besoins identifiés. Troisièmement, SIMEG a été introduit comme une solution intégrée et cohérente, couvrant l'intégralité des six modules métier. Enfin, la méthodologie Scrum, structurée en quatre Releases progressives, garantit une livraison contrôlée et de qualité. Le chapitre suivant détaillera l'analyse préliminaire complète : identification des acteurs, besoins fonctionnels, backlog produit global et architecture détaillée du système.

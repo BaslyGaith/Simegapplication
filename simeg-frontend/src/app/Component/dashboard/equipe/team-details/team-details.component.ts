@@ -128,19 +128,43 @@ export class TeamDetailsComponent implements OnInit {
   }
 
   changeStatus() {
-    const newStatus = this.teamData.status == 'Activated' ? 'Desactivated' : 'Activated';
+    const statusUpper = (this.teamData.status || '').toUpperCase();
+    const newStatus = (statusUpper === 'ACTIVE' || statusUpper === 'ACTIVATED') ? 'INACTIVE' : 'ACTIVE';
+    
+    // Core teams protection
+    const coreTeams = ['IT Support Team', 'Administrator Team', 'RH Team'];
+    const isCoreTeam = coreTeams.includes(this.teamData.nom) && (this.teamData.domaine === 'General' || !this.teamData.domaine);
+    
+    if (isCoreTeam && newStatus === 'INACTIVE') {
+      this.showError("These core teams cannot be deactivated.");
+      // Revert toggle immediately
+      this.loadTeamData();
+      return;
+    }
+
     const originalStatus = this.teamData.status;
 
     // Optimistic update
     this.teamData.status = newStatus;
 
-    this.teamService.Update(this.teamData.id, this.teamData).subscribe(
+    // Send minimal object to avoid JSON deserialization issues with nested projects/members
+    const statusUpdate = {
+      id: this.teamData.id,
+      nom: this.teamData.nom,
+      status: newStatus,
+      domaine: this.teamData.domaine
+    };
+
+    this.teamService.Update(this.teamData.id, statusUpdate).subscribe(
       () => {
         this.showSuccess('Team status updated');
+        // Refresh local data to be sure
+        this.loadTeamData();
       },
-      () => {
+      (error) => {
         this.teamData.status = originalStatus; // Revert
-        this.showError('Error updating status');
+        const msg = error.error?.message || error.message || 'Error updating status';
+        this.showError(msg);
       }
     );
   }
@@ -165,8 +189,8 @@ export class TeamDetailsComponent implements OnInit {
 
   openAddUser() {
     const dialogRef = this.dialog.open(AjouterUserTeamComponent, {
-      width: '400px',
-      height: '180px',
+      width: '450px',
+      height: '500px', // Adjusted to fit search + integrated list
       data: {
         teamId: this.teamData.id,
         action: 'add user',
@@ -186,8 +210,8 @@ export class TeamDetailsComponent implements OnInit {
 
   openAddProject() {
     const dialogRef = this.dialog.open(AjouterUserTeamComponent, {
-      width: '400px',
-      height: '180px',
+      width: '450px',
+      height: '380px', // Adjusted for list
       data: { teamId: this.teamData.id, action: 'add project' }
     });
 

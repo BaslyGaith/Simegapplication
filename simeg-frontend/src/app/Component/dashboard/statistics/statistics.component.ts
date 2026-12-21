@@ -43,8 +43,8 @@ export class StatisticsComponent implements OnInit {
     }
 
     // Initialize Power BI URL (Replace with your actual Power BI embed link)
-    // Example: https://app.powerbi.com/view?r=YOUR_REPORT_ID
-    const rawUrl = 'https://app.powerbi.com/groups/me/reports/c7deac69-20b9-4667-a596-1e2234cd7e47/4c9b42157e64bdbfd0c9?experience=power-bi'; // Updated URL
+    // Updated to proper reportEmbed format for better iframe compatibility
+    const rawUrl = 'https://app.powerbi.com/reportEmbed?reportId=c7deac69-20b9-4667-a596-1e2234cd7e47&autoAuth=true&ctid=4a78f2c0-297f-426d-b09f-5986924d38e7';
     this.powerBiUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
 
     this.reloadData();

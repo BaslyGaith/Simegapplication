@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
-import { Router } from "@angular/router";
+import { Router, RouterModule } from "@angular/router";
 import { EntryService } from "../../Services/entry.service";
 import { TokenStorageService } from "../../Services/token.service";
 import { ErrorsStateMatcher } from "../../Models/ErrorStateMatcher";
@@ -18,6 +18,7 @@ import { MatDialog } from "@angular/material/dialog";
     FormsModule,
     ReactiveFormsModule,
     MatSnackBarModule,
+    RouterModule,
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'

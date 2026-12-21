@@ -55,13 +55,7 @@
           <span class="metadata-value">{{projectData.team.nom}}</span>
         </div>
       </div>
-      <div class="metadata-card">
-        <mat-icon class="text-primary">analytics</mat-icon>
-        <div class="metadata-content">
-          <span class="metadata-label">Project Progress</span>
-          <span class="metadata-value">{{projectData.progress}}%</span>
-        </div>
-      </div>
+
 
     </div>
   </div>
@@ -144,7 +138,7 @@
         <div class="column-header to-do">
           <div class="column-title">
             <mat-icon>hourglass_empty</mat-icon>
-            <span>TO DO</span>
+            <span>To Do</span>
           </div>
           <span class="task-badge">{{openTasks.length}}</span>
         </div>
@@ -153,7 +147,7 @@
             <div class="task-card-header">
               <h3 class="task-name">{{task.nom}}</h3>
               <span class="priority-badge" *ngIf="task.priority" [ngClass]="'priority-' + task.priority.toLowerCase()">
-                {{task.priority}}
+                {{formatPriority(task.priority)}}
               </span>
             </div>
 
@@ -188,7 +182,7 @@
         <div class="column-header in-progress">
           <div class="column-title">
             <mat-icon>sync</mat-icon>
-            <span>IN PROGRESS</span>
+            <span>In Progress</span>
           </div>
           <span class="task-badge">{{inProgressTasks.length}}</span>
         </div>
@@ -197,7 +191,7 @@
             <div class="task-card-header">
               <h3 class="task-name">{{task.nom}}</h3>
               <span class="priority-badge" *ngIf="task.priority" [ngClass]="'priority-' + task.priority.toLowerCase()">
-                {{task.priority}}
+                {{formatPriority(task.priority)}}
               </span>
             </div>
 
@@ -231,7 +225,7 @@
         <div class="column-header completed">
           <div class="column-title">
             <mat-icon>check_circle</mat-icon>
-            <span>RESOLVED</span>
+            <span>Resolved</span>
           </div>
           <span class="task-badge">{{completedTasks.length}}</span>
         </div>
@@ -252,7 +246,7 @@
 
 
             <div class="task-card-footer-info">
-              <span class="footer-tag tag-done">RESOLVED</span>
+              <span class="footer-tag tag-done">Resolved</span>
               <span class="footer-assignee-full creator-name" *ngIf="task.membres && task.membres.length > 0">
                 {{task.membres[0].prenom}} {{task.membres[0].nom}}
               </span>
@@ -401,15 +395,15 @@
           </div>
           <div class="col-md-12">
             <div class="form-group">
-              <label>Add Participants (System Users)</label>
-              <mat-form-field appearance="outline" style="width: 100%;" *ngIf="allUsers.length > 0">
-                <mat-select [(ngModel)]="selectedParticipantsIds" multiple placeholder="Select participants...">
-                  <mat-option *ngFor="let user of allUsers" [value]="user.id">
-                    {{user.prenom}} {{user.nom}} ({{user.poste}})
+              <label>Add Participants (Team Members)</label>
+              <mat-form-field appearance="outline" style="width: 100%;" *ngIf="projectMembers.length > 0">
+                <mat-select [(ngModel)]="selectedParticipantsIds" multiple placeholder="Select team participants...">
+                  <mat-option *ngFor="let user of projectMembers" [value]="user.id">
+                    {{user.prenom}} {{user.nom}} ({{user.poste || 'Member'}})
                   </mat-option>
                 </mat-select>
               </mat-form-field>
-              <p *ngIf="allUsers.length === 0" class="text-muted small">Loading users...</p>
+              <p *ngIf="projectMembers.length === 0" class="text-muted small">No team members available.</p>
             </div>
           </div>
         </div>

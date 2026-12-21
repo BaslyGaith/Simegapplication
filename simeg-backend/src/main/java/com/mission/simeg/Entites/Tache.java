@@ -35,6 +35,7 @@ public class Tache {
         String nom;
         String description;
         @Enumerated(EnumType.STRING)
+        @Column(length = 50)
         TacheStatus status;
         String priority;
         int progress;

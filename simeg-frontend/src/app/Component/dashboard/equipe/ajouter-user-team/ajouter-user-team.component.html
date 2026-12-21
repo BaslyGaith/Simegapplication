@@ -1,19 +1,67 @@
-<form (ngSubmit)="onSubmit()" class="dialog-form">
-  <div class="form-group">
-    <label for="selectedUserId" *ngIf="action === 'add user'">Choisir un nouveau membre :</label>
-    <label for="selectedUserId" *ngIf="action === 'add project'">Choisir un nouveau projet :</label>
-    <select class="form-control" id="selectedUserId" *ngIf="action === 'add user'" [(ngModel)]="selectedUserId"
-      [ngModelOptions]="{ standalone: true }">
-      <option *ngFor="let user of UsersList" [value]="user.id">{{ user.prenom }} {{ user.nom }}</option>
-    </select>
-    <select class="form-control" id="selecteProjectId" *ngIf="action === 'add project' && projectList.length > 0"
-      [(ngModel)]="selectedProjectId" [ngModelOptions]="{ standalone: true }">
-      <option *ngFor="let project of projectList" [value]="project.id">{{ project.projectName }}</option>
-    </select>
-    <div *ngIf="action === 'add project' && projectList.length === 0" class="alert alert-warning mt-2">
-      All projects are currently assigned. Please create a new project first.
+<div class="dialog-header">
+  <h2>{{ action === 'add user' ? 'Add New Member' : 'Assign New Project' }}</h2>
+  <p class="subtitle">{{ action === 'add user' ? 'Search and add a user to this team.' : 'Select a project to assign to this team.' }}</p>
+</div>
+
+<form (ngSubmit)="onSubmit()" class="dialog-body">
+  <div class="form-section">
+    <label class="input-label">
+      {{ action === 'add user' ? 'Member Search' : 'Select Project' }}
+    </label>
+
+    <!-- Member Search and Compact List -->
+    <div class="member-selection-container" *ngIf="action === 'add user'">
+      <mat-form-field appearance="outline" class="modern-field search-field">
+        <mat-label>Search Member</mat-label>
+        <input type="text"
+               placeholder="Type name or email..."
+               matInput
+               [formControl]="userControl">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <div class="compact-list-container">
+        <mat-selection-list [multiple]="false" (selectionChange)="onUserListSelected($event)" class="modern-list compact-list">
+          <mat-list-option *ngFor="let user of filteredUsers | async" [value]="user" class="compact-list-item">
+            <div class="member-item-content">
+              <span class="m-name">{{ user.prenom }} {{ user.nom }}</span>
+            </div>
+          </mat-list-option>
+        </mat-selection-list>
+        
+        <div *ngIf="(filteredUsers | async)?.length === 0" class="no-results-compact">
+          <span>No members found</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Selection - Using a more direct list for better visibility -->
+    <div class="project-selection-container" *ngIf="action === 'add project' && projectList.length > 0">
+      <mat-selection-list [multiple]="false" (selectionChange)="onProjectSelected($event)" class="modern-list">
+        <mat-list-option *ngFor="let project of projectList" [value]="project.id" class="project-list-item">
+          <div class="project-item-content">
+            <mat-icon matListItemIcon>assignment</mat-icon>
+            <div class="project-text">
+              <span class="p-name">{{ project.projectName || 'Unnamed Project' }}</span>
+              <span class="p-status" [class]="project.status">{{ project.status }}</span>
+            </div>
+            <span class="p-id">#{{ project.id }}</span>
+          </div>
+        </mat-list-option>
+      </mat-selection-list>
+    </div>
+
+    <div *ngIf="action === 'add project' && projectList.length === 0" class="alert-box warning">
+      <mat-icon>warning</mat-icon>
+      <span>All projects are currently assigned.</span>
     </div>
   </div>
-  <button type="submit" class="btn btn-primary"
-    *ngIf="!(action === 'add project' && projectList.length === 0)">Ajouter</button>
+
+  <div class="dialog-footer">
+    <button type="submit" class="btn-submit" 
+            [disabled]="(action === 'add user' && !selectedUserId && !userControl.value) || (action === 'add project' && !selectedProjectId)">
+      <mat-icon>add</mat-icon>
+      {{ action === 'add user' ? 'ADD MEMBER' : 'ASSIGN PROJECT' }}
+    </button>
+  </div>
 </form>

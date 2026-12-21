@@ -15,7 +15,7 @@
 \usepackage[table]{xcolor} % Load BEFORE tikz to avoid option clash and enable table colors
 % ===== PERSONNALISATION DU DESIGN (GÉOMÉTRIE) =====
 \usepackage{tikz}
-\usetikzlibrary{shapes,shapes.symbols,shapes.geometric,shapes.multipart,arrows,arrows.meta,positioning,fit,backgrounds,shadows}
+\usetikzlibrary{shapes,shapes.symbols,shapes.geometric,shapes.multipart,arrows,arrows.meta,positioning,fit,backgrounds,shadows,calc}
 \usepackage{eso-pic}
 
 % ===== COLORS =====
@@ -27,26 +27,109 @@
 \definecolor{vermegtablegray}{gray}{0.9} % Light gray (gray!10) for tables
 \definecolor{vermegdarkgray}{RGB}{64, 64, 64}
 
-% Commande pour le background géométrique (Triangles)
+% =========================================================
+% BACKGROUND PREMIUM — Impression sécurisée (1.2 cm marge)
+% Tous les points partent à 1.2 cm vers l'intérieur du bord
+% Couleurs : vermegred + vermegblack uniquement
+% =========================================================
 \newcommand\BackgroundPic{%
-    \AddToShipoutPictureBG{%
-        \begin{tikzpicture}[remember picture, overlay]
-            % --- Triangles Haut Droit ---
-            \fill[vermegred] (current page.north east) -- ++(-2,0) -- ++(2,-2) -- cycle;
-            \fill[vermeggray!50] (current page.north east) -- ++(-3,-1.5) -- ++(1,2) -- cycle;
-            \fill[vermegdarkgray] (current page.north east) -- ++(0,-3) -- ++(-1.5,1) -- cycle;
-            
-            % --- Triangles Bas Gauche ---
-            \fill[vermegred] (current page.south west) -- ++(2,0) -- ++(-2,2) -- cycle;
-            \fill[vermeggray!50] (current page.south west) -- ++(3,1.5) -- ++(-1,-2) -- cycle;
-            
-             % --- Triangles Bas Droit (Numéro de page) ---
-             \fill[vermegred!80] (current page.south east) -- ++(-1.5,0) -- ++(1.5,1.5) -- cycle;
-             
-             % --- Logo Esprit (Haut Gauche) - Placeholder ou Vermeg si absent ---
-             % \node[anchor=north west, xshift=1cm, yshift=-1cm] at (current page.north west) {\includegraphics[height=1.5cm]{screenshots/Vermeg_Logo.jpg}};
-        \end{tikzpicture}%
-    }%
+  \AddToShipoutPictureBG{%
+    \begin{tikzpicture}[remember picture, overlay]
+
+      % ---- CADRE DOUBLE (effet Premium full-page) -----------
+      % Ligne rouge extérieure à 1.2 cm de chaque bord
+      \draw[vermegred, line width=0.75pt]
+        ($ (current page.north west) + (1.2cm, -1.2cm) $) --
+        ($ (current page.north east) + (-1.2cm,-1.2cm) $) --
+        ($ (current page.south east) + (-1.2cm, 1.2cm) $) --
+        ($ (current page.south west) + (1.2cm,  1.2cm) $) --
+        cycle;
+      % Filet noir intérieur à 1.55 cm (double bordure discrète)
+      \draw[vermegblack, line width=0.25pt]
+        ($ (current page.north west) + (1.55cm,-1.55cm) $) --
+        ($ (current page.north east) + (-1.55cm,-1.55cm) $) --
+        ($ (current page.south east) + (-1.55cm, 1.55cm) $) --
+        ($ (current page.south west) + (1.55cm,  1.55cm) $) --
+        cycle;
+
+      % ---- COIN HAUT-GAUCHE (grand — dominant) -------------
+
+      % L1 : Grand triangle rouge (socle visuel)
+      \fill[vermegred]
+        ($ (current page.north west) + (1.2cm,-1.2cm) $) --
+        ($ (current page.north west) + (5.8cm,-1.2cm) $) --
+        ($ (current page.north west) + (1.2cm,-5.8cm) $) --
+        cycle;
+      % L2 : Triangle noir superposé (profondeur)
+      \fill[vermegblack]
+        ($ (current page.north west) + (1.2cm,-1.2cm) $) --
+        ($ (current page.north west) + (3.4cm,-1.2cm) $) --
+        ($ (current page.north west) + (1.2cm,-3.4cm) $) --
+        cycle;
+      % L3 : Micro triangle rouge (accent lumineux dans le noir)
+      \fill[vermegred]
+        ($ (current page.north west) + (1.55cm,-1.55cm) $) --
+        ($ (current page.north west) + (2.5cm,-1.55cm) $) --
+        ($ (current page.north west) + (1.55cm,-2.5cm) $) --
+        cycle;
+      % L4 : Triangle allongé noir (dynamisme vers la droite)
+      \fill[vermegblack]
+        ($ (current page.north west) + (5.8cm,-1.2cm) $) --
+        ($ (current page.north west) + (8.4cm,-1.2cm) $) --
+        ($ (current page.north west) + (5.8cm,-2.9cm) $) --
+        cycle;
+
+      % ---- COIN BAS-DROIT (grand — miroir exact) -----------
+
+      \fill[vermegred]
+        ($ (current page.south east) + (-1.2cm, 1.2cm) $) --
+        ($ (current page.south east) + (-5.8cm, 1.2cm) $) --
+        ($ (current page.south east) + (-1.2cm, 5.8cm) $) --
+        cycle;
+      \fill[vermegblack]
+        ($ (current page.south east) + (-1.2cm, 1.2cm) $) --
+        ($ (current page.south east) + (-3.4cm, 1.2cm) $) --
+        ($ (current page.south east) + (-1.2cm, 3.4cm) $) --
+        cycle;
+      \fill[vermegred]
+        ($ (current page.south east) + (-1.55cm, 1.55cm) $) --
+        ($ (current page.south east) + (-2.5cm,  1.55cm) $) --
+        ($ (current page.south east) + (-1.55cm, 2.5cm)  $) --
+        cycle;
+      \fill[vermegblack]
+        ($ (current page.south east) + (-5.8cm, 1.2cm) $) --
+        ($ (current page.south east) + (-8.4cm, 1.2cm) $) --
+        ($ (current page.south east) + (-5.8cm, 2.9cm) $) --
+        cycle;
+
+      % ---- COIN HAUT-DROIT (petit accent) ------------------
+
+      \fill[vermegblack]
+        ($ (current page.north east) + (-1.2cm,-1.2cm) $) --
+        ($ (current page.north east) + (-3.9cm,-1.2cm) $) --
+        ($ (current page.north east) + (-1.2cm,-3.9cm) $) --
+        cycle;
+      \fill[vermegred]
+        ($ (current page.north east) + (-1.55cm,-1.55cm) $) --
+        ($ (current page.north east) + (-2.7cm,-1.55cm) $) --
+        ($ (current page.north east) + (-1.55cm,-2.7cm)  $) --
+        cycle;
+
+      % ---- COIN BAS-GAUCHE (petit accent — miroir) ---------
+
+      \fill[vermegblack]
+        ($ (current page.south west) + (1.2cm, 1.2cm) $) --
+        ($ (current page.south west) + (3.9cm, 1.2cm) $) --
+        ($ (current page.south west) + (1.2cm, 3.9cm) $) --
+        cycle;
+      \fill[vermegred]
+        ($ (current page.south west) + (1.55cm, 1.55cm) $) --
+        ($ (current page.south west) + (2.7cm,  1.55cm) $) --
+        ($ (current page.south west) + (1.55cm, 2.7cm)  $) --
+        cycle;
+
+    \end{tikzpicture}%
+  }%
 }
 
 % ===== EN-TÊTE ET PIED DE PAGE =====
@@ -63,12 +146,62 @@
 \usepackage{enumitem}
 \usepackage{caption}
 \usepackage{subcaption}
+\usepackage{fontawesome5}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{pdflscape} % Pour les pages en mode paysage (horizontal)
+\usepackage[titles]{tocloft} % Personnalisation de la ToC, LoF, LoT
+\usepackage[section]{placeins}  % FloatBarrier automatique à chaque \section
+\usepackage{afterpage} % \afterpage pour gérer les débordements de flottants
+
+% ===== OPTIMISATION DU PLACEMENT DES FLOTTANTS =====
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.60}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 4pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+% --- Configuration ToC (Table des Matières) ---
+% Chapitres : Numéro en rouge, Titre en noir
+\renewcommand{\cftchapfont}{\bfseries\color{black}}
+\renewcommand{\cftchappresnum}{\color{vermegred}}
+\renewcommand{\cftchapaftersnum}{\color{black}}
+\renewcommand{\cftchappagefont}{\bfseries\color{vermegred}} % Numéro de page en rouge
+
+% Sections : Numéro en rouge, Titre en noir
+\renewcommand{\cftsecfont}{\color{black}}
+\renewcommand{\cftsecpresnum}{\color{vermegred}}
+\renewcommand{\cftsecaftersnum}{\color{black}}
+\renewcommand{\cftsecpagefont}{\color{vermegred}}
+
+% Sous-sections : Numéro en rouge, Titre en noir
+\renewcommand{\cftsubsecfont}{\color{black}}
+\renewcommand{\cftsubsecpresnum}{\color{vermegred}}
+\renewcommand{\cftsubsecaftersnum}{\color{black}}
+\renewcommand{\cftsubsecpagefont}{\color{vermegred}}
+
+% --- Configuration LoF (Liste des Figures) ---
+\renewcommand{\cftfigfont}{\color{black}}
+\renewcommand{\cftfigpresnum}{\color{vermegred}}
+\renewcommand{\cftfigaftersnum}{\color{black}}
+\renewcommand{\cftfigpagefont}{\color{vermegred}}
+\setlength{\cftfignumwidth}{3em}
+
+% --- Configuration LoT (Liste des Tableaux) ---
+\renewcommand{\cfttabfont}{\color{black}}
+\renewcommand{\cfttabpresnum}{\color{vermegred}}
+\renewcommand{\cfttabaftersnum}{\color{black}}
+\renewcommand{\cfttabpagefont}{\color{vermegred}}
+\setlength{\cfttabnumwidth}{3em}
 
 % ===== GEOMETRY =====
 \geometry{left=2.5cm, right=2.5cm, top=3.5cm, bottom=2.5cm, headheight=2cm, headsep=1cm}
+\raggedbottom
 
 % ===== HYPERLINKS =====
 \hypersetup{
@@ -116,6 +249,7 @@
 
 % --- GESTION DES IMAGES SÉCURISÉE ---
 \usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
 \newcommand{\safeincludegraphics}[2][]{%
     \expandafter\IfFileExists\expandafter{\detokenize{#2}}{%
         \includegraphics[#1]{#2}%
@@ -129,6 +263,36 @@
 
 % Chemins des images
 \graphicspath{{images/}{figures/}{screenshots/}{logos/}}
+
+% ===== BOÎTE D'INTRODUCTION DE CHAPITRE =====
+\newcommand{\chapterintro}[1]{%
+    \vspace{0.4cm}
+    \begin{tcolorbox}[
+        enhanced,
+        colback=vermegblue!6!white,
+        colframe=vermegred,
+        arc=6pt,
+        left=12pt, right=12pt, top=8pt, bottom=8pt,
+        fontupper=\normalsize\sffamily,
+        drop shadow={opacity=0.08}
+    ]
+        #1
+    \end{tcolorbox}
+    \vspace{0.5cm}
+}
+
+% --- Configuration des Titres (Corps du document) ---
+% Chapitres : Numéro en rouge, Titre en noir
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries}{\color{vermegred}\chaptertitlename\ \thechapter}{20pt}{\Huge\color{black}}
+
+% Sections : Numéro en rouge, Titre en noir
+\titleformat{\section}
+  {\normalfont\Large\bfseries}{\color{vermegred}\thesection}{1em}{\color{black}}
+
+% Sous-sections : Numéro en rouge, Titre en noir
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}{\color{vermegred}\thesubsection}{1em}{\color{black}}
 
 % ===== DOCUMENT =====
 \begin{document}
@@ -158,7 +322,7 @@
     \vspace{2cm}
     {\large Rapport de Projet de Fin d'Études\par}
     \vspace{1cm}
-    {\large Présenté par : \textbf{Gaith Basly}\par}
+    {\large Présenté par : \textbf{Mohamed Gaith Basly}\par}
     \vspace{0.5cm}
     {\large Encadré par : \textbf{Mme. Imen Labidi (VERMEG)}\par}
     \vspace{2cm}
@@ -166,6 +330,7 @@
     {\large Année Universitaire 2025/2026\par}
 \end{titlepage}
 
+\hypersetup{linkcolor=black} % Titres en noir dans les listes
 % Table des matières
 \tableofcontents
 \newpage
@@ -177,12 +342,13 @@
 % Liste des tableaux
 \listoftables
 \newpage
+\hypersetup{linkcolor=vermegblue} % Retour au bleu pour le reste du doc
 
 % Liste des Abréviations
 \section*{Liste des Abréviations}
 \addcontentsline{toc}{section}{Liste des Abréviations}
 
-\begin{description}[style=multiline, leftmargin=3cm, font=\bfseries]
+\begin{description}[style=multiline, leftmargin=3cm, font=\bfseries\color{vermegblue}]
     \item[API] Application Programming Interface
     \item[BI] Business Intelligence
     \item[CI/CD] Intégration Continue / Déploiement Continu
@@ -223,21 +389,20 @@
 \newpage
 
 % ===== CHAPITRES =====
-\input{./introduction_generale}
-\input{./chapitre1_etude_generale}
-\input{./chapitre2_analyse_preliminaire}
-\input{./chapitre3_release1}
-\input{./chapitre4_release2}
-\input{./chapitre5_release3}
-\input{./chapitre6_release4}
-\input{./conclusion_generale}
+\input{introduction_generale}
+\input{chapitre1_etude_generale}
+\input{chapitre2_analyse_preliminaire}
+\input{chapitre3_release1}
+\input{chapitre4_release2}
+\input{chapitre5_release3}
+\input{chapitre6_release4}
+\input{chapitre_deploiement}
+\input{conclusion_generale}
 
 % ===== BIBLIOGRAPHIE =====
 \newpage
-\section*{Bibliographie}
-\addcontentsline{toc}{section}{Bibliographie}
-
 \begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliographie}
 
 \bibitem{springboot}
 VMware (Broadcom), \textit{Spring Boot Reference Documentation}, version 3.x.
@@ -275,9 +440,9 @@ Disponible en ligne : \url{https://ai.meta.com/blog/meta-llama-3/}
 Microsoft Corporation, \textit{Power BI Documentation --- Embedded Analytics}.
 Disponible en ligne : \url{https://learn.microsoft.com/en-us/power-bi/}
 
-\bibitem{docker_docs}
-Docker Inc., \textit{Docker Documentation --- Containerization Platform}.
-Disponible en ligne : \url{https://docs.docker.com/}
+\bibitem{nginx_docs}
+Nginx Inc., \textit{Nginx Documentation --- HTTP and Reverse Proxy Server}.
+Disponible en ligne : \url{https://nginx.org/en/docs/}
 
 \bibitem{groq_api}
 Groq Inc., \textit{Groq API Documentation --- Low-Latency AI Inference}.

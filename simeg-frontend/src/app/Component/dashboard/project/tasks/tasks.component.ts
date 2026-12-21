@@ -74,7 +74,7 @@ export class TasksComponent implements OnInit {
     private matSnackBar: MatSnackBar,
     private equipeService: EquipeService
   ) {
-    this.userId = this.tokenStorage.getUser() as number;
+    this.userId = this.tokenStorage.getId() as number;
   }
 
   ngOnInit() {
@@ -120,7 +120,7 @@ export class TasksComponent implements OnInit {
   //Get All projects belong to the current authenticated user
   getProjectByUser() {
     this.projectService
-      .getProejctByUserId(this.tokenStorage.getUser() as number)
+      .getProejctByUserId(this.tokenStorage.getId() as number)
       .subscribe(
         (res: any) => {
           this.projects = res;
@@ -142,7 +142,7 @@ export class TasksComponent implements OnInit {
   getTodosByUser() {
     this.projectChosen = null; // Reset filter to show "All"
     this.equipeService
-      .getTasksByRole(this.tokenStorage.getUser() as number)
+      .getTasksByRole(this.tokenStorage.getId() as number)
       .subscribe(
         (res: any) => {
           console.log(res);
@@ -186,11 +186,11 @@ export class TasksComponent implements OnInit {
       const group = groups.get(projectId)!;
       const status = task.status;
 
-      if (status === 'Open' || status === 'OPEN' || !status) {
+      if (status === 'OPEN' || !status) {
         group.todo.push(task);
-      } else if (status === 'In Progress' || status === 'IN_PROGRESS') {
+      } else if (status === 'IN_PROGRESS') {
         group.inProgress.push(task);
-      } else if (status === 'Resolved' || status === 'RESOLVED') {
+      } else if (status === 'RESOLVED') {
         group.done.push(task);
       }
     });
@@ -198,9 +198,9 @@ export class TasksComponent implements OnInit {
     this.groupedTasks = Array.from(groups.values());
 
     // Also populate the flat lists for compatibility if needed (optional)
-    this.todoTasks = this.todoList.filter(t => (t.status as any) === 'Open' || (t.status as any) === 'OPEN');
-    this.inProgressTasks = this.todoList.filter(t => (t.status as any) === 'In Progress' || (t.status as any) === 'IN_PROGRESS');
-    this.doneTasks = this.todoList.filter(t => (t.status as any) === 'Resolved' || (t.status as any) === 'RESOLVED');
+    this.todoTasks = this.todoList.filter(t => t.status === 'OPEN');
+    this.inProgressTasks = this.todoList.filter(t => t.status === 'IN_PROGRESS');
+    this.doneTasks = this.todoList.filter(t => t.status === 'RESOLVED');
 
     console.log('Tasks grouped by project:', this.groupedTasks);
   }
@@ -247,6 +247,21 @@ export class TasksComponent implements OnInit {
     } else {
       return '0 / 0';
     }
+  }
+
+  formatStatus(status: string | undefined): string {
+    if (!status) return 'Unknown';
+    const s = status.toUpperCase();
+    if (s === 'OPEN') return 'To Do';
+    if (s === 'IN_PROGRESS') return 'In Progress';
+    if (s === 'RESOLVED') return 'Resolved';
+    return status;
+  }
+
+  formatPriority(priority: string | undefined): string {
+    if (!priority) return 'Medium';
+    const p = priority.toUpperCase();
+    return p.charAt(0) + p.slice(1).toLowerCase();
   }
 }
 

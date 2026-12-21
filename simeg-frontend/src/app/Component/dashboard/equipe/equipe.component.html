@@ -32,8 +32,8 @@
         <mat-label>Filter by Status</mat-label>
         <mat-select [(ngModel)]="searchStatus" (ngModelChange)="applyFilters()">
           <mat-option value="">All Statuses</mat-option>
-          <mat-option value="Activated">Activated</mat-option>
-          <mat-option value="Desactivated">Desactivated</mat-option>
+          <mat-option value="ACTIVE">Active</mat-option>
+          <mat-option value="INACTIVE">Inactive</mat-option>
         </mat-select>
       </mat-form-field>
     </div>
@@ -47,8 +47,8 @@
           <!-- Hero Image -->
           <div class="card-hero">
             <img src="assets/team-modern.png" alt="Team Cover">
-            <div class="status-badge" [class.active]="team.status === 'Activated'">
-              {{ team.status === 'Activated' ? 'Active' : 'Inactive' }}
+            <div class="status-badge" [class.active]="team.status.toUpperCase() === 'ACTIVE' || team.status.toUpperCase() === 'ACTIVATED'">
+              {{ (team.status.toUpperCase() === 'ACTIVE' || team.status.toUpperCase() === 'ACTIVATED') ? 'Active' : 'Inactive' }}
             </div>
           </div>
 

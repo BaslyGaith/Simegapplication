@@ -6,7 +6,7 @@ export class Tache {
   id!: number;
   nom: string = '';
   description: string = '';
-  status: 'Open' | 'In Progress' | 'Resolved' | 'Rejected' | 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'REJECTED' = 'Open';
+  status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' = 'OPEN';
   progress: number = 0;
   priority: string = 'MEDIUM';
   dailyRate: number = 0;

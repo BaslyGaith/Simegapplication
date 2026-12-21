@@ -5,7 +5,7 @@ import * as jwt_decode from 'jwt-decode';
 import { Router } from "@angular/router";
 
 //Api url
-const APIUrl = "http://localhost:8082/api/v1/auth/";
+const APIUrl = "/api/v1/auth/";
 @Injectable({
   providedIn: 'root'
 })
@@ -37,7 +37,14 @@ export class EntryService {
   }
   loginWithUserId(userId: number) {
     return this.http.post(`${APIUrl}authenticate/${userId}`, null)
+  }
 
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post(`${APIUrl}forgot-password`, { email })
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<any> {
+    return this.http.post(`${APIUrl}reset-password`, { token, newPassword })
   }
 
 }

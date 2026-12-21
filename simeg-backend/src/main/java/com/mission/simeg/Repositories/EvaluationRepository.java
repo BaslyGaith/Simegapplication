@@ -14,7 +14,8 @@ public interface EvaluationRepository extends JpaRepository<Evaluation, Long> {
     @Query("SELECT e FROM Evaluation e LEFT JOIN FETCH e.evalue LEFT JOIN FETCH e.evaluateur")
     List<Evaluation> findAll();
 
-    List<Evaluation> findByEvalueId(Long userId);
+    @Query("SELECT DISTINCT e FROM Evaluation e LEFT JOIN FETCH e.individualObjectives WHERE e.evalue.id = :userId")
+    List<Evaluation> findByEvalueId(@org.springframework.data.repository.query.Param("userId") Long userId);
 
     List<Evaluation> findByEvaluateurId(Long evaluateurId);
 

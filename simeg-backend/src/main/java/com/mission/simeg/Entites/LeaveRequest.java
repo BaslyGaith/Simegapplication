@@ -28,8 +28,7 @@ public class LeaveRequest {
     @JoinColumn(name = "approver_id")
     private Utilisateur approver;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50)
     private LeaveType leaveType;
 
     @Column(nullable = false)
@@ -41,8 +40,7 @@ public class LeaveRequest {
     @Column(length = 1000)
     private String reason;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 50)
     @Builder.Default
     private LeaveRequestStatus status = LeaveRequestStatus.PENDING;
 

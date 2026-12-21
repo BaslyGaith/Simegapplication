@@ -21,7 +21,7 @@ public class JwtService {
     @Value("${jwt.secret}")
     private String SECRET_KEY;
 
-    @Value("${jwt.expiration}")
+    @Value("${jwt.expiration:36000000}")
     private long jwtExpiration;
 
     public String extractUsername(String token) {

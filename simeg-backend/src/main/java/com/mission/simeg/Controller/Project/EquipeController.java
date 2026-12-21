@@ -26,8 +26,6 @@ public class EquipeController {
 
     @PostMapping
     public void addEquipe(@RequestBody Equipe equipe) {
-        System.out.println(equipe);
-
         equipeService.addEquipe(equipe);
     }
 
